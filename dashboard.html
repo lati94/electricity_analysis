@@ -7,6 +7,7 @@
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
 <script src="data.js"></script>
 <style>
+  [hidden] { display: none !important; }
   /* One neutral scale + one colour per technology (defined in JS, identical on every chart). */
   :root[data-theme="dark"] {
     color-scheme: dark;
@@ -259,7 +260,7 @@
     </div>
     </div>
     <div class="grid g2" data-wt="on"><div class="card"><div class="card-h"><div><h3>Wind capacity factor</h3><div class="sub">Onshore + offshore combined, 2025 (the statistics do not split the two).</div></div></div><div id="c-windcf2" class="chart"></div></div></div>
-    <p class="scope" style="margin-top:12px;max-width:110ch">Onshore capacity is estimated as national wind capacity (Ember, 2025) minus the offshore farms operating on the map, so it is approximate. The dataset has no onshore pipeline or yearly onshore additions, so future years show offshore additions only; Poland is the exception for regional onshore detail.</p>
+    <p class="scope" data-wt="on all" style="margin-top:12px;max-width:110ch">Onshore capacity is estimated as national wind capacity (Ember, 2025) minus the offshore farms operating on the map, so it is approximate. The dataset has no onshore pipeline or yearly onshore additions, so future years show offshore additions only; Poland is the exception for regional onshore detail.</p>
   </section>
 
   <section class="sec" data-tab="storage" id="sec-storage">
