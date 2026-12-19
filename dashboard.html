@@ -57,7 +57,29 @@
   .tabs button:hover { color: var(--ink); }
   .tabs button.on { color: var(--ink); border-bottom-color: var(--ink); }
   .ctx { color: var(--ink2); font-size: 12px; margin-left: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 38%; }
-  .sec[hidden] { display: none; }
+  .sec[hidden], .fgroup[hidden] { display: none; }
+  /* ---- story: intro, key takeaways, pager ---- */
+  #story { margin-top: 22px; display: grid; gap: 12px; }
+  .about { background: var(--surface); border: 1px solid var(--hair); border-radius: 12px; padding: 4px 18px; }
+  .about summary { cursor: pointer; padding: 12px 0; font-weight: 600; font-size: 14px; list-style: none; display: flex; justify-content: space-between; }
+  .about summary::-webkit-details-marker { display: none; }
+  .about summary span { color: var(--ink2); font-weight: 450; font-size: 12px; }
+  .about .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; padding: 2px 0 16px; }
+  .about .steps div { font-size: 13px; color: var(--ink2); line-height: 1.55; }
+  .about .steps b { display: block; color: var(--ink); font-size: 13px; margin-bottom: 2px; }
+  .take { border-left: 3px solid var(--ink); padding: 2px 0 2px 16px; }
+  .take .k { font-size: 12px; color: var(--ink2); margin-bottom: 4px; }
+  .take ul { margin: 0; padding: 0; list-style: none; }
+  .take li { font-size: 15px; line-height: 1.5; margin: 3px 0; max-width: 100ch; }
+  .take li b { font-weight: 650; }
+  .scope { font-size: 12px; color: var(--ink2); }
+  .pager { display: flex; justify-content: space-between; gap: 12px; margin-top: 40px; }
+  .pager button { background: var(--surface); border: 1px solid var(--hair); border-radius: 12px; padding: 12px 16px; text-align: left; cursor: pointer; min-width: 240px; max-width: 46%; }
+  .pager button:hover { border-color: var(--hair2); background: var(--raise); }
+  .pager small { display: block; color: var(--ink2); font-size: 12px; margin-bottom: 2px; }
+  .pager b { font-size: 14px; font-weight: 600; }
+  .pager .nx { text-align: right; margin-left: auto; }
+  @media (max-width: 900px) { .about .steps { grid-template-columns: 1fr; } }
   .tab-first { margin-top: 22px !important; }
   /* ---- rich tooltip (info card) ---- */
   .ic { min-width: 230px; max-width: 280px; }
@@ -145,10 +167,11 @@
     <button class="btn iconbtn" id="theme-btn" title="Switch light / dark" aria-label="Switch light / dark theme">◐</button>
   </div>
   <div class="bar2">
-    <div class="fgroup" id="f-countries"><span class="flabel">Countries</span></div>
-    <div class="fgroup"><span class="flabel">Energy</span><span class="seg" id="seg-group"><button data-g="all" class="on">All</button><button data-g="ren" title="Offshore wind and hydro on the map; wind, solar, hydro and biomass in the statistics">Renewable</button><button data-g="conv" title="Gas, coal and nuclear">Conventional</button></span></div>
-    <div class="fgroup" id="f-types"><span class="flabel">Technology</span></div>
-    <div class="fgroup yearbox">
+    <div class="fgroup" id="f-countries" data-f="c"><span class="flabel">Countries</span></div>
+    <div class="fgroup" id="fg-energy" data-f="e"><span class="flabel">Energy</span><span class="seg" id="seg-group"><button data-g="all" class="on">All</button><button data-g="ren" title="Offshore wind and hydro on the map; wind, solar, hydro and biomass in the statistics">Renewable</button><button data-g="conv" title="Gas, coal and nuclear">Conventional</button></span></div>
+    <div class="fgroup" id="f-types" data-f="t"><span class="flabel">Technology</span></div>
+    <div class="fgroup" id="fg-fixed" data-f="s" hidden><span class="flabel" style="min-width:0">Data year</span><span class="chip on" style="cursor:default" title="National statistics are annual; 2026 is not published yet">2025 · latest available</span></div>
+    <div class="fgroup yearbox" data-f="y">
       <span class="flabel" style="min-width:0">Year</span>
       <button class="btn iconbtn" id="play-btn" title="Play the timeline" aria-label="Play timeline">▶</button>
       <input type="range" id="year-range" min="2025" max="2036" step="1" value="2036" aria-label="Year" />
@@ -160,13 +183,14 @@
 </div></header>
 
 <main class="wrap">
+  <div id="story"></div>
   <section class="sec" data-tab="overview" style="margin-top:22px">
-    <div class="sec-head"><h2>Overview</h2><p>Key figures for the current selection.</p></div>
+    <div class="sec-head"><h2>Overview</h2><p>Key figures for the selected countries and year.</p></div>
     <div class="kpis" id="kpis"></div>
   </section>
 
   <section class="sec" data-tab="overview">
-    <div class="sec-head"><h2>Build-out</h2><p>What is built when, from the map dataset. Click a bar to jump to that year.</p></div>
+    <div class="sec-head"><h2>Build-out</h2><p>What is built when, from the map dataset. The technology chips above filter these two charts (the figure cards always show everything). Click a bar to jump to that year.</p></div>
     <div class="grid gw">
       <div class="card"><div class="card-h"><div><h3>Capacity by commissioning year</h3><div class="sub">GW by technology. The dashed line marks the selected year.</div></div><span class="seg" id="seg-pipe"><button data-v="year" class="on">Per year</button><button data-v="cum">Cumulative</button></span></div><div id="c-pipeline" class="chart"></div></div>
       <div class="card"><div class="card-h"><div><h3>Capacity by country</h3><div class="sub">Selected year and filters. Click a country to isolate it.</div></div><span class="seg" id="seg-bycountry"><button data-v="gw" class="on">GW</button><button data-v="n">Count</button></span></div><div id="c-bycountry" class="chart"></div></div>
@@ -242,6 +266,8 @@
       </tr></thead><tbody></tbody></table></div>
     </div>
   </section>
+
+  <div id="pager" class="pager"></div>
 
   <div class="note">
     Sources: the map dataset (Wikipedia plant lists and operator announcements; several entries are approximate, see each object's details) and national statistics from Ember (CC BY 4.0; calendar year 2025 and the 2021–25 average).
@@ -405,8 +431,6 @@ function syncFilterUi() {
   const cg = currentGroup(); document.querySelectorAll('#seg-group button').forEach(b => b.classList.toggle('on', b.dataset.g === cg));
   $('year-val').textContent = state.year; $('year-range').value = state.year;
   document.querySelectorAll('#mode-seg button').forEach(b => b.classList.toggle('on', b.dataset.m === state.mode));
-  const nT = state.types.size;
-  $('filter-summary').textContent = `${allC() ? 'All countries' : selCountries().map(cname).join(', ')} · ${nT === 7 ? 'all technologies' : [...state.types].map(t => TYPES[t].label).join(', ')} · ${periodText()}`;
   $('map-link').href = mapHref();
   // keep the URL shareable / reload-safe
   try { const q = new URLSearchParams(); q.set('year', state.year); q.set('mode', state.mode); if (state.mode === 'new' && state.from) q.set('from', state.from); if (!allC()) q.set('country', selCountries().join(',')); if (state.types.size < 7) q.set('types', [...state.types].join(',')); history.replaceState(null, '', '?' + q.toString() + '#' + activeTab); } catch (e) {}
@@ -762,6 +786,118 @@ function cardTip(c, headline) {
 }
 const itemTip = (getC, headFn) => tip({ trigger: 'item', formatter: p => cardTip(getC(p), headFn ? headFn(p) : '') });
 
+
+// ---------------------------------------------------------------- story: per-page filters, takeaways, pager
+// Which filters actually change each page (c = countries, e = energy preset, t = technology chips, y = year/mode, s = fixed statistics year)
+const TAB_FILTERS = { overview: 'cety', explorer: 'cety', mix: 'ces', solar: 'cs', wind: 'cy', storage: 'cy', objects: 'cety' };
+const TAB_INFO = {
+  overview:  { name: 'Overview',        teaser: 'The big picture: how much new capacity is planned, where and when' },
+  explorer:  { name: 'Explorer',        teaser: 'Drill from a country down to individual power plants and farms' },
+  mix:       { name: 'Generation mix',  teaser: 'Where electricity comes from today, source by source' },
+  solar:     { name: 'Solar',           teaser: 'How much solar each country has, and Poland by region' },
+  wind:      { name: 'Wind',            teaser: 'Offshore wind pipeline, turbine suppliers and farm sizes' },
+  storage:   { name: 'Storage',         teaser: 'Batteries, hydro and conventional plants that balance the grid' },
+  objects:   { name: 'All objects',     teaser: 'The full searchable list behind every chart' }
+};
+const TAB_ORDER = Object.keys(TAB_INFO);
+function applyFilterVisibility() {
+  const f = TAB_FILTERS[activeTab] || '';
+  document.querySelectorAll('[data-f]').forEach(el => { el.hidden = !f.includes(el.dataset.f); });
+  const parts = [];
+  parts.push(allC() ? 'All countries' : selCountries().map(cname).join(', '));
+  if (f.includes('t') && state.types.size < 7) parts.push([...state.types].map(t => TYPES[t].label).join(', '));
+  else if (f.includes('e') && currentGroup() !== 'all' && currentGroup() !== 'custom') parts.push(currentGroup() === 'ren' ? 'renewable only' : 'conventional only');
+  if (f.includes('y')) parts.push(periodText());
+  if (f.includes('s')) parts.push('statistics year ' + S.year);
+  $('filter-summary').textContent = parts.join(' · ');
+}
+const gwf = (mw, d = 1) => fmt(gw(mw), d);
+function insights(t) {
+  const cs = selCountries(), L = [];
+  const names = allC() ? 'all ten countries' : cs.map(cname).join(', ');
+  const b = x => `<b>${x}</b>`;
+  const gen = domTotal(cs, 'gen'), ren = agg(cs, RENEW, 'gen') || 0;
+  if (t === 'overview') {
+    const from = state.mode === 'new' && state.from ? state.from : (state.mode === 'cum' ? Y0 + 1 : state.year);
+    const adds = OBJ.filter(o => state.countries.has(o.country) && o.type !== 'hvdc' && o.year >= from && o.year <= state.year);
+    const byT = {}; adds.forEach(o => { byT[o.type] = (byT[o.type] || 0) + o.mw; });
+    const tot = adds.reduce((a, o) => a + o.mw, 0);
+    const top = Object.entries(byT).sort((a, b) => b[1] - a[1])[0];
+    const byC = {}; adds.forEach(o => { byC[o.country] = (byC[o.country] || 0) + o.mw; });
+    const topC = Object.entries(byC).sort((a, b) => b[1] - a[1])[0];
+    const when = from === state.year ? 'in ' + state.year : `from ${from} to ${state.year}`;
+    if (tot) {
+      L.push(`${when[0].toUpperCase() + when.slice(1)}, ${names} ${cs.length === 1 && !allC() ? 'has' : 'have'} ${b(adds.length + ' projects')} on the map adding ${b(gwf(tot) + ' GW')} of capacity.`);
+      L.push(`${b(TYPES[top[0]].label)} is the largest part (${gwf(top[1])} GW, ${fmt(top[1] / tot * 100, 0)} %)${topC && cs.length > 1 ? `, and ${b(cname(topC[0]))} adds the most (${gwf(topC[1])} GW)` : ''}.`);
+    } else L.push('No new projects match this selection and period. Try a later year or switch to cumulative.');
+    if (gen) L.push(`For scale: today (${S.year}) ${cs.length > 1 ? 'these countries generate' : cname(cs[0]) + ' generates'} ${b(fmt(gen) + ' TWh')} a year, ${b(fmt(ren / gen * 100, 0) + ' %')} of it renewable.`);
+  } else if (t === 'explorer') {
+    const sel = selected().filter(o => o.type !== 'hvdc' && o.mw > 0).sort((a, c) => c.mw - a.mw);
+    if (sel.length) {
+      L.push(`${b(sel.length + ' facilities')} match the selection, together ${b(gwf(sel.reduce((a, o) => a + o.mw, 0)) + ' GW')}. The largest is ${b(sel[0].name)} (${fmt(sel[0].mw)} MW, ${cname(sel[0].country)}).`);
+      L.push('Blocks are sized by capacity and coloured by technology. Click a country to zoom in, then a technology, then a single facility for its details and a link to the map.');
+    } else L.push('Nothing matches the current filters.');
+  } else if (t === 'mix') {
+    const SL = srcList();
+    const vals = SL.map(s => ({ s, v: srcV(cs, s, 'gen') || 0 })).sort((a, c) => c.v - a.v);
+    const sh = v => gen ? fmt(v / gen * 100, 0) + ' %' : '–';
+    if (gen) {
+      L.push(`In ${S.year}, ${names} generated ${b(fmt(gen) + ' TWh')}. The largest source is ${b(vals[0].s.label.toLowerCase())} (${sh(vals[0].v)}), then ${vals[1].s.label.toLowerCase()} (${sh(vals[1].v)}).`);
+      const ws = (srcV(cs, SRC[4], 'gen') || 0) + (srcV(cs, SRC[5], 'gen') || 0);
+      const fos = ['coal', 'gas', 'otherFossil'].reduce((a, k) => a + (agg(cs, [k], 'gen') || 0), 0);
+      L.push(`Wind and solar together supply ${b(sh(ws))}; fossil fuels ${b(sh(fos))}; renewables overall ${b(sh(ren))}.`);
+      if (cs.length > 1) {
+        const rr = cs.map(c => ({ c, r: (agg([c], RENEW, 'gen') || 0) / (domTotal([c], 'gen') || 1) })).sort((a, c) => c.r - a.r);
+        L.push(`The most renewable grid is ${b(cname(rr[0].c))} (${fmt(rr[0].r * 100, 0)} %), the least ${b(cname(rr[rr.length - 1].c))} (${fmt(rr[rr.length - 1].r * 100, 0)} %).`);
+      }
+    }
+  } else if (t === 'solar') {
+    const cap = agg(cs, ['solar'], 'cap'), g = agg(cs, ['solar'], 'gen'), a = agg(cs, ['solar'], 'avg');
+    L.push(`Solar produced ${b(fmt(g, 1) + ' TWh')} in ${S.year} (${b(gen ? fmt(g / gen * 100, 1) + ' %' : '–')} of generation) from ${b(fmt(cap, 1) + ' GW')} installed. That is ${b((g / a - 1 >= 0 ? '+' : '') + fmt((g / a - 1) * 100, 0) + ' %')} against the ${S.avgFrom}–${S.year} average.`);
+    L.push(`A solar panel delivers about ${b(fmt(g / (cap * 8.76) * 100, 0) + ' %')} of its nameplate over a year (capacity factor), well below wind or nuclear, which is why solar needs far more installed GW for the same TWh.`);
+    const rows = cs.map(c => ({ c, cap: agg([c], ['solar'], 'cap') || 0 })).sort((x, y) => y.cap - x.cap);
+    if (cs.length > 1) L.push(`The largest fleet is in ${b(cname(rows[0].c))} (${fmt(rows[0].cap, 1)} GW).`);
+    if (state.countries.has('PL')) { const v = Object.values(VOIVODESHIPS_DATA).sort((x, y) => y.pvMw - x.pvMw)[0]; L.push(`Within Poland, ${b(v.name)} has the most PV (${fmt(v.pvMw)} MW).`); }
+  } else if (t === 'wind') {
+    const farms = OBJ.filter(o => o.type === 'offshore' && state.countries.has(o.country));
+    const op = farms.filter(f => f.year <= Y0).reduce((a, f) => a + f.mw, 0), pl = farms.filter(f => f.year > Y0).reduce((a, f) => a + f.mw, 0);
+    L.push(`${b(gwf(op) + ' GW')} of offshore wind was operating at the end of ${Y0}, and the map tracks ${b(gwf(pl) + ' GW')} more across ${farms.filter(f => f.year > Y0).length} projects up to 2036.`);
+    const fam = {}; farms.forEach(f => { const x = brandFamily(f.brand); if (x) fam[x] = (fam[x] || 0) + f.mw; });
+    const tf = Object.entries(fam).sort((x, y) => y[1] - x[1])[0];
+    if (tf) L.push(`Among farms with a known supplier, ${b(tf[0])} leads with ${gwf(tf[1])} GW (${fmt(tf[1] / Object.values(fam).reduce((a, v) => a + v, 0) * 100, 0)} %).`);
+    const wg = agg(cs, ['wind'], 'gen'), wc = agg(cs, ['wind'], 'cap');
+    if (gen) L.push(`All wind (onshore and offshore) supplied ${b(fmt(wg / gen * 100, 0) + ' %')} of generation in ${S.year}, from ${fmt(wc, 1)} GW at a ${fmt(wg / (wc * 8.76) * 100, 0)} % capacity factor.`);
+  } else if (t === 'storage') {
+    const tot = cs.reduce((a, c) => { const s = bessSplit(c); return a + s.base + s.add; }, 0), add = cs.reduce((a, c) => a + bessSplit(c).add, 0);
+    L.push(state.mode === 'cum' ? `Battery storage is about ${b(fmt(tot, 1) + ' GW')} in ${names}: roughly ${fmt(tot - add, 1)} GW of national fleet today plus ${b(fmt(add, 1) + ' GW')} of large sites planned after 2026.` : `Large battery sites added in this period: ${b(fmt(add, 1) + ' GW')}.`);
+    const sites = OBJ.filter(o => o.type === 'bess' && o.mwh && state.countries.has(o.country) && inYear(o));
+    if (sites.length) L.push(`The ${sites.length} large sites on the map store on average ${b(fmt(sites.reduce((a, o) => a + o.mwh, 0) / sites.reduce((a, o) => a + o.mw, 0), 1) + ' hours')} of output, which lets them move midday solar and windy-hour power into the evening peak.`);
+    L.push('Hydro and pumped storage, and the gas, coal and nuclear plants in the third chart, provide the firm capacity that batteries and renewables lean on.');
+  } else if (t === 'objects') {
+    L.push(`${b(selected().length + ' objects')} match your filters. Click any row for details and a link to its place on the map; click a column header to sort.`);
+  }
+  return L;
+}
+function renderStory() {
+  const t = activeTab, info = TAB_INFO[t];
+  let h = '';
+  if (t === 'overview') {
+    let closed = false; try { closed = localStorage.getItem('dash-about') === 'closed'; } catch (e) {}
+    h += `<details class="about" id="about" ${closed ? '' : 'open'}><summary>New here? How to read this dashboard <span>click to hide</span></summary><div class="steps">
+      <div><b>1. What it covers</b>Ten countries around the Baltic and North Sea: Poland, Germany, UK, Netherlands, Belgium, Denmark, Norway, Sweden, Finland and the Baltics. Two kinds of data: <i>projects</i> (large offshore wind farms, gas, coal, nuclear, hydro and battery sites, built or planned 2025–2036) and <i>national statistics</i> for 2025.</div>
+      <div><b>2. How to use it</b>The bar at the top sets the countries, the year and, where it matters, the technology. Each page shows only the filters that change it. Hover a chart for details, click a bar or block to dig deeper, and use "Map" to see the same view geographically.</div>
+      <div><b>3. Follow the story</b>Start here for the big picture, then move left to right: Explorer (what exactly), Generation mix (what we use today), Solar, Wind and Storage (the transition), All objects (the data). The Next button at the bottom of each page takes you along.</div></div></details>`;
+  }
+  const items = insights(t);
+  h += `<div class="take"><div class="k">${info.name}: key takeaways</div><ul>${items.map(x => `<li>${x}</li>`).join('')}</ul></div>`;
+  $('story').innerHTML = h;
+  const ab = $('about'); if (ab) ab.addEventListener('toggle', () => { try { localStorage.setItem('dash-about', ab.open ? 'open' : 'closed'); } catch (e) {} const s = ab.querySelector('summary span'); if (s) s.textContent = ab.open ? 'click to hide' : 'click to show'; });
+  if (ab && !ab.open) ab.querySelector('summary span').textContent = 'click to show';
+  const i = TAB_ORDER.indexOf(t), prev = TAB_ORDER[i - 1], next = TAB_ORDER[i + 1];
+  $('pager').innerHTML = (prev ? `<button data-go="${prev}"><small>← Previous</small><b>${TAB_INFO[prev].name}</b></button>` : '<span></span>') + (next ? `<button class="nx" data-go="${next}"><small>Next →</small><b>${TAB_INFO[next].name}</b><small style="margin-top:2px">${TAB_INFO[next].teaser}</small></button>` : '');
+  $('pager').querySelectorAll('button').forEach(bt => bt.onclick = () => showTab(bt.dataset.go));
+}
+
 const TAB_RENDER = {
   overview: () => { kpis(); pipeline(); byCountry(); },
   explorer: () => treemap(),
@@ -779,13 +915,14 @@ function showTab(t, push) {
   document.querySelectorAll('#tabs button').forEach(b => { const on = b.dataset.tab === t; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
   const first = document.querySelector(`.sec[data-tab="${t}"]`); document.querySelectorAll('.tab-first').forEach(e => e.classList.remove('tab-first')); if (first) first.classList.add('tab-first');
   if (push !== false) { try { history.replaceState(null, '', location.search + '#' + t); } catch (e) {} }
+  applyFilterVisibility(); renderStory();
   TAB_RENDER[t]();
   requestAnimationFrame(() => Object.values(charts).forEach(c => { try { c.resize(); } catch (e) {} }));
   window.scrollTo({ top: 0 });
 }
 
 // ---------------------------------------------------------------- orchestration
-function refresh() { C = PAL[theme]; syncFilterUi(); TAB_RENDER[activeTab](); requestAnimationFrame(() => Object.values(charts).forEach(c => { try { c.resize(); } catch (e) {} })); }
+function refresh() { C = PAL[theme]; syncFilterUi(); applyFilterVisibility(); renderStory(); TAB_RENDER[activeTab](); requestAnimationFrame(() => Object.values(charts).forEach(c => { try { c.resize(); } catch (e) {} })); }
 function init() {
   const q = new URLSearchParams(location.search);
   const c = q.get('country'); if (c) { const l = c.split(',').filter(x => CN[x]); if (l.length) state.countries = new Set(l); }
