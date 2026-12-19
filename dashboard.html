@@ -161,7 +161,7 @@
     <a class="btn" id="map-link" href="index.html">← Map</a>
     <div><h1>Energy analytics</h1><small>2025 baseline to 2036</small></div>
     <nav class="tabs" id="tabs" role="tablist" aria-label="Dashboard pages">
-    <button role="tab" data-tab="overview">Overview</button><button role="tab" data-tab="explorer">Explorer</button><button role="tab" data-tab="mix">Generation mix</button><button role="tab" data-tab="solar">Solar</button><button role="tab" data-tab="wind">Wind</button><button role="tab" data-tab="storage">Storage</button><button role="tab" data-tab="objects">All objects</button>
+    <button role="tab" data-tab="overview">Overview</button><button role="tab" data-tab="explorer">Explorer</button><button role="tab" data-tab="mix">Generation mix</button><button role="tab" data-tab="solar">Solar</button><button role="tab" data-tab="wind">Wind</button><button role="tab" data-tab="storage">Storage</button><button role="tab" data-tab="outlook">Generation outlook</button><button role="tab" data-tab="objects">All objects</button>
   </nav>
     <span class="spacer"></span>
     <button class="btn" id="reset-btn">Reset</button>
@@ -302,6 +302,24 @@
     <p class="scope" style="margin-top:12px;max-width:110ch" id="st-note"></p>
   </section>
 
+  <section class="sec" data-tab="outlook" id="sec-outlook">
+    <div class="sec-head" style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap"><div><h2>Generation outlook</h2><p id="ol-desc"></p></div>
+      <span class="seg" id="seg-olpace" role="group" aria-label="Wind and solar build pace" title="Pace of onshore wind and solar additions, which are scenario assumptions"><button data-v="0.7">Slower wind &amp; solar</button><button data-v="1" class="on">Trend</button><button data-v="1.3">Faster</button></span></div>
+    <div class="kpis" id="ol-kpis" style="margin-bottom:12px"></div>
+    <div class="card" style="margin-bottom:12px"><div class="card-h"><div><h3>Generation added and closed, year by year</h3><div class="sub">TWh per year. Solid bars above zero are new generation, hatched bars below zero are coal and nuclear that close. The diamond is the net result. Click a year to select it.</div></div></div><div id="c-olflow" class="chart tall"></div></div>
+    <div class="grid g2" style="margin-bottom:12px">
+      <div class="card"><div class="card-h"><div><h3>Capacity share vs. generation share</h3><div class="sub">Of everything added in the period: share of the GW and share of the TWh. Solar is a big slice of the GW and a small slice of the TWh.</div></div></div><div id="c-olshare" class="chart"></div></div>
+      <div class="card"><div class="card-h"><div><h3>By country</h3><div class="sub">TWh per year added and closed in the period. Selected countries highlighted.</div></div></div><div id="c-olcountry" class="chart" style="height:380px"></div></div>
+    </div>
+    <div class="grid g2" style="margin-bottom:12px">
+      <div class="card"><div class="card-h"><div><h3>What the electricity mix looks like</h3><div class="sub">National generation by source after each year's changes. Demand growth, imports and exports are not modelled.</div></div></div><div id="c-olmix" class="chart"></div></div>
+      <div class="card"><div class="card-h"><div><h3>How many GW replace 1 GW of coal?</h3><div class="sub">1 GW of coal replaced by this many GW of new solar, onshore or offshore wind, for the same yearly TWh. Countries without coal are left out.</div></div></div><div class="tablewrap" style="max-height:none"><table class="mtbl" id="ol-ratio"></table></div></div>
+    </div>
+    <div class="card" style="margin-bottom:12px"><div class="card-h"><div><h3>Net generation by country</h3><div class="sub" id="ol-tbl-sub"></div></div></div><div class="tablewrap" style="max-height:none"><table class="mtbl" id="ol-tbl"></table></div></div>
+    <div class="card" style="margin-bottom:12px"><div class="card-h"><div><h3>Scenario assumptions</h3><div class="sub">The parts that are not on the map. Change the pace with the switch at the top right.</div></div></div><div class="tablewrap" style="max-height:none"><table class="mtbl" id="ol-assume"></table></div></div>
+    <p class="scope" style="margin-top:12px;max-width:110ch" id="ol-note"></p>
+  </section>
+
   <section class="sec" data-tab="objects">
     <div class="sec-head"><h2>All objects</h2><p id="table-count"></p></div>
     <div class="card">
@@ -422,7 +440,7 @@ push(OFFSHORE_FARMS, 'offshore'); push(BESS_NUCLEAR_ITEMS); push(GAS_PLANTS, 'ga
 OBJ.forEach(o => { o.year = Math.max(Y0, Math.min(Y1, o.year)); });
 
 // ---------------------------------------------------------------- state & helpers
-const state = { countries: new Set(CODES), types: new Set(Object.keys(TYPES)), year: Y1, from: null, mode: 'cum', matrix: 'share', wt: 'off', st: 'bat', small: 'on', metric: 'gen', scale: 'abs', byc: 'gw', voiv: 'pv', pipe: 'year', solar: 'cap', bess: 'gw', q: '', sort: ['mw', -1] };
+const state = { countries: new Set(CODES), types: new Set(Object.keys(TYPES)), year: Y1, from: null, mode: 'cum', matrix: 'share', wt: 'off', pace: '1', st: 'bat', small: 'on', metric: 'gen', scale: 'abs', byc: 'gw', voiv: 'pv', pipe: 'year', solar: 'cap', bess: 'gw', q: '', sort: ['mw', -1] };
 const $ = id => document.getElementById(id);
 const fmt = (v, d = 0) => v == null || isNaN(v) ? '–' : v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
 const gw = mw => mw / 1000;
@@ -1098,7 +1116,167 @@ const itemTip = (getC, headFn) => tip({ trigger: 'item', formatter: p => cardTip
 
 // ---------------------------------------------------------------- story: per-page filters, takeaways, pager
 // Which filters actually change each page (c = countries, e = energy preset, t = technology chips, y = year/mode, s = fixed statistics year)
-const TAB_FILTERS = { overview: 'cety', explorer: 'cety', mix: 'ces', solar: 'cs', wind: 'cy', storage: 'cy', objects: 'cety' };
+// ---------------------------------------------------------------- generation outlook (scenario model)
+// Capacity is not generation. Every addition and every closure is converted to TWh per year with a capacity factor (CF = share of the year at full output).
+// Map projects (offshore wind, new gas, new nuclear) use their commissioning year. The map has no onshore wind or solar pipeline and no closures,
+// so those come from the scenario assumptions below (trend, not official targets).
+const OL_CF_OFF = { PL: .42, DE: .43, UK: .45, NL: .45, BE: .45, DK: .44, NO: .42, SE: .42, FI: .42, BALT: .42 };   // new offshore farms
+const OL_CF_ON  = { PL: .28, DE: .26, UK: .30, NL: .28, BE: .26, DK: .30, NO: .34, SE: .32, FI: .34, BALT: .30 };   // new onshore turbines
+const OL_PV  = { PL: [3.5, 3.5], DE: [17, 17], UK: [4, 5], NL: [2.5, 2], BE: [1, .8], DK: [.6, .6], NO: [.5, .6], SE: [1.3, 1.5], FI: [.7, .9], BALT: [1.2, 1] };   // net GW per year: 2026-30, 2031-36
+const OL_ON  = { PL: [1.2, 1.5], DE: [6, 7], UK: [1.5, 2.5], NL: [.6, .6], BE: [.4, .4], DK: [.3, .4], NO: [.5, .6], SE: [2, 2], FI: [1, .8], BALT: [.8, .6] };
+const OL_GAS_CF = .40, OL_NUC_CF = .85;
+// Closures (GW per year): coal by national phase-out plans and trend, nuclear by announced lifetime limits.
+const OL_COAL = { DE: y => y <= 2030 ? 2 : 2.75, PL: y => y <= 2030 ? 1 : 1.8, NL: y => y === 2029 ? 9 : 0, DK: y => y === 2028 ? 9 : 0, FI: y => y === 2029 ? 9 : 0 };   // 9 = "all that is left"
+const OL_NUC = { BE: { 2035: 2.08 }, UK: { 2028: 2.33, 2030: 2.4 } };
+const OL_NUC_RET_CF = { UK: .70 };
+const OL_YEARS = []; for (let y = Y0 + 1; y <= Y1; y++) OL_YEARS.push(y);
+const OL_TECH = [
+  { id: 'off', label: 'Offshore wind', src: 'wind' }, { id: 'on', label: 'Onshore wind', src: 'wind' }, { id: 'sol', label: 'Solar', src: 'solar' },
+  { id: 'gas', label: 'Gas', src: 'gas' }, { id: 'nuc', label: 'Nuclear', src: 'nuclear' }, { id: 'coal', label: 'Coal', src: 'coal' }
+];
+const olCol = id => id === 'off' ? C.wind : id === 'on' ? C.seq[3] : id === 'sol' ? C.solar : id === 'gas' ? C.gas : id === 'nuc' ? C.nuclear : C.coal;
+const olNum = v => +(+v).toFixed(4);
+let olCache = null;
+function olModel() {
+  const pace = +state.pace || 1, key = pace + '|' + OBJ.length;
+  if (olCache && olCache.key === key) return olCache.m;
+  const m = {};
+  CODES.forEach(c => {
+    const st = S.data[c] || {};
+    const coalCap = (st.coal && st.coal.cap) || 0, coalGen = (st.coal && st.coal.gen) || 0;
+    const coalCF = coalCap ? Math.min(.7, Math.max(.2, coalGen / coalCap / 8.76)) : .35;
+    let coalLeft = coalCap, coalGenLeft = coalGen, nucCap = (st.nuclear && st.nuclear.cap) || 0, nucGenLeft = (st.nuclear && st.nuclear.gen) || 0;
+    const solCF = st.solar && st.solar.cap ? st.solar.gen / st.solar.cap / 8.76 : .1;
+    m[c] = {};
+    OL_YEARS.forEach(y => {
+      const e = { a: {}, r: {} }, k = y <= 2030 ? 0 : 1;
+      const mapAdd = (type) => gw(OBJ.filter(o => o.country === c && o.type === type && o.year === y && o.year > Y0).reduce((a, o) => a + o.mw, 0));
+      const put = (side, id, g, cf) => { e[side][id] = [olNum(g), olNum(g * cf * 8.76)]; };
+      put('a', 'off', mapAdd('offshore'), OL_CF_OFF[c]);
+      put('a', 'on', OL_ON[c][k] * pace, OL_CF_ON[c]);
+      put('a', 'sol', OL_PV[c][k] * pace, solCF);
+      put('a', 'gas', mapAdd('gas'), OL_GAS_CF);
+      put('a', 'nuc', mapAdd('nuclear'), OL_NUC_CF);
+      // closures
+      let cr = OL_COAL[c] ? Math.min(coalLeft, OL_COAL[c](y) >= 9 ? coalLeft : OL_COAL[c](y)) : 0;
+      let ct = Math.min(coalGenLeft, cr * coalCF * 8.76); coalLeft -= cr; coalGenLeft -= ct;
+      e.r.coal = [olNum(cr), olNum(ct)];
+      let nr = OL_NUC[c] && OL_NUC[c][y] ? Math.min(nucCap, OL_NUC[c][y]) : 0;
+      let nt = Math.min(nucGenLeft, nr * (OL_NUC_RET_CF[c] || OL_NUC_CF) * 8.76); nucCap -= nr; nucGenLeft -= nt;
+      e.r.nuc = [olNum(nr), olNum(nt)];
+      m[c][y] = e;
+    });
+  });
+  olCache = { key, m }; return m;
+}
+function olWindow() {
+  const hi = state.year, lo = state.mode === 'cum' ? Y0 + 1 : (state.from || state.year);
+  return [Math.max(Y0 + 1, lo), hi];
+}
+// totals over a set of countries and years: { a: {tech:[GW,TWh]}, r: {...} }
+function olSum(codes, lo, hi) {
+  const m = olModel(), out = { a: {}, r: {} };
+  ['off', 'on', 'sol', 'gas', 'nuc'].forEach(t => out.a[t] = [0, 0]); ['coal', 'nuc'].forEach(t => out.r[t] = [0, 0]);
+  codes.forEach(c => { for (let y = lo; y <= hi; y++) { const e = m[c][y]; Object.keys(out.a).forEach(t => { out.a[t][0] += e.a[t][0]; out.a[t][1] += e.a[t][1]; }); Object.keys(out.r).forEach(t => { out.r[t][0] += e.r[t][0]; out.r[t][1] += e.r[t][1]; }); } });
+  return out;
+}
+const olTot = (o, side, i) => Object.values(o[side]).reduce((a, v) => a + v[i], 0);
+// generation of one source (SRC id) in a year after all changes since 2025, TWh
+function olGen(codes, srcId, y) {
+  const s = SRC.find(x => x.id === srcId), m = olModel(); let v = srcV(codes, s, 'gen') || 0;
+  codes.forEach(c => { for (let yy = Y0 + 1; yy <= y; yy++) { const e = m[c][yy]; OL_TECH.forEach(t => { if (t.src !== srcId) return; if (e.a[t.id]) v += e.a[t.id][1]; if (e.r[t.id]) v -= e.r[t.id][1]; }); } });
+  return v;
+}
+const twh = (v, d) => fmt(v, d == null ? (Math.abs(v) < 10 ? 1 : 0) : d);
+function outlook() {
+  const cs = selCountries(), [lo, hi] = olWindow(), empty = state.year <= Y0, ctx = ctxCodes();
+  const m = olModel(), W = empty ? olSum(cs, 2, 1) : olSum(cs, lo, hi);
+  const addT = olTot(W, 'a', 1), retT = olTot(W, 'r', 1), addG = olTot(W, 'a', 0), retG = olTot(W, 'r', 0), net = addT - retT;
+  const base = domTotal(cs, 'gen'), per = lo === hi ? String(lo) : `${lo}–${hi}`;
+  $('ol-desc').textContent = empty ? 'Move the year past 2025 to see the changes.' : `Real generation added and removed, ${state.mode === 'cum' ? '2026 to ' + hi : per}, not just capacity. Each GW is converted to TWh per year with the technology's capacity factor.`;
+  // KPIs
+  const kp = [
+    ['Generation added', twh(addT), 'TWh / yr', `${fmt(addG, 1)} GW of new capacity`],
+    ['Generation removed', twh(retT), 'TWh / yr', `${fmt(retG, 1)} GW of coal and nuclear closed`],
+    ['Net change', (net >= 0 ? '+' : '−') + twh(Math.abs(net)), 'TWh / yr', base ? `${net >= 0 ? '+' : '−'}${fmt(Math.abs(net) / base * 100, 1)} % of 2025 generation (${fmt(base, 0)} TWh)` : ''],
+    ['Net capacity change', (addG - retG >= 0 ? '+' : '−') + fmt(Math.abs(addG - retG), 1), 'GW', addG && retG ? `but generation changes by ${net >= 0 ? '+' : '−'}${twh(Math.abs(net))} TWh. 1 GW added brings ${fmt(addT / addG, 1)} TWh, 1 GW closed takes away ${fmt(retT / retG, 1)} TWh` : (addG ? `1 GW added brings ${fmt(addT / addG, 1)} TWh per year on average` : '')]
+  ];
+  $('ol-kpis').innerHTML = kp.map(([l, v, u, s]) => `<div class="kpi"><div class="l">${l}</div><div class="v">${v}<small>${u}</small></div><div class="s">${s}</div></div>`).join('');
+  // 1. year by year: added up, closed down
+  const addSeries = ['off', 'on', 'sol', 'gas', 'nuc'].map(t => Object.assign({ name: OL_TECH.find(x => x.id === t).label + ' added', type: 'bar', stack: 'n', barMaxWidth: 30,
+    data: OL_YEARS.map(y => olNum(cs.reduce((a, c) => a + m[c][y].a[t][1], 0))) }, seg(olCol(t))));
+  const retSeries = ['coal', 'nuc'].map(t => Object.assign({ name: OL_TECH.find(x => x.id === t).label + ' closed', type: 'bar', stack: 'n', barMaxWidth: 30,
+    data: OL_YEARS.map(y => -olNum(cs.reduce((a, c) => a + m[c][y].r[t][1], 0))) }, seg(olCol(t)), { itemStyle: { color: olCol(t), borderColor: C.surface, borderWidth: 1.5, decal: { symbol: 'rect', dashArrayX: [1, 0], dashArrayY: [2, 3], rotation: -Math.PI / 4, color: 'rgba(0,0,0,.32)' } } }));
+  const netData = OL_YEARS.map((y, i) => olNum(addSeries.reduce((a, s) => a + s.data[i], 0) + retSeries.reduce((a, s) => a + s.data[i], 0)));
+  const netS = { name: 'Net change', type: 'scatter', symbol: 'diamond', symbolSize: 11, z: 10, itemStyle: { color: C.ink, borderColor: C.surface, borderWidth: 1.5 }, data: netData,
+    markLine: { silent: true, symbol: 'none', lineStyle: { color: C.ink, type: 'dashed', width: 1 }, label: { formatter: String(state.year), color: C.ink, position: 'end' }, data: [{ xAxis: String(state.year) }] } };
+  set('c-olflow', {
+    tooltip: axTip({ valueFormatter: v => fmt(v, 1) + ' TWh' }), legend: legend({ itemGap: 10 }), grid: { left: 52, right: 12, top: 56, bottom: 26 },
+    xAxis: catAx(OL_YEARS.map(String), { axisLabel: { color: C.ink2, fontSize: 11.5 }, position: 'bottom' }), yAxis: valAx({ name: 'TWh per year', nameGap: 12 }), series: addSeries.concat(retSeries, [netS])
+  });
+  chart('c-olflow').off('click').on('click', p => { if (p.componentType === 'series') { state.year = OL_YEARS[p.dataIndex]; state.from = null; refresh(); } });
+  // 2. generation mix over time
+  const gyears = [Y0].concat(OL_YEARS);
+  const mixSeries = SRC.map(s => Object.assign({ name: s.label, type: 'bar', stack: 'g', barMaxWidth: 34, data: gyears.map(y => olNum(Math.max(0, olGen(cs, s.id, y)))) }, seg(C[s.ck])));
+  mixSeries[mixSeries.length - 1].markLine = { silent: true, symbol: 'none', lineStyle: { color: C.ink, type: 'dashed', width: 1 }, label: { formatter: String(state.year), color: C.ink, position: 'end' }, data: [{ xAxis: String(state.year) }] };
+  set('c-olmix', {
+    tooltip: axTip({ valueFormatter: v => fmt(v, 0) + ' TWh' }), legend: legend(), grid: { left: 46, right: 12, top: 38, bottom: 26 },
+    xAxis: catAx(gyears.map(String)), yAxis: valAx({ axisLabel: { color: C.ink2, formatter: v => fmt(v) } }), series: mixSeries
+  });
+  // 3. capacity share vs generation share of the additions
+  const techs = ['off', 'on', 'sol', 'gas', 'nuc'], tg = techs.reduce((a, t) => a + W.a[t][0], 0), tt = techs.reduce((a, t) => a + W.a[t][1], 0);
+  const lab = techs.map(t => OL_TECH.find(x => x.id === t).label);
+  set('c-olshare', {
+    tooltip: axTip({ valueFormatter: v => fmt(v, 0) + ' %' }), legend: legend(), grid: { left: 100, right: 52, top: 38, bottom: 30 },
+    xAxis: valAx({ axisLabel: { color: C.ink2, formatter: '{value} %' } }), yAxis: catAx(lab.slice().reverse(), { axisLabel: { color: C.ink, fontSize: 12 } }),
+    series: [
+      { name: 'Share of new capacity (GW)', type: 'bar', barMaxWidth: 16, itemStyle: { color: C.neutral }, label: endLabel(p => fmt(p.value, 0) + ' %'), data: techs.slice().reverse().map(t => tg ? olNum(W.a[t][0] / tg * 100) : 0) },
+      { name: 'Share of new generation (TWh)', type: 'bar', barMaxWidth: 16, itemStyle: { color: C.ord[1] }, label: endLabel(p => fmt(p.value, 0) + ' %'), data: techs.slice().reverse().map(t => tt ? olNum(W.a[t][1] / tt * 100) : 0) }
+    ]
+  });
+  // 4. by country: added up, closed down (context: all countries, selected highlighted)
+  const rows = ctx.map(c => { const s = olSum([c], empty ? 2 : lo, empty ? 1 : hi); return { c, s, net: olTot(s, 'a', 1) - olTot(s, 'r', 1) }; }).sort((a, b) => b.net - a.net);
+  const cser = techs.map(t => Object.assign({ name: OL_TECH.find(x => x.id === t).label, type: 'bar', stack: 'c', barMaxWidth: 20, itemStyle: { color: olCol(t) },
+    data: rows.map(r => ({ value: olNum(r.s.a[t][1]), itemStyle: { color: olCol(t), opacity: dimOp(r.c), borderColor: C.surface, borderWidth: 1 } })) }));
+  ['coal', 'nuc'].forEach(t => cser.push({ name: OL_TECH.find(x => x.id === t).label + ' closed', type: 'bar', stack: 'c', barMaxWidth: 20, itemStyle: { color: olCol(t), decal: { symbol: 'rect', dashArrayX: [1, 0], dashArrayY: [2, 3], rotation: -Math.PI / 4, color: 'rgba(0,0,0,.32)' } },
+    data: rows.map(r => ({ value: -olNum(r.s.r[t][1]), itemStyle: { color: olCol(t), opacity: dimOp(r.c), borderColor: C.surface, borderWidth: 1, decal: { symbol: 'rect', dashArrayX: [1, 0], dashArrayY: [2, 3], rotation: -Math.PI / 4, color: 'rgba(0,0,0,.32)' } } })) }));
+  cser.push({ name: 'Net change', type: 'scatter', symbol: 'diamond', symbolSize: 10, z: 10, itemStyle: { color: C.ink, borderColor: C.surface, borderWidth: 1.5 }, data: rows.map(r => olNum(r.net)) });
+  set('c-olcountry', {
+    tooltip: axTip({ valueFormatter: v => fmt(v, 1) + ' TWh' }), legend: legend({ type: 'plain', itemGap: 8, textStyle: { color: C.ink2, fontSize: 11 } }), grid: { left: 116, right: 20, top: 62, bottom: 28 },
+    xAxis: valAx({ axisLabel: { color: C.ink2, formatter: '{value} TWh' } }), yAxis: catAx(rows.map(r => cname(r.c)).reverse(), { axisLabel: { color: C.ink, fontSize: 12 } }),
+    series: cser.map(s => Object.assign({}, s, { data: s.data.slice().reverse() }))
+  });
+  // 5. table
+  const th = (t, x) => `<th style="text-align:right;${x || ''}">${t}</th>`;
+  let body = '', T = { b: 0, a: 0, r: 0, e: 0 };
+  cs.forEach(c => {
+    const s = empty ? olSum([c], 2, 1) : olSum([c], lo, hi), a = olTot(s, 'a', 1), r = olTot(s, 'r', 1), b = domTotal([c], 'gen'), e = b + a - r;
+    T.b += b; T.a += a; T.r += r; T.e += e;
+    body += `<tr><td>${cname(c)}</td><td class="c">${fmt(b, 0)}</td><td class="c">${a ? '+' + twh(a) : '–'}</td><td class="c">${r ? '−' + twh(r) : '–'}</td><td class="c" style="font-weight:600">${a - r >= 0 ? '+' : '−'}${twh(Math.abs(a - r))}</td><td class="c">${b ? (a - r >= 0 ? '+' : '−') + fmt(Math.abs(a - r) / b * 100, 1) + ' %' : '–'}</td><td class="c">${fmt(e, 0)}</td></tr>`;
+  });
+  body += `<tr class="tot"><td>Total</td><td class="c">${fmt(T.b, 0)}</td><td class="c">+${twh(T.a)}</td><td class="c">−${twh(T.r)}</td><td class="c">${T.a - T.r >= 0 ? '+' : '−'}${twh(Math.abs(T.a - T.r))}</td><td class="c">${T.b ? (T.a - T.r >= 0 ? '+' : '−') + fmt(Math.abs(T.a - T.r) / T.b * 100, 1) + ' %' : '–'}</td><td class="c">${fmt(T.e, 0)}</td></tr>`;
+  $('ol-tbl').innerHTML = `<thead><tr><th>Country</th>${th('Generation 2025 (TWh)')}${th('Added (TWh)')}${th('Closed (TWh)')}${th('Net (TWh)')}${th('Net vs. 2025')}${th('Generation after change (TWh)', 'border-left:1px solid var(--hair2)')}</tr></thead><tbody>${body}</tbody>`;
+  $('ol-tbl-sub').textContent = `Period: ${empty ? 'none' : per}. Generation 2025 is the national total (Ember); the last column is that total plus what is added minus what closes (demand growth and imports are not modelled).`;
+  // 6. replacement ratios
+  let rb = '';
+  ctx.forEach(c => {
+    const st = S.data[c] || {}, cap = st.coal && st.coal.cap, gn = st.coal && st.coal.gen;
+    if (!cap) return;
+    const cf = Math.min(.7, Math.max(.2, gn / cap / 8.76)), t = cf * 8.76, solCF = st.solar && st.solar.cap ? st.solar.gen / st.solar.cap / 8.76 : .1;
+    rb += `<tr style="opacity:${dimOp(c) < 1 ? .45 : 1}"><td>${cname(c)}</td><td class="c">${fmt(cf * 100, 0)} %</td><td class="c">${fmt(t, 1)}</td><td class="c" style="font-weight:600">${fmt(cf / solCF, 1)}</td><td class="c">${fmt(cf / OL_CF_ON[c], 1)}</td><td class="c">${fmt(cf / OL_CF_OFF[c], 1)}</td></tr>`;
+  });
+  $('ol-ratio').innerHTML = `<thead><tr><th>Country</th>${th('Coal runs')}${th('TWh per GW')}${th('Solar GW')}${th('Onshore GW')}${th('Offshore GW')}</tr></thead><tbody>${rb}</tbody>`;
+  // 7. assumptions
+  $('ol-assume').innerHTML = `<thead><tr><th>Country</th>${th('Solar GW/yr 2026–30')}${th('2031–36')}${th('Onshore GW/yr 2026–30')}${th('2031–36')}${th('Solar CF')}${th('Onshore CF')}${th('Offshore CF')}${th('Coal closing')}${th('Nuclear closing')}</tr></thead><tbody>${CODES.map(c => {
+    const st = S.data[c] || {}, sc = st.solar && st.solar.cap ? st.solar.gen / st.solar.cap / 8.76 : .1, pc = +state.pace || 1;
+    const cl = { PL: '1 GW/yr to 2030, then 1.8 GW/yr', DE: '2 GW/yr to 2030, then 2.75 GW/yr (exit 2038)', NL: 'all in 2029', DK: 'all in 2028', FI: 'all in 2029', UK: 'already closed', BE: 'already closed', NO: 'none', SE: 'none', BALT: 'none in the statistics' }[c];
+    const nu = { BE: '2.1 GW in 2035', UK: '2.3 GW in 2028, 2.4 GW in 2030', DE: 'already closed', NL: 'Borssele stays', SE: 'none', FI: 'none', PL: 'none', DK: 'none', NO: 'none', BALT: 'none' }[c];
+    return `<tr><td>${cname(c)}</td><td class="c">${fmt(OL_PV[c][0] * pc, 1)}</td><td class="c">${fmt(OL_PV[c][1] * pc, 1)}</td><td class="c">${fmt(OL_ON[c][0] * pc, 1)}</td><td class="c">${fmt(OL_ON[c][1] * pc, 1)}</td><td class="c">${fmt(sc * 100, 0)} %</td><td class="c">${fmt(OL_CF_ON[c] * 100, 0)} %</td><td class="c">${fmt(OL_CF_OFF[c] * 100, 0)} %</td><td style="white-space:normal;min-width:190px">${cl}</td><td style="white-space:normal;min-width:150px">${nu}</td></tr>`;
+  }).join('')}</tbody>`;
+  $('ol-note').innerHTML = 'How this is calculated: <b>generation = GW × capacity factor × 8.76</b>. Offshore wind, new gas and new nuclear use the projects and years on the map. The map has no onshore wind or solar pipeline and no closures, so those are scenario assumptions (trend continuing, not official targets): yearly onshore and solar additions per country and the closure schedules in the table below. Solar capacity factors are each country\'s 2025 statistics (generation ÷ capacity), which are low because the statistics count capacity before curtailment. Coal closures remove the plant\'s 2025 generation per GW. Not modelled: demand growth, imports and exports, curtailment, biomass, hydro changes, repowering of old wind turbines, home and large batteries (they move electricity in time, they do not generate it). New gas runs at 40 % and nuclear at 85 %.';
+}
+
+const TAB_FILTERS = { overview: 'cety', explorer: 'cety', mix: 'ces', solar: 'cs', wind: 'cy', storage: 'cy', outlook: 'cy', objects: 'cety' };
 const TAB_INFO = {
   overview:  { name: 'Overview',        teaser: 'The big picture: how much new capacity is planned, where and when' },
   explorer:  { name: 'Explorer',        teaser: 'Drill from a country down to individual power plants and farms' },
@@ -1106,6 +1284,7 @@ const TAB_INFO = {
   solar:     { name: 'Solar',           teaser: 'How much solar each country has, and Poland by region' },
   wind:      { name: 'Wind',            teaser: 'Offshore wind pipeline, turbine suppliers and farm sizes' },
   storage:   { name: 'Storage',         teaser: 'Batteries and pumped hydro that balance the grid' },
+  outlook:   { name: 'Generation outlook', teaser: 'How much real generation is added and closed each year, not just capacity' },
   objects:   { name: 'All objects',     teaser: 'The full searchable list behind every chart' }
 };
 const TAB_ORDER = Object.keys(TAB_INFO);
@@ -1202,6 +1381,16 @@ function insights(t) {
       if (wh.length) L.push(`The ${wh.length} large sites with a published energy figure store on average ${b(fmt(wh.reduce((a, o) => a + o.mwh, 0) / wh.reduce((a, o) => a + o.mw, 0), 1) + ' hours')} of output, which moves midday solar and windy-hour power into the evening peak.`);
       L.push('The table shows the end-2025 national fleet and the large sites added in each year; Norway has no national figure.');
     }
+  } else if (t === 'outlook') {
+    const [lo, hi] = olWindow();
+    if (state.year <= Y0) { L.push('Move the year slider past 2025 to see what is added and what closes.'); }
+    else {
+      const W = olSum(cs, lo, hi), aT = olTot(W, 'a', 1), rT = olTot(W, 'r', 1), aG = olTot(W, 'a', 0), rG = olTot(W, 'r', 0), per = lo === hi ? lo : `${lo}–${hi}`;
+      L.push(`${names[0].toUpperCase() + names.slice(1)}, ${per}: ${b(fmt(aG, 1) + ' GW')} of new capacity brings ${b(twh(aT) + ' TWh')} a year; closures remove ${b(fmt(rG, 1) + ' GW')} and ${b(twh(rT) + ' TWh')}. Net: ${b((aT - rT >= 0 ? '+' : '−') + twh(Math.abs(aT - rT)) + ' TWh')}.`);
+      if (aG) L.push(`On average 1 GW added delivers ${b(fmt(aT / aG, 2) + ' TWh')} a year${rG ? `, while 1 GW closed takes away ${b(fmt(rT / rG, 2) + ' TWh')}` : ''}. That gap is why swapping coal for solar GW-for-GW does not keep the lights on.`);
+      const solG = W.a.sol[0], solT = W.a.sol[1];
+      if (aG && solG) L.push(`Solar is ${b(fmt(solG / aG * 100, 0) + ' %')} of the capacity added but only ${b(fmt(solT / Math.max(aT, 1e-9) * 100, 0) + ' %')} of the new generation.`);
+    }
   } else if (t === 'objects') {
     L.push(`${b(selected().length + ' objects')} match your filters. Click any row for details and a link to its place on the map; click a column header to sort.`);
   }
@@ -1234,6 +1423,7 @@ const TAB_RENDER = {
   solar: () => solar(),
   wind: () => wind(),
   storage: () => storage(),
+  outlook: () => outlook(),
   objects: () => table()
 };
 let activeTab = 'overview';
@@ -1272,7 +1462,7 @@ function init() {
   document.querySelectorAll('#seg-group button').forEach(b => b.onclick = () => { state.types = new Set(GROUPS[b.dataset.g]); refresh(); });
   $('year-range').oninput = e => { state.year = +e.target.value; state.from = null; refresh(); };
   document.querySelectorAll('#mode-seg button').forEach(b => b.onclick = () => { state.mode = b.dataset.m; state.from = null; refresh(); });
-  [['seg-bycountry', 'byc'], ['seg-metric', 'metric'], ['seg-scale', 'scale'], ['seg-voiv', 'voiv'], ['seg-pipe', 'pipe'], ['seg-solar', 'solar'], ['seg-st', 'st'], ['seg-small', 'small'], ['seg-matrix', 'matrix'], ['seg-wt', 'wt']].forEach(([id, k]) => segBind(id, k));
+  [['seg-bycountry', 'byc'], ['seg-metric', 'metric'], ['seg-scale', 'scale'], ['seg-voiv', 'voiv'], ['seg-pipe', 'pipe'], ['seg-solar', 'solar'], ['seg-st', 'st'], ['seg-small', 'small'], ['seg-matrix', 'matrix'], ['seg-wt', 'wt'], ['seg-olpace', 'pace']].forEach(([id, k]) => segBind(id, k));
   $('reset-btn').onclick = () => { state.countries = new Set(CODES); state.types = new Set(Object.keys(TYPES)); state.year = Y1; state.from = null; state.mode = 'cum'; state.q = ''; $('q').value = ''; refresh(); };
   $('theme-btn').onclick = () => { theme = theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = theme; try { localStorage.setItem('dash-theme', theme); } catch (e) {} refresh(); };
   $('q').oninput = e => { state.q = e.target.value; table(); };
