@@ -236,7 +236,18 @@
   </section>
 
   <section class="sec" data-tab="wind" id="sec-wind">
-    <div class="sec-head"><h2>Wind</h2><p>Offshore pipeline, turbine suppliers and farm sizes.</p></div>
+    <div class="sec-head" style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap"><div><h2>Wind</h2><p id="wt-desc"></p></div>
+      <span class="seg" id="seg-wt" role="group" aria-label="Wind type"><button data-v="off" class="on">Offshore</button><button data-v="on">Onshore</button><button data-v="all">Offshore + onshore</button></span></div>
+    <div class="card" style="margin-bottom:12px"><div class="card-h"><div><h3 id="wt-grid-title">Offshore wind added per year (GW)</h3><div class="sub" id="wt-grid-sub"></div></div></div><div class="tablewrap" style="max-height:none"><table class="mtbl" id="wt-grid"></table></div></div>
+    <div class="grid g2" style="margin-bottom:12px" data-wt="on all">
+      <div class="card"><div class="card-h"><div><h3 id="wt-cmp-title">Onshore vs. offshore by country</h3><div class="sub">Installed wind capacity at the end of 2025 plus the offshore pipeline to 2036 (GW). Onshore is estimated (see note below).</div></div></div><div id="c-wtcompare" class="chart"></div></div>
+      <div class="card"><div class="card-h"><div><h3>Onshore wind fleet by country</h3><div class="sub">Estimated onshore capacity (GW), end of 2025.</div></div></div><div id="c-onfleet" class="chart"></div></div>
+    </div>
+    <div class="grid g2" style="margin-bottom:12px" data-wt="on">
+      <div class="card"><div class="card-h"><div><h3>Poland: onshore wind by voivodeship</h3><div class="sub">Installed MW (2026 estimates). Click a bar for details.</div></div></div><div id="c-onpl" class="chart tall"></div></div>
+      <div class="card"><div class="card-h"><div><h3>Onshore share of all wind</h3><div class="sub">Share of installed wind capacity that is onshore, 2025.</div></div></div><div id="c-onshare" class="chart tall"></div></div>
+    </div>
+    <div data-wt="off all">
     <div class="grid g3">
       <div class="card"><div class="card-h"><div><h3>Offshore wind by country</h3><div class="sub">Operating in 2025 vs. pipeline (GW).</div></div></div><div id="c-offcountry" class="chart"></div></div>
       <div class="card"><div class="card-h"><div><h3>Turbine suppliers</h3><div class="sub">Offshore GW with a known supplier.</div></div></div><div id="c-brand" class="chart"></div></div>
@@ -244,8 +255,11 @@
     </div>
     <div class="grid g2" style="margin-top:12px">
       <div class="card"><div class="card-h"><div><h3>Farm size over time</h3><div class="sub">Filled = operating in 2025, ring = pipeline. Bubble size = turbine count where known.</div></div></div><div id="c-farmscatter" class="chart"></div></div>
-      <div class="card"><div class="card-h"><div><h3>Wind capacity factor</h3><div class="sub">Onshore + offshore, 2025.</div></div></div><div id="c-windcf" class="chart"></div></div>
+      <div class="card"><div class="card-h"><div><h3>Wind capacity factor</h3><div class="sub">Onshore + offshore combined, 2025.</div></div></div><div id="c-windcf" class="chart"></div></div>
     </div>
+    </div>
+    <div class="grid g2" data-wt="on"><div class="card"><div class="card-h"><div><h3>Wind capacity factor</h3><div class="sub">Onshore + offshore combined, 2025 (the statistics do not split the two).</div></div></div><div id="c-windcf2" class="chart"></div></div></div>
+    <p class="scope" style="margin-top:12px;max-width:110ch">Onshore capacity is estimated as national wind capacity (Ember, 2025) minus the offshore farms operating on the map, so it is approximate. The dataset has no onshore pipeline or yearly onshore additions, so future years show offshore additions only; Poland is the exception for regional onshore detail.</p>
   </section>
 
   <section class="sec" data-tab="storage">
@@ -369,7 +383,7 @@ push(OFFSHORE_FARMS, 'offshore'); push(BESS_NUCLEAR_ITEMS); push(GAS_PLANTS, 'ga
 OBJ.forEach(o => { o.year = Math.max(Y0, Math.min(Y1, o.year)); });
 
 // ---------------------------------------------------------------- state & helpers
-const state = { countries: new Set(CODES), types: new Set(Object.keys(TYPES)), year: Y1, from: null, mode: 'cum', matrix: 'share', metric: 'gen', scale: 'abs', byc: 'gw', voiv: 'pv', pipe: 'year', solar: 'cap', bess: 'gw', q: '', sort: ['mw', -1] };
+const state = { countries: new Set(CODES), types: new Set(Object.keys(TYPES)), year: Y1, from: null, mode: 'cum', matrix: 'share', wt: 'off', metric: 'gen', scale: 'abs', byc: 'gw', voiv: 'pv', pipe: 'year', solar: 'cap', bess: 'gw', q: '', sort: ['mw', -1] };
 const $ = id => document.getElementById(id);
 const fmt = (v, d = 0) => v == null || isNaN(v) ? '–' : v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
 const gw = mw => mw / 1000;
@@ -647,7 +661,7 @@ function solar() {
 
 // ---------------------------------------------------------------- wind
 function hash(s) { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h); }
-function wind() {
+function windOffshore() {
   const farms = OBJ.filter(o => o.type === 'offshore' && state.countries.has(o.country));
   const op = c => gw(farms.filter(f => f.country === c && f.year <= Y0).reduce((a, f) => a + f.mw, 0));
   const pl = c => gw(farms.filter(f => f.country === c && f.year > Y0).reduce((a, f) => a + f.mw, 0));
@@ -691,6 +705,98 @@ function wind() {
     xAxis: valAx({ show: false, max: 50 }), yAxis: catAx(wc.map(x => cname(x.c)), { inverse: true, axisLine: { show: false } }),
     series: [{ type: 'bar', barMaxWidth: 16, data: wc.map(x => +x.cf.toFixed(1)), itemStyle: { color: C.wind, borderRadius: [0, 4, 4, 0] }, label: endLabel(p => p.value + '%') }]
   });
+}
+
+// ---------------------------------------------------------------- wind: offshore / onshore switch, yearly grid, comparison
+function onEst(c) {
+  const cap = agg([c], ['wind'], 'cap'); if (cap == null) return null;
+  const off = gw(OBJ.filter(o => o.country === c && o.type === 'offshore' && o.year <= Y0).reduce((a, o) => a + o.mw, 0));
+  return Math.max(0, cap - off);
+}
+const offGW = (c, f) => gw(OBJ.filter(o => o.country === c && o.type === 'offshore' && f(o.year)).reduce((a, o) => a + o.mw, 0));
+function windGrid() {
+  const wt = state.wt, cs = CODES.filter(c => state.countries.has(c));
+  const years = []; for (let y = Y0 + 1; y <= Y1; y++) years.push(y);
+  const rows = (wt === 'off' ? cs.filter(c => OBJ.some(o => o.country === c && o.type === 'offshore')) : cs);
+  const tint = v => v > 0 ? `style="background:color-mix(in srgb, ${C.wind} ${Math.min(55, 12 + v * 9)}%, transparent)"` : '';
+  const th = (t, x) => `<th style="text-align:right;${x || ''}">${t}</th>`;
+  const yh = y => `<th style="text-align:right;${y === state.year ? 'color:var(--ink);box-shadow:inset 0 -2px 0 var(--ink)' : ''}">${y}</th>`;
+  const cell = (v, d = 1) => v == null ? '<td class="c">n/a</td>' : (v < 0.005 ? '<td class="c" style="color:var(--ink2)">–</td>' : `<td class="c" ${tint(v)}>${fmt(v, d)}</td>`);
+  let head, body = '', tot = {}, n = 0;
+  const add = (k, v) => { tot[k] = (tot[k] || 0) + (v || 0); };
+  if (wt === 'on') {
+    $('wt-grid-title').textContent = 'Onshore wind by country';
+    $('wt-grid-sub').textContent = 'Estimated installed onshore capacity at the end of 2025 and how it compares with offshore and with total wind generation. Future onshore additions are not in the dataset.';
+    head = `<tr><th>Country</th>${th('Onshore GW (est.)')}${th('Offshore GW')}${th('Onshore share of wind capacity')}${th('Wind generation TWh')}${th('Wind share of electricity')}${th('Capacity factor (all wind)')}</tr>`;
+    rows.forEach(c => {
+      const on = onEst(c), of = offGW(c, y => y <= Y0), cap = agg([c], ['wind'], 'cap'), g = agg([c], ['wind'], 'gen'), t = domTotal([c], 'gen');
+      add('on', on); add('of', of); add('cap', cap); add('g', g); add('t', t);
+      body += `<tr><td>${cname(c)}</td>${cell(on)}${cell(of)}<td class="c">${cap ? fmt((on || 0) / cap * 100, 0) + ' %' : '–'}</td><td class="c">${fmt(g, 1)}</td><td class="c">${t ? fmt(g / t * 100, 1) + ' %' : '–'}</td><td class="c">${cap ? fmt(g / (cap * 8.76) * 100, 0) + ' %' : '–'}</td></tr>`;
+    });
+    body += `<tr class="tot"><td>Total</td><td class="c">${fmt(tot.on, 1)}</td><td class="c">${fmt(tot.of, 1)}</td><td class="c">${tot.cap ? fmt(tot.on / tot.cap * 100, 0) + ' %' : '–'}</td><td class="c">${fmt(tot.g, 1)}</td><td class="c">${tot.t ? fmt(tot.g / tot.t * 100, 1) + ' %' : '–'}</td><td class="c">${tot.cap ? fmt(tot.g / (tot.cap * 8.76) * 100, 0) + ' %' : '–'}</td></tr>`;
+  } else {
+    const all = wt === 'all';
+    $('wt-grid-title').textContent = all ? 'Wind capacity: installed 2025 and offshore added per year (GW)' : 'Offshore wind added per year (GW)';
+    $('wt-grid-sub').textContent = all ? 'Onshore and offshore installed at the end of 2025, then the offshore capacity commissioned in each following year. The selected year is underlined.' : 'GW commissioned in each year, by country. "Operating 2025" is what was already running. The selected year is underlined.';
+    head = `<tr><th>Country</th>${all ? th('Onshore 2025 (est.)') + th('Offshore 2025') + th('Total 2025', 'border-right:1px solid var(--hair2)') : th('Operating 2025', 'border-right:1px solid var(--hair2)')}${years.map(yh).join('')}${th('Added 2026–36', 'border-left:1px solid var(--hair2)')}${th(all ? 'Total wind 2036*' : 'Total 2036')}</tr>`;
+    rows.forEach(c => {
+      const on = all ? onEst(c) : null, op = offGW(c, y => y <= Y0), yr = years.map(y => offGW(c, x => x === y)), added = yr.reduce((a, v) => a + v, 0);
+      add('on', on); add('op', op); years.forEach((y, i) => add('y' + y, yr[i])); add('add', added);
+      body += `<tr><td>${cname(c)}</td>${all ? cell(on) + cell(op) + `<td class="c" style="border-right:1px solid var(--hair);font-weight:600">${fmt((on || 0) + op, 1)}</td>` : `<td class="c" style="border-right:1px solid var(--hair)">${fmt(op, 1)}</td>`}${yr.map(v => cell(v)).join('')}<td class="c" style="border-left:1px solid var(--hair);font-weight:600">${fmt(added, 1)}</td><td class="c" style="font-weight:600">${fmt((on || 0) + op + added, 1)}</td></tr>`;
+    });
+    body += `<tr class="tot"><td>Total</td>${all ? `<td class="c">${fmt(tot.on, 1)}</td><td class="c">${fmt(tot.op, 1)}</td><td class="c" style="border-right:1px solid var(--hair)">${fmt((tot.on || 0) + tot.op, 1)}</td>` : `<td class="c" style="border-right:1px solid var(--hair)">${fmt(tot.op, 1)}</td>`}${years.map(y => `<td class="c">${fmt(tot['y' + y], 1)}</td>`).join('')}<td class="c" style="border-left:1px solid var(--hair)">${fmt(tot.add, 1)}</td><td class="c">${fmt((tot.on || 0) + tot.op + tot.add, 1)}</td></tr>`;
+    if (all) body += `<tr><td colspan="${years.length + 6}" class="scope" style="white-space:normal;padding-top:8px">* Onshore additions after 2025 are not in the dataset, so the 2036 total counts today's onshore fleet plus offshore growth only.</td></tr>`;
+  }
+  $('wt-grid').innerHTML = `<thead>${head}</thead><tbody>${body || '<tr><td class="empty" colspan="14">No countries selected</td></tr>'}</tbody>`;
+}
+function windCF(id) {
+  const wc = CODES.filter(c => state.countries.has(c)).map(c => { const cp = agg([c], ['wind'], 'cap'), g = agg([c], ['wind'], 'gen'); return { c, cf: cp && g != null ? g / (cp * 8.76) * 100 : null, cp }; }).filter(x => x.cf != null).sort((a, b) => b.cf - a.cf);
+  set(id, {
+    tooltip: itemTip(p => wc[p.dataIndex].c, p => `Wind capacity factor <b>${fmt(p.value, 1)} %</b> · ${fmt(wc[p.dataIndex].cp, 1)} GW installed`),
+    grid: { left: 108, right: 46, top: 6, bottom: 6 }, xAxis: valAx({ show: false, max: 50 }), yAxis: catAx(wc.map(x => cname(x.c)), { inverse: true, axisLine: { show: false } }),
+    series: [{ type: 'bar', barMaxWidth: 16, data: wc.map(x => +x.cf.toFixed(1)), itemStyle: { color: C.wind, borderRadius: [0, 4, 4, 0] }, label: endLabel(p => p.value + '%') }]
+  });
+}
+function wind() {
+  const wt = state.wt;
+  document.querySelectorAll('[data-wt]').forEach(el => { el.hidden = !el.dataset.wt.split(' ').includes(wt); });
+  document.querySelectorAll('#seg-wt button').forEach(b => b.classList.toggle('on', b.dataset.v === wt));
+  $('wt-desc').textContent = wt === 'off' ? 'Offshore wind: what is operating, what is coming each year, who builds the turbines and how big the farms are.' : wt === 'on' ? 'Onshore wind: the installed fleet by country (estimated) and, for Poland, by region.' : 'Onshore and offshore side by side, with the offshore build-out year by year.';
+  windGrid();
+  const cs = CODES.filter(c => state.countries.has(c));
+  if (wt !== 'on') windOffshore();
+  if (wt !== 'off') {
+    const rows = cs.map(c => ({ c, on: onEst(c) || 0, op: offGW(c, y => y <= Y0), pl: offGW(c, y => y > Y0) })).sort((a, b) => (b.on + b.op + b.pl) - (a.on + a.op + a.pl));
+    set('c-wtcompare', {
+      tooltip: itemTip(p => rows[p.dataIndex].c, p => `${p.seriesName}: <b>${fmt(p.value, 1)} GW</b>`),
+      legend: legend(), grid: { left: 108, right: 14, top: 36, bottom: 8 }, xAxis: valAx(), yAxis: catAx(rows.map(r => cname(r.c)), { inverse: true }),
+      series: [{ name: 'Onshore (est.)', type: 'bar', stack: 'w', barMaxWidth: 16, itemStyle: { color: C.ord[0], borderColor: C.surface, borderWidth: 1.5 }, data: rows.map(r => +r.on.toFixed(2)) },
+               { name: 'Offshore operating', type: 'bar', stack: 'w', barMaxWidth: 16, itemStyle: { color: C.wind, borderColor: C.surface, borderWidth: 1.5 }, data: rows.map(r => +r.op.toFixed(2)) },
+               { name: 'Offshore pipeline to 2036', type: 'bar', stack: 'w', barMaxWidth: 16, itemStyle: { color: C.wind, opacity: .4, borderColor: C.surface, borderWidth: 1.5 }, data: rows.map(r => +r.pl.toFixed(2)) }]
+    });
+    const fl = cs.map(c => ({ c, v: onEst(c) })).filter(x => x.v != null).sort((a, b) => b.v - a.v);
+    set('c-onfleet', {
+      tooltip: itemTip(p => fl[p.dataIndex].c, p => `Onshore wind (est.): <b>${fmt(p.value, 1)} GW</b>`), grid: { left: 108, right: 46, top: 6, bottom: 6 },
+      xAxis: valAx({ show: false }), yAxis: catAx(fl.map(x => cname(x.c)), { inverse: true, axisLine: { show: false } }),
+      series: [{ type: 'bar', barMaxWidth: 16, data: fl.map(x => +x.v.toFixed(2)), itemStyle: { color: C.ord[0], borderRadius: [0, 4, 4, 0] }, label: endLabel() }]
+    });
+  }
+  if (wt === 'on') {
+    const vs = Object.values(VOIVODESHIPS_DATA).map(v => ({ name: v.name, mw: v.mw, v })).sort((a, b) => b.mw - a.mw);
+    set('c-onpl', {
+      tooltip: tip({ valueFormatter: v => fmt(v) + ' MW' }), grid: { left: 140, right: 50, top: 6, bottom: 6 },
+      xAxis: valAx({ show: false }), yAxis: catAx(vs.map(v => v.name), { inverse: true, axisLine: { show: false } }),
+      series: [{ type: 'bar', barMaxWidth: 14, data: vs.map(v => v.mw), itemStyle: { color: C.ord[0], borderRadius: [0, 4, 4, 0] }, label: endLabel(p => fmt(p.value)) }]
+    });
+    chart('c-onpl').off('click').on('click', p => { const v = vs[p.dataIndex]; if (v) openVoiv({ name: v.name, pv: v.v.pvMw, wind: v.v.mw, avg: v.v.avgMw, desc: v.v.desc }); });
+    const sh = cs.map(c => { const cap = agg([c], ['wind'], 'cap'); return { c, p: cap ? (onEst(c) || 0) / cap * 100 : null }; }).filter(x => x.p != null).sort((a, b) => b.p - a.p);
+    set('c-onshare', {
+      tooltip: itemTip(p => sh[p.dataIndex].c, p => `Onshore share of wind capacity: <b>${fmt(p.value, 0)} %</b>`), grid: { left: 108, right: 46, top: 6, bottom: 6 },
+      xAxis: valAx({ show: false, max: 100 }), yAxis: catAx(sh.map(x => cname(x.c)), { inverse: true, axisLine: { show: false } }),
+      series: [{ type: 'bar', barMaxWidth: 16, data: sh.map(x => +x.p.toFixed(0)), itemStyle: { color: C.ord[0], borderRadius: [0, 4, 4, 0] }, label: endLabel(p => p.value + '%') }]
+    });
+    windCF('c-windcf2');
+  }
 }
 
 // ---------------------------------------------------------------- storage & conventional
@@ -858,6 +964,17 @@ function insights(t) {
     const rows = cs.map(c => ({ c, cap: agg([c], ['solar'], 'cap') || 0 })).sort((x, y) => y.cap - x.cap);
     if (cs.length > 1) L.push(`The largest fleet is in ${b(cname(rows[0].c))} (${fmt(rows[0].cap, 1)} GW).`);
     if (state.countries.has('PL')) { const v = Object.values(VOIVODESHIPS_DATA).sort((x, y) => y.pvMw - x.pvMw)[0]; L.push(`Within Poland, ${b(v.name)} has the most PV (${fmt(v.pvMw)} MW).`); }
+  } else if (t === 'wind' && state.wt === 'on') {
+    const rows = cs.map(c => ({ c, v: onEst(c) })).filter(x => x.v != null).sort((x, y) => y.v - x.v), sum = rows.reduce((a, r) => a + r.v, 0);
+    const wcap = agg(cs, ['wind'], 'cap');
+    L.push(`Onshore wind is about ${b(fmt(sum, 1) + ' GW')} in ${names} (estimate, end of ${Y0}), ${b(wcap ? fmt(sum / wcap * 100, 0) + ' %' : '–')} of all installed wind.`);
+    if (rows.length > 1) L.push(`${b(cname(rows[0].c))} has the largest fleet (${fmt(rows[0].v, 1)} GW), ${b(cname(rows[1].c))} is second (${fmt(rows[1].v, 1)} GW).`);
+    L.push('The dataset has no onshore pipeline, so this page shows the existing fleet only. Switch to Offshore to see what is being built year by year.');
+  } else if (t === 'wind' && state.wt === 'all') {
+    const on = cs.reduce((a, c) => a + (onEst(c) || 0), 0), op = cs.reduce((a, c) => a + offGW(c, y => y <= Y0), 0), pl = cs.reduce((a, c) => a + offGW(c, y => y > Y0), 0);
+    L.push(`End of ${Y0}: ${b(fmt(on, 1) + ' GW')} onshore (estimate) against ${b(fmt(op, 1) + ' GW')} offshore, so offshore is ${b(fmt(op / (on + op) * 100, 0) + ' %')} of wind capacity.`);
+    L.push(`The offshore pipeline adds ${b(fmt(pl, 1) + ' GW')} by 2036, which would take offshore to ${b(fmt((op + pl) / (on + op + pl) * 100, 0) + ' %')} of all wind if onshore stood still.`);
+    L.push('The grid below lists offshore additions for every year and country.');
   } else if (t === 'wind') {
     const farms = OBJ.filter(o => o.type === 'offshore' && state.countries.has(o.country));
     const op = farms.filter(f => f.year <= Y0).reduce((a, f) => a + f.mw, 0), pl = farms.filter(f => f.year > Y0).reduce((a, f) => a + f.mw, 0);
@@ -928,6 +1045,7 @@ function init() {
   const c = q.get('country'); if (c) { const l = c.split(',').filter(x => CN[x]); if (l.length) state.countries = new Set(l); }
   const t = q.get('types') || q.get('type');
   if (t) { const l = t.split(',').filter(x => TYPES[x]); if (l.length) state.types = new Set(l); }
+  if (q.get('type') === 'onshore') state.wt = 'on';
   const y = +q.get('year'); if (y >= Y0 && y <= Y1) state.year = y;
   const fr = +q.get('from'); if (fr >= Y0 && fr <= state.year) state.from = fr;
   const md = q.get('mode'); if (md === 'new' || md === 'cum') state.mode = md;
@@ -942,7 +1060,7 @@ function init() {
   document.querySelectorAll('#seg-group button').forEach(b => b.onclick = () => { state.types = new Set(GROUPS[b.dataset.g]); refresh(); });
   $('year-range').oninput = e => { state.year = +e.target.value; state.from = null; refresh(); };
   document.querySelectorAll('#mode-seg button').forEach(b => b.onclick = () => { state.mode = b.dataset.m; state.from = null; refresh(); });
-  [['seg-bycountry', 'byc'], ['seg-metric', 'metric'], ['seg-scale', 'scale'], ['seg-voiv', 'voiv'], ['seg-pipe', 'pipe'], ['seg-solar', 'solar'], ['seg-bess', 'bess'], ['seg-matrix', 'matrix']].forEach(([id, k]) => segBind(id, k));
+  [['seg-bycountry', 'byc'], ['seg-metric', 'metric'], ['seg-scale', 'scale'], ['seg-voiv', 'voiv'], ['seg-pipe', 'pipe'], ['seg-solar', 'solar'], ['seg-bess', 'bess'], ['seg-matrix', 'matrix'], ['seg-wt', 'wt']].forEach(([id, k]) => segBind(id, k));
   $('reset-btn').onclick = () => { state.countries = new Set(CODES); state.types = new Set(Object.keys(TYPES)); state.year = Y1; state.from = null; state.mode = 'cum'; state.q = ''; $('q').value = ''; refresh(); };
   $('theme-btn').onclick = () => { theme = theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = theme; try { localStorage.setItem('dash-theme', theme); } catch (e) {} refresh(); };
   $('q').oninput = e => { state.q = e.target.value; table(); };
