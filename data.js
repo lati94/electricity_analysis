@@ -2418,6 +2418,34 @@ const BESS_NUCLEAR_ITEMS = [
     desc: 'Large-scale PGE battery storage in West Pomerania, balancing high wind generation in the region and on the western corridor.'
   },
   {
+    id: 'bess-dziegielewo',
+    type: 'bess',
+    name: 'BESS Dzięgielewo',
+    power: '300 MW',
+    powerMw: 300,
+    capacity: '1,200 MWh',
+    investor: 'R.Power (optimisation contract with Axpo to 2038)',
+    batteryNote: 'Battery maker not named in the announcements I found',
+    start: '2027–2028 (turn of the year; under construction)',
+    horizonYear: 2028,
+    coords: [52.3, 20.7],
+    desc: 'Four-hour battery in Mazovia, part of R.Power\'s storage pipeline. Axpo signed a profit-sharing optimisation contract with a minimum revenue guarantee in May 2026. The map position is approximate.'
+  },
+  {
+    id: 'bess-mieczyslawow',
+    type: 'bess',
+    name: 'BESS Mieczysławów',
+    power: '200 MW',
+    powerMw: 200,
+    capacity: '800 MWh',
+    investor: 'Northland Power (bought from Greenvolt Power in 2025)',
+    batteryNote: 'Battery maker not named in the announcements I found. Sister project Kamionka (100 MW / 400 MWh) is below the map threshold',
+    start: '2028 (under construction; financing closed Oct 2026)',
+    horizonYear: 2028,
+    coords: [52.0, 16.6],
+    desc: 'Four-hour battery in western Poland with a capacity-market contract, built together with the 100 MW Kamionka project (about PLN 500 million of project financing). Sources disagree on which of the two opens first. The map position is approximate.'
+  },
+  {
     id: 'bess-zarnowiec',
     type: 'bess',
     name: 'BESS Żarnowiec',
