@@ -1232,7 +1232,7 @@
             <p class="text-xs text-slate-300 leading-relaxed">${desc}</p>
           </div>
           ${extraHtml}
-          <a href="dashboard.html?${country ? 'country=' + encodeURIComponent(country) + '&' : ''}type=${encodeURIComponent(categoryKey)}"
+          <a href="dashboard.html?${dashboardQuery({ country: country || '', type: categoryKey }).replace('country=&', '')}"
              class="flex items-center justify-center gap-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-sky-200 text-xs font-semibold px-3 py-2 transition">
             📊 Analyse in the dashboard${country ? ' (' + country + ')' : ''}
           </a>
@@ -2305,6 +2305,22 @@
         });
       });
 
+      // The dashboard shares the year, the cumulative / new-only mode and the country selection with the map.
+      function dashboardQuery(extra) {
+        const q = new URLSearchParams(extra || {});
+        const step = YEAR_STEPS[currentYearIdx];
+        q.set('year', Number(step.label));
+        q.set('mode', isNewOnlyView() ? 'new' : 'cum');
+        if (isNewOnlyView()) q.set('from', YEAR_STEPS[currentYearIdx - 1].maxYear + 1);
+        const on = Object.keys(enabledCountries).filter(c => enabledCountries[c]);
+        if (on.length && on.length < Object.keys(enabledCountries).length && !q.has('country')) q.set('country', on.join(','));
+        return q.toString();
+      }
+      function refreshDashboardLink() {
+        const a = document.getElementById('dashboard-link');
+        if (a) a.href = 'dashboard.html?' + dashboardQuery();
+      }
+
       function setYearIndex(idx) {
         currentYearIdx = Math.max(0, Math.min(YEAR_STEPS.length - 1, Number(idx)));
         yearSlider.value = currentYearIdx;
@@ -2319,6 +2335,7 @@
         });
 
         renderDynamicLayers();
+        refreshDashboardLink();
       }
 
       yearSlider.addEventListener('input', e => setYearIndex(e.target.value));
@@ -2354,6 +2371,7 @@
           enabledCountries[code] = el.checked;
           if (code === 'PL') syncPolandChoroplethVisibility();
           renderDynamicLayers();
+          refreshDashboardLink();
         });
       });
 
@@ -2365,6 +2383,7 @@
         });
         syncPolandChoroplethVisibility();
         renderDynamicLayers();
+        refreshDashboardLink();
       }
 
       document.getElementById('countries-all-btn').addEventListener('click', () => setAllCountries(false));
@@ -2422,6 +2441,12 @@
           });
           syncPolandChoroplethVisibility();
         }
+        const qMode = q.get('mode'), qYear = Number(q.get('year'));
+        if (qMode === 'new' || qMode === 'cum') viewMode = qMode === 'new' ? 'new' : 'cumulative';
+        if (qYear >= 2025) {
+          const i = YEAR_STEPS.findIndex(s => qYear <= s.maxYear);
+          setYearIndex(i >= 0 ? i : YEAR_STEPS.length - 1);
+        }
         const focusId = q.get('focus');
         if (focusId) {
           const sources = [
@@ -2439,7 +2464,7 @@
             const chk = document.getElementById(chkId);
             if (chk && !chk.checked) { chk.checked = true; chk.dispatchEvent(new Event('change')); }
             const idx = YEAR_STEPS.findIndex(s => item.horizonYear <= s.maxYear);
-            setYearIndex(idx >= 0 ? idx : YEAR_STEPS.length - 1);
+            if (!(qYear >= 2025)) setYearIndex(idx >= 0 ? idx : YEAR_STEPS.length - 1);
             if (cat === 'offshore') { focusOffshoreFarm(item.id); break; }
             const pts = Array.isArray(item.coords[0]) ? item.coords : [item.coords];
             map.fitBounds(L.latLngBounds(pts).pad(0.5), { maxZoom: 9, animate: false });

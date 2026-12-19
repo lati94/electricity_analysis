@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -7,195 +7,265 @@
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
 <script src="data.js"></script>
 <style>
-  :root {
-    --bg: #0b1120; --panel: #111a2e; --panel2: #16223b; --line: #24324f;
-    --text: #e2e8f0; --muted: #8fa0bd; --accent: #38bdf8;
+  /* One neutral scale + one colour per technology (defined in JS, identical on every chart). */
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface: #191919; --raise: #232323; --ink: #efefef; --ink2: #9c9c9c;
+    --grid: #303030; --axis: #474747; --hair: rgba(255,255,255,.10); --hair2: rgba(255,255,255,.18);
+  }
+  :root[data-theme="light"] {
+    color-scheme: light;
+    --page: #f4f4f4; --surface: #ffffff; --raise: #f1f1f1; --ink: #191919; --ink2: #666666;
+    --grid: #e7e7e7; --axis: #c2c2c2; --hair: rgba(11,11,11,.10); --hair2: rgba(11,11,11,.20);
   }
   * { box-sizing: border-box; }
-  html, body { margin: 0; background: var(--bg); color: var(--text); font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 14px; }
-  a { color: var(--accent); text-decoration: none; }
-  a:hover { text-decoration: underline; }
-  header.top { position: sticky; top: 0; z-index: 30; background: rgba(11,17,32,.94); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
-  .top-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; padding: 10px 20px; }
-  .brand h1 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: .01em; }
-  .brand small { color: var(--muted); font-size: 11px; }
-  .btn { display: inline-flex; align-items: center; gap: 6px; background: rgba(56,189,248,.14); border: 1px solid rgba(56,189,248,.45); color: #bae6fd; padding: 6px 12px; border-radius: 9px; font-size: 12px; font-weight: 600; cursor: pointer; }
-  .btn:hover { background: rgba(56,189,248,.26); text-decoration: none; }
-  .btn.ghost { background: transparent; border-color: var(--line); color: var(--muted); }
-  .btn.ghost:hover { color: var(--text); }
-  .filters { display: flex; flex-wrap: wrap; gap: 10px 22px; padding: 0 20px 10px; align-items: center; }
-  .fgroup { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
-  .flabel { font-size: 10px; text-transform: uppercase; letter-spacing: .09em; color: var(--muted); margin-right: 4px; }
-  .chip { border: 1px solid var(--line); background: var(--panel); color: var(--muted); border-radius: 999px; padding: 3px 10px; font-size: 11.5px; cursor: pointer; user-select: none; transition: .12s; }
-  .chip:hover { color: var(--text); border-color: #3a4d75; }
-  .chip.on { color: #fff; border-color: var(--c, var(--accent)); background: color-mix(in srgb, var(--c, var(--accent)) 22%, transparent); }
-  .chip .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; background: var(--c, var(--accent)); }
-  .yearbox { display: flex; align-items: center; gap: 8px; }
-  .yearbox input[type=range] { width: 220px; accent-color: var(--accent); }
-  .yearval { font-weight: 700; color: #fff; min-width: 40px; text-align: center; font-variant-numeric: tabular-nums; }
-  main { padding: 18px 20px 60px; max-width: 1640px; margin: 0 auto; }
-  .sec-title { display: flex; align-items: baseline; gap: 10px; margin: 26px 0 10px; }
-  .sec-title h2 { margin: 0; font-size: 15px; letter-spacing: .02em; }
-  .sec-title span { color: var(--muted); font-size: 12px; }
-  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
-  .kpi { background: linear-gradient(180deg, var(--panel2), var(--panel)); border: 1px solid var(--line); border-radius: 12px; padding: 11px 13px; }
-  .kpi .l { font-size: 10.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
-  .kpi .v { font-size: 23px; font-weight: 800; margin-top: 3px; font-variant-numeric: tabular-nums; }
-  .kpi .s { font-size: 11px; color: var(--muted); margin-top: 1px; }
+  html, body { margin: 0; background: var(--page); color: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; line-height: 1.45; -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  button { font: inherit; color: inherit; }
+
+  /* ---- top bar ---- */
+  header.top { position: sticky; top: 0; z-index: 30; background: color-mix(in srgb, var(--page) 92%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--hair); }
+  .wrap { max-width: 1360px; margin: 0 auto; padding: 0 28px; }
+  .bar1 { display: flex; align-items: center; gap: 16px; padding: 14px 0 10px; }
+  .bar1 h1 { margin: 0; font-size: 17px; font-weight: 650; letter-spacing: -.01em; }
+  .bar1 small { color: var(--ink2); font-size: 12px; display: block; margin-top: 1px; }
+  .spacer { flex: 1; }
+  .btn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--hair2); background: transparent; color: var(--ink); padding: 6px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 550; cursor: pointer; text-decoration: none; }
+  .btn:hover { background: var(--raise); }
+  .btn.solid { background: var(--ink); color: var(--page); border-color: var(--ink); }
+  .btn.solid:hover { opacity: .88; background: var(--ink); }
+  .bar2 { display: flex; flex-wrap: wrap; gap: 10px 26px; padding: 4px 0 14px; align-items: center; }
+  .fgroup { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .flabel { font-size: 11px; color: var(--ink2); margin-right: 2px; min-width: 56px; }
+  .chip { border: 1px solid var(--hair); background: transparent; color: var(--ink2); border-radius: 999px; padding: 3px 11px; font-size: 12px; cursor: pointer; user-select: none; display: inline-flex; align-items: center; gap: 6px; transition: background .12s, color .12s; }
+  .chip:hover { color: var(--ink); border-color: var(--hair2); }
+  .chip.on { color: var(--ink); background: var(--raise); border-color: var(--hair2); }
+  .chip .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--c); opacity: .45; }
+  .chip.on .dot { opacity: 1; }
+  .yearbox { display: flex; align-items: center; gap: 10px; }
+  .yearbox input[type=range] { width: 200px; accent-color: var(--ink); }
+  .yearval { font-weight: 650; min-width: 38px; font-variant-numeric: tabular-nums; }
+  .seg { display: inline-flex; border: 1px solid var(--hair2); border-radius: 8px; overflow: hidden; }
+  .seg button { background: transparent; border: 0; color: var(--ink2); padding: 4px 11px; font-size: 12px; cursor: pointer; }
+  .seg button + button { border-left: 1px solid var(--hair); }
+  .seg button.on { background: var(--raise); color: var(--ink); font-weight: 600; }
+  .iconbtn { width: 28px; height: 28px; padding: 0; justify-content: center; }
+
+  /* ---- content ---- */
+  main { padding: 6px 0 70px; }
+  .sec { margin-top: 40px; }
+  .sec-head { margin-bottom: 14px; }
+  .sec-head h2 { margin: 0; font-size: 19px; font-weight: 650; letter-spacing: -.012em; }
+  .sec-head p { margin: 3px 0 0; color: var(--ink2); font-size: 13px; max-width: 80ch; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .kpi { background: var(--surface); border: 1px solid var(--hair); border-radius: 12px; padding: 14px 16px; }
+  .kpi .l { font-size: 12px; color: var(--ink2); }
+  .kpi .v { font-size: 28px; font-weight: 650; letter-spacing: -.02em; margin-top: 4px; }
+  .kpi .v small { font-size: 14px; font-weight: 500; color: var(--ink2); margin-left: 4px; }
+  .kpi .s { font-size: 12px; color: var(--ink2); margin-top: 2px; min-height: 17px; }
   .grid { display: grid; gap: 12px; }
-  .g2 { grid-template-columns: repeat(auto-fit, minmax(480px, 1fr)); }
-  .g3 { grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); }
-  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px 10px; position: relative; min-width: 0; }
-  .card h3 { margin: 0 0 2px; font-size: 13px; }
-  .card .sub { color: var(--muted); font-size: 11.5px; margin-bottom: 4px; line-height: 1.35; }
-  .card .tools { position: absolute; right: 12px; top: 10px; display: flex; gap: 4px; }
-  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
-  .seg button { background: transparent; color: var(--muted); border: 0; padding: 3px 9px; font-size: 11px; cursor: pointer; }
-  .seg button.on { background: rgba(56,189,248,.22); color: #fff; }
+  .g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .gw { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+  .card { background: var(--surface); border: 1px solid var(--hair); border-radius: 12px; padding: 16px 18px 12px; min-width: 0; position: relative; }
+  .card-h { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 6px; }
+  .card h3 { margin: 0; font-size: 14px; font-weight: 600; }
+  .card .sub { color: var(--ink2); font-size: 12px; margin-top: 2px; max-width: 60ch; }
   .chart { width: 100%; height: 340px; }
-  .chart.tall { height: 430px; }
-  .chart.short { height: 280px; }
-  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-  th { text-align: left; font-size: 10.5px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); padding: 7px 8px; border-bottom: 1px solid var(--line); cursor: pointer; white-space: nowrap; position: sticky; top: 0; background: var(--panel); }
-  td { padding: 6px 8px; border-bottom: 1px solid #1a2744; }
-  tbody tr:hover { background: #162341; cursor: pointer; }
-  .tablewrap { max-height: 460px; overflow: auto; border-radius: 8px; }
-  input[type=search] { background: var(--panel2); border: 1px solid var(--line); color: var(--text); border-radius: 8px; padding: 6px 10px; font-size: 12.5px; width: 260px; }
-  .tag { display: inline-block; font-size: 10.5px; padding: 1px 7px; border-radius: 999px; border: 1px solid; }
-  #drawer { position: fixed; top: 0; right: 0; height: 100%; width: min(420px, 100%); background: #0e1730; border-left: 1px solid var(--line); z-index: 50; transform: translateX(105%); transition: transform .22s ease; display: flex; flex-direction: column; box-shadow: -12px 0 40px rgba(0,0,0,.45); }
+  .chart.tall { height: 460px; }
+  .chart.short { height: 290px; }
+  .tablewrap { max-height: 480px; overflow: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; font-size: 12px; font-weight: 550; color: var(--ink2); padding: 8px 10px; border-bottom: 1px solid var(--hair2); cursor: pointer; white-space: nowrap; position: sticky; top: 0; background: var(--surface); }
+  td { padding: 8px 10px; border-bottom: 1px solid var(--hair); }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tbody tr { cursor: pointer; }
+  tbody tr:hover { background: var(--raise); }
+  .tdot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 7px; }
+  input[type=search] { background: var(--raise); border: 1px solid var(--hair); color: var(--ink); border-radius: 8px; padding: 7px 11px; font: inherit; font-size: 13px; width: 280px; }
+  input[type=search]:focus { outline: none; border-color: var(--hair2); }
+  .note { color: var(--ink2); font-size: 12px; margin-top: 44px; padding-top: 16px; border-top: 1px solid var(--hair); max-width: 110ch; }
+
+  /* ---- drawer ---- */
+  #drawer { position: fixed; top: 0; right: 0; height: 100%; width: min(430px, 100%); background: var(--surface); border-left: 1px solid var(--hair2); z-index: 50; transform: translateX(105%); transition: transform .22s ease; display: flex; flex-direction: column; box-shadow: -16px 0 48px rgba(0,0,0,.35); }
   #drawer.open { transform: none; }
-  #drawer .dh { padding: 16px 18px 10px; border-bottom: 1px solid var(--line); }
-  #drawer .db { padding: 14px 18px; overflow: auto; flex: 1; }
-  #drawer h2 { margin: 6px 0 0; font-size: 17px; }
-  .spec { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
-  .spec div { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 7px 10px; }
-  .spec b { display: block; font-size: 9.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; font-weight: 600; }
-  .note { color: var(--muted); font-size: 11.5px; line-height: 1.5; margin-top: 24px; border-top: 1px solid var(--line); padding-top: 12px; }
-  .empty { color: var(--muted); padding: 40px; text-align: center; }
-  @media (max-width: 560px) { .g2 { grid-template-columns: 1fr; } .yearbox input[type=range] { width: 140px; } }
+  .dh { padding: 18px 20px 12px; border-bottom: 1px solid var(--hair); }
+  .db { padding: 16px 20px; overflow: auto; flex: 1; }
+  #drawer h2 { margin: 10px 0 0; font-size: 19px; font-weight: 650; letter-spacing: -.01em; }
+  .eyebrow { font-size: 12px; color: var(--ink2); display: inline-flex; align-items: center; }
+  .spec { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+  .spec div { background: var(--raise); border-radius: 9px; padding: 8px 11px; font-size: 13px; font-weight: 550; }
+  .spec b { display: block; font-size: 11px; color: var(--ink2); font-weight: 450; margin-bottom: 1px; }
+  .db p { color: var(--ink2); font-size: 13px; line-height: 1.6; }
+  .empty { color: var(--ink2); padding: 36px; text-align: center; }
+
+  @media (max-width: 1100px) { .kpis { grid-template-columns: repeat(2, 1fr); } .g3 { grid-template-columns: 1fr; } .g2, .gw { grid-template-columns: 1fr; } }
+  @media (max-width: 600px) { .wrap { padding: 0 14px; } .kpi .v { font-size: 22px; } .yearbox input[type=range] { width: 130px; } }
 </style>
 </head>
 <body>
-<header class="top">
-  <div class="top-row">
-    <a class="btn" id="map-link" href="index.html">← Map view</a>
-    <div class="brand">
-      <h1>Energy Analytics Dashboard</h1>
-      <small>Poland · Germany · UK · Netherlands · Belgium · Denmark · Norway · Sweden · Finland · Baltics</small>
-    </div>
-    <span style="flex:1"></span>
-    <button class="btn ghost" id="reset-btn">↺ Reset filters</button>
+<header class="top"><div class="wrap">
+  <div class="bar1">
+    <a class="btn" id="map-link" href="index.html">← Map</a>
+    <div><h1>Energy analytics</h1><small>Baltic &amp; North Sea countries · 2025 baseline to 2036</small></div>
+    <span class="spacer"></span>
+    <button class="btn" id="reset-btn">Reset</button>
+    <button class="btn iconbtn" id="theme-btn" title="Switch light / dark" aria-label="Switch light / dark theme">◐</button>
   </div>
-  <div class="filters">
+  <div class="bar2">
     <div class="fgroup" id="f-countries"><span class="flabel">Countries</span></div>
-    <div class="fgroup" id="f-types"><span class="flabel">Objects</span></div>
+    <div class="fgroup"><span class="flabel">Energy</span><span class="seg" id="seg-group"><button data-g="all" class="on">All</button><button data-g="ren" title="Offshore wind and hydro on the map; wind, solar, hydro and biomass in the statistics">Renewable</button><button data-g="conv" title="Gas, coal and nuclear">Conventional</button></span></div>
+    <div class="fgroup" id="f-types"><span class="flabel">Technology</span></div>
     <div class="fgroup yearbox">
-      <span class="flabel">Year</span>
-      <button class="btn ghost" id="play-btn" title="Play the timeline">▶</button>
-      <input type="range" id="year-range" min="2025" max="2036" step="1" value="2036" />
+      <span class="flabel" style="min-width:0">Year</span>
+      <button class="btn iconbtn" id="play-btn" title="Play the timeline" aria-label="Play timeline">▶</button>
+      <input type="range" id="year-range" min="2025" max="2036" step="1" value="2036" aria-label="Year" />
       <span class="yearval" id="year-val">2036</span>
-      <span class="seg" id="mode-seg"><button data-m="cum" class="on">Cumulative</button><button data-m="new">New in year</button></span>
+      <span class="seg" id="mode-seg"><button data-m="cum" class="on" title="Everything built up to the selected year">Cumulative</button><button data-m="new" title="Only what was built in the selected year">New in year</button></span>
     </div>
   </div>
-</header>
+</div></header>
 
-<main>
-  <div class="sec-title"><h2>Overview</h2><span id="filter-summary"></span></div>
-  <div class="kpis" id="kpis"></div>
+<main class="wrap">
+  <section class="sec" style="margin-top:22px">
+    <div class="sec-head"><h2>Overview</h2><p id="filter-summary"></p></div>
+    <div class="kpis" id="kpis"></div>
+  </section>
 
-  <div class="sec-title"><h2>Build-out pipeline</h2><span>Objects from the map dataset, by commissioning year. Click a bar to jump to that year.</span></div>
-  <div class="grid g2">
-    <div class="card"><h3>New capacity per year</h3><div class="sub">GW commissioned in each year (stacked by technology) with the cumulative total on the right axis. Dashed line = selected year.</div><div id="c-pipeline" class="chart"></div></div>
-    <div class="card"><h3>Capacity by country</h3><div class="sub">Filtered objects up to the selected year. Click a country to isolate it; click again to restore all.</div><div class="tools"><span class="seg" id="seg-bycountry"><button data-v="gw" class="on">GW</button><button data-v="n">Count</button></span></div><div id="c-bycountry" class="chart"></div></div>
-  </div>
+  <section class="sec">
+    <div class="sec-head"><h2>Build-out</h2><p>What is built when, from the map dataset. Click a bar to jump to that year.</p></div>
+    <div class="grid gw">
+      <div class="card"><div class="card-h"><div><h3>Capacity by commissioning year</h3><div class="sub">GW by technology. The dashed line marks the selected year.</div></div><span class="seg" id="seg-pipe"><button data-v="year" class="on">Per year</button><button data-v="cum">Cumulative</button></span></div><div id="c-pipeline" class="chart"></div></div>
+      <div class="card"><div class="card-h"><div><h3>Capacity by country</h3><div class="sub">Selected year and filters. Click a country to isolate it.</div></div><span class="seg" id="seg-bycountry"><button data-v="gw" class="on">GW</button><button data-v="n">Count</button></span></div><div id="c-bycountry" class="chart"></div></div>
+    </div>
+  </section>
 
-  <div class="sec-title"><h2>Drill-down explorer</h2><span>Country → technology → individual object. Click a block to zoom in, a leaf to open its info window.</span></div>
-  <div class="card"><div id="c-treemap" class="chart tall"></div></div>
+  <section class="sec">
+    <div class="sec-head"><h2>Explorer</h2><p>Country → technology → individual object. Click a block to zoom in, a facility to open its details.</p></div>
+    <div class="card"><div id="c-treemap" class="chart tall"></div></div>
+  </section>
 
-  <div class="sec-title"><h2>Generation mix &amp; energy statistics</h2><span id="ember-note"></span></div>
-  <div class="grid g2">
-    <div class="card"><h3>National generation / capacity by source</h3><div class="sub">Country-level data (Ember). Switch metric and scale.</div>
-      <div class="tools"><span class="seg" id="seg-metric"><button data-v="gen" class="on">Generation TWh</button><button data-v="cap">Capacity GW</button><button data-v="avg">Avg TWh</button></span><span class="seg" id="seg-scale"><button data-v="abs" class="on">Abs</button><button data-v="pct">%</button></span></div>
-      <div id="c-mix" class="chart"></div></div>
-    <div class="card"><h3>Share of generation heatmap</h3><div class="sub">Each cell: source share of the country's domestic generation (%).</div><div id="c-heat" class="chart"></div></div>
-  </div>
-  <div class="grid g3" style="margin-top:12px">
-    <div class="card"><h3>Mix of the selection</h3><div class="sub">Aggregate over the selected countries.</div><div id="c-donut" class="chart short"></div></div>
-    <div class="card"><h3>Capacity factor by source</h3><div class="sub">Generation ÷ (capacity × 8,760 h), 2025.</div><div id="c-cf" class="chart short"></div></div>
-    <div class="card"><h3>Growth vs. 2021–25 average</h3><div class="sub">2025 generation relative to the multi-year average, by source (%).</div><div id="c-growth" class="chart short"></div></div>
-  </div>
+  <section class="sec">
+    <div class="sec-head"><h2>Generation mix</h2><p id="ember-note"></p></div>
+    <div class="grid g2">
+      <div class="card"><div class="card-h"><div><h3>Mix by country</h3><div class="sub">National statistics. Click a country to isolate it.</div></div><div style="display:flex;gap:6px"><span class="seg" id="seg-metric"><button data-v="gen" class="on">TWh</button><button data-v="cap">GW</button></span><span class="seg" id="seg-scale"><button data-v="abs" class="on">Absolute</button><button data-v="pct">Share</button></span></div></div><div id="c-mix" class="chart"></div></div>
+      <div class="card"><div class="card-h"><div><h3>Share of generation</h3><div class="sub">Each cell: the source's share of domestic generation (%).</div></div></div><div id="c-heat" class="chart"></div></div>
+    </div>
+    <div class="grid g3" style="margin-top:12px">
+      <div class="card"><div class="card-h"><div><h3>Mix of the selection</h3><div class="sub">Share of generation, 2025.</div></div></div><div id="c-donut" class="chart short"></div></div>
+      <div class="card"><div class="card-h"><div><h3>Capacity factor</h3><div class="sub">Generation ÷ (capacity × 8,760 h).</div></div></div><div id="c-cf" class="chart short"></div></div>
+      <div class="card"><div class="card-h"><div><h3>2025 vs. 2021–25 average</h3><div class="sub">Generation relative to the multi-year average.</div></div></div><div id="c-growth" class="chart short"></div></div>
+    </div>
+  </section>
 
-  <div class="sec-title"><h2>☀️ Solar (PV)</h2><span>National statistics plus the regional picture for Poland</span></div>
-  <div class="grid g2">
-    <div class="card"><h3>Solar capacity, generation and capacity factor</h3><div class="sub">Bars: installed GW and generated TWh. Line: capacity factor (%).</div><div id="c-solar" class="chart"></div></div>
-    <div class="card"><h3>Wind vs. solar capacity</h3><div class="sub">Bubble size = total domestic generation. Click a bubble to isolate the country.</div><div id="c-windsolar" class="chart"></div></div>
-  </div>
-  <div class="grid g2" style="margin-top:12px">
-    <div class="card"><h3>Poland: PV and onshore wind by voivodeship</h3><div class="sub">Installed MW (map dataset, 2026 estimates). Click a bar for the region's info window.</div><div class="tools"><span class="seg" id="seg-voiv"><button data-v="pv" class="on">Sort by PV</button><button data-v="wind">Sort by wind</button></span></div><div id="c-voiv" class="chart tall"></div></div>
-    <div class="card"><h3>Poland: average generation path per voivodeship</h3><div class="sub">Estimated average output (MW) – 2026, 2028 and full build-out (offshore wind, new capacity).</div><div id="c-voivavg" class="chart tall"></div></div>
-  </div>
+  <section class="sec" id="sec-solar">
+    <div class="sec-head"><h2>Solar</h2><p>National statistics for every country, and the regional picture for Poland.</p></div>
+    <div class="grid g2">
+      <div class="card"><div class="card-h"><div><h3>Solar by country</h3><div class="sub">Click a country to isolate it.</div></div><span class="seg" id="seg-solar"><button data-v="cap" class="on">GW</button><button data-v="gen">TWh</button><button data-v="cf">Cap. factor</button><button data-v="share">Share</button></span></div><div id="c-solar" class="chart"></div></div>
+      <div class="card"><div class="card-h"><div><h3>Wind vs. solar capacity</h3><div class="sub">Bubble size = total domestic generation. Selected countries highlighted.</div></div></div><div id="c-windsolar" class="chart"></div></div>
+    </div>
+    <div class="grid g2" style="margin-top:12px">
+      <div class="card"><div class="card-h"><div><h3>Poland: PV and onshore wind by voivodeship</h3><div class="sub">Installed MW (2026 estimates). Click a bar for details.</div></div><span class="seg" id="seg-voiv"><button data-v="pv" class="on">Sort by PV</button><button data-v="wind">Sort by wind</button></span></div><div id="c-voiv" class="chart tall"></div></div>
+      <div class="card"><div class="card-h"><div><h3>Poland: average output path</h3><div class="sub">Estimated average output (MW) in 2026, 2028 and at full build-out.</div></div></div><div id="c-voivavg" class="chart tall"></div></div>
+    </div>
+  </section>
 
-  <div class="sec-title"><h2>🌬️ Wind</h2><span>Offshore pipeline, turbine suppliers and sizes</span></div>
-  <div class="grid g3">
-    <div class="card"><h3>Offshore wind by country</h3><div class="sub">Operating at end of 2025 vs. pipeline (GW), filtered countries.</div><div id="c-offcountry" class="chart"></div></div>
-    <div class="card"><h3>Turbine manufacturers</h3><div class="sub">Share of offshore capacity with a known supplier (GW).</div><div id="c-brand" class="chart"></div></div>
-    <div class="card"><h3>Largest offshore farms</h3><div class="sub">Top 12 in the current filter. Click for details.</div><div id="c-topfarms" class="chart"></div></div>
-  </div>
-  <div class="grid g2" style="margin-top:12px">
-    <div class="card"><h3>Farm size vs. commissioning year</h3><div class="sub">Each bubble is an offshore farm (size = turbine count when known). Click for details.</div><div id="c-farmscatter" class="chart"></div></div>
-    <div class="card"><h3>Wind capacity factor by country</h3><div class="sub">National onshore + offshore wind, 2025 (generation ÷ capacity).</div><div id="c-windcf" class="chart"></div></div>
-  </div>
+  <section class="sec" id="sec-wind">
+    <div class="sec-head"><h2>Wind</h2><p>Offshore pipeline, turbine suppliers and farm sizes.</p></div>
+    <div class="grid g3">
+      <div class="card"><div class="card-h"><div><h3>Offshore wind by country</h3><div class="sub">Operating in 2025 vs. pipeline (GW).</div></div></div><div id="c-offcountry" class="chart"></div></div>
+      <div class="card"><div class="card-h"><div><h3>Turbine suppliers</h3><div class="sub">Offshore GW with a known supplier.</div></div></div><div id="c-brand" class="chart"></div></div>
+      <div class="card"><div class="card-h"><div><h3>Largest offshore farms</h3><div class="sub">Top 12 in the current filter.</div></div></div><div id="c-topfarms" class="chart"></div></div>
+    </div>
+    <div class="grid g2" style="margin-top:12px">
+      <div class="card"><div class="card-h"><div><h3>Farm size over time</h3><div class="sub">Filled = operating in 2025, ring = pipeline. Bubble size = turbine count where known.</div></div></div><div id="c-farmscatter" class="chart"></div></div>
+      <div class="card"><div class="card-h"><div><h3>Wind capacity factor</h3><div class="sub">Onshore + offshore, 2025.</div></div></div><div id="c-windcf" class="chart"></div></div>
+    </div>
+  </section>
 
-  <div class="sec-title"><h2>🔋 Storage &amp; flexibility</h2><span>Batteries, hydro / pumped storage, interconnection</span></div>
-  <div class="grid g3">
-    <div class="card"><h3>Large BESS by country</h3><div class="sub">GW (bars) and GWh (line) from the map dataset (≥200 MW).</div><div id="c-bess" class="chart"></div></div>
-    <div class="card"><h3>BESS power vs. energy</h3><div class="sub">Storage duration in hours = MWh ÷ MW. Click for details.</div><div id="c-bessscatter" class="chart"></div></div>
-    <div class="card"><h3>Hydro &amp; conventional plants on the map</h3><div class="sub">GW of hydro, gas, coal and nuclear in the filtered set.</div><div id="c-conv" class="chart"></div></div>
-  </div>
+  <section class="sec">
+    <div class="sec-head"><h2>Storage &amp; flexibility</h2><p>Large batteries (≥ 200 MW), hydro and conventional plants from the map dataset.</p></div>
+    <div class="grid g3">
+      <div class="card"><div class="card-h"><div><h3>Battery storage by country</h3></div><span class="seg" id="seg-bess"><button data-v="gw" class="on">GW</button><button data-v="gwh">GWh</button></span></div><div id="c-bess" class="chart"></div></div>
+      <div class="card"><div class="card-h"><div><h3>Battery power vs. energy</h3><div class="sub">Distance from the origin ≈ duration. Click for details.</div></div></div><div id="c-bessscatter" class="chart"></div></div>
+      <div class="card"><div class="card-h"><div><h3>Hydro &amp; conventional plants</h3><div class="sub">GW in the filtered set.</div></div></div><div id="c-conv" class="chart"></div></div>
+    </div>
+  </section>
 
-  <div class="sec-title"><h2>All objects</h2><span id="table-count"></span></div>
-  <div class="card">
-    <div style="margin-bottom:8px"><input type="search" id="q" placeholder="Search name, investor, country…" /></div>
-    <div class="tablewrap"><table id="tbl"><thead><tr>
-      <th data-k="name">Name</th><th data-k="country">Country</th><th data-k="typeLabel">Type</th><th data-k="mw">MW</th><th data-k="year">Year</th><th data-k="investor">Investor</th><th data-k="status">Status / start</th>
-    </tr></thead><tbody></tbody></table></div>
-  </div>
+  <section class="sec">
+    <div class="sec-head"><h2>All objects</h2><p id="table-count"></p></div>
+    <div class="card">
+      <div style="margin-bottom:10px"><input type="search" id="q" placeholder="Search name, investor, country…" aria-label="Search objects" /></div>
+      <div class="tablewrap"><table id="tbl"><thead><tr>
+        <th data-k="name">Name</th><th data-k="country">Country</th><th data-k="typeLabel">Technology</th><th data-k="mw" style="text-align:right">MW</th><th data-k="year">Year</th><th data-k="investor">Investor</th><th data-k="status">Status</th>
+      </tr></thead><tbody></tbody></table></div>
+    </div>
+  </section>
 
   <div class="note">
-    Data: map dataset (Wikipedia plant lists, operator announcements; several entries approximate – see the map's object info windows) and national statistics from Ember (CC BY 4.0, calendar year 2025 and the 2021–25 average).
-    HVDC links are listed in the table but excluded from capacity sums (transmission, not generation). Capacity figures from the map are nameplate and may differ from Ember's national totals; only large sites above the map's thresholds
-    (200 MW batteries, 500 MW hydro) are included.
+    Sources: the map dataset (Wikipedia plant lists and operator announcements; several entries are approximate, see each object's details) and national statistics from Ember (CC BY 4.0; calendar year 2025 and the 2021–25 average).
+    HVDC lines are listed in the table but not counted in capacity (they carry power, they don't generate it). Map capacities are nameplate and can differ from Ember's national totals; only large sites above the map's thresholds are included.
   </div>
 </main>
 
-<aside id="drawer"><div class="dh"><div style="display:flex;justify-content:space-between;align-items:center"><span id="d-tag"></span><button class="btn ghost" id="d-close">✕</button></div><h2 id="d-title"></h2></div><div class="db" id="d-body"></div></aside>
+<aside id="drawer" aria-label="Object details"><div class="dh"><div style="display:flex;justify-content:space-between;align-items:center"><span class="eyebrow" id="d-tag"></span><button class="btn iconbtn" id="d-close" aria-label="Close">✕</button></div><h2 id="d-title"></h2></div><div class="db" id="d-body"></div></aside>
 
 <script>
 (function () {
 'use strict';
 
-// ---------------------------------------------------------------- constants
-const CN = { PL: 'Poland', DE: 'Germany', UK: 'United Kingdom', NL: 'Netherlands', BE: 'Belgium', DK: 'Denmark', NO: 'Norway', SE: 'Sweden', FI: 'Finland', BALT: 'Baltics (LT/LV/EE)' };
+// ---------------------------------------------------------------- palette
+// Validated reference palette (dataviz skill): one hue per technology, used identically on every chart.
+// Fossil / "other" sit in neutral grays so the colour budget goes to what the story is about.
+const PAL = {
+  dark:  { wind: '#338ced', solar: '#d28e05', hydro: '#00a888', gas: '#e76624', nuclear: '#9887ef', bio: '#e24d8b', bess: '#0aac23', coal: '#8c8c8c', other: '#5c5c5c', hvdc: '#c2c2c2',
+           surface: '#191919', ink: '#efefef', ink2: '#9c9c9c', grid: '#303030', axis: '#474747', neutral: '#8c8c8c',
+           seq: ['#1d2b3d', '#1b64be', '#338ced', '#84b9f3', '#cce3fd'], ord: ['#1b64be', '#338ced', '#84b9f3'] },
+  light: { wind: '#257de0', solar: '#f2a600', hydro: '#00b894', gas: '#f47230', nuclear: '#6a4ce2', bio: '#ee7fac', bess: '#008a17', coal: '#7a7a7a', other: '#bdbdbd', hvdc: '#666666',
+           surface: '#ffffff', ink: '#191919', ink2: '#666666', grid: '#e7e7e7', axis: '#c2c2c2', neutral: '#8a8a8a',
+           seq: ['#e8f1fc', '#9dc8f7', '#338ced', '#1757ac', '#0e3d7e'], ord: ['#84b9f3', '#257de0', '#0e3d7e'] }
+};
+let theme = (function () { try { return localStorage.getItem('dash-theme') || 'dark'; } catch (e) { return 'dark'; } })();
+if (!PAL[theme]) theme = 'dark';
+let C = PAL[theme];
+document.documentElement.dataset.theme = theme;
+
+const CN = { PL: 'Poland', DE: 'Germany', UK: 'United Kingdom', NL: 'Netherlands', BE: 'Belgium', DK: 'Denmark', NO: 'Norway', SE: 'Sweden', FI: 'Finland', BALT: 'Baltics' };
 const CODES = Object.keys(CN);
 const TYPES = {
-  offshore: { label: 'Offshore wind', color: '#38bdf8' },
-  bess:     { label: 'Battery storage', color: '#10b981' },
-  nuclear:  { label: 'Nuclear', color: '#f59e0b' },
-  gas:      { label: 'Gas', color: '#3b82f6' },
-  coal:     { label: 'Coal', color: '#e11d48' },
-  hydro:    { label: 'Hydro / PSH', color: '#14b8a6' },
-  hvdc:     { label: 'HVDC lines', color: '#d946ef' }
+  offshore: { label: 'Offshore wind', key: 'wind' },
+  bess:     { label: 'Battery storage', key: 'bess' },
+  nuclear:  { label: 'Nuclear', key: 'nuclear' },
+  gas:      { label: 'Gas', key: 'gas' },
+  coal:     { label: 'Coal', key: 'coal' },
+  hydro:    { label: 'Hydro / PSH', key: 'hydro' },
+  hvdc:     { label: 'HVDC line', key: 'hvdc' }
 };
+const tc = t => C[TYPES[t].key];
+// stack order chosen so neighbouring hues stay distinguishable (also for colour-blind readers)
 const SRC = [
-  ['coal', 'Coal', '#e11d48'], ['gas', 'Gas', '#3b82f6'], ['otherFossil', 'Other fossil', '#94a3b8'],
-  ['nuclear', 'Nuclear', '#f59e0b'], ['hydro', 'Hydro', '#14b8a6'], ['wind', 'Wind', '#38bdf8'],
-  ['solar', 'Solar', '#facc15'], ['bio', 'Biomass', '#84cc16'], ['otherRen', 'Other RES', '#a78bfa']
+  { id: 'coal',    label: 'Coal',    keys: ['coal'],                    ck: 'coal' },
+  { id: 'gas',     label: 'Gas',     keys: ['gas'],                     ck: 'gas' },
+  { id: 'nuclear', label: 'Nuclear', keys: ['nuclear'],                 ck: 'nuclear' },
+  { id: 'hydro',   label: 'Hydro',   keys: ['hydro'],                   ck: 'hydro' },
+  { id: 'wind',    label: 'Wind',    keys: ['wind'],                    ck: 'wind' },
+  { id: 'solar',   label: 'Solar',   keys: ['solar'],                   ck: 'solar' },
+  { id: 'bio',     label: 'Biomass', keys: ['bio'],                     ck: 'bio' },
+  { id: 'other',   label: 'Other',   keys: ['otherFossil', 'otherRen'], ck: 'other' }
 ];
-const MAP_CAT = { offshore: 'offshore', bess: 'bess', nuclear: 'nuclear', gas: 'gas', coal: 'coal', hydro: 'hydro', hvdc: 'hvdc' };
+const SOLAR = SRC[5];
+const GROUPS = { all: Object.keys(TYPES), ren: ['offshore', 'hydro'], conv: ['gas', 'coal', 'nuclear'] };
+const GROUP_SRC = { all: null, ren: ['hydro', 'wind', 'solar', 'bio'], conv: ['coal', 'gas', 'nuclear'] };
+function currentGroup() {
+  for (const g of ['ren', 'conv']) { const l = GROUPS[g]; if (state.types.size === l.length && l.every(t => state.types.has(t))) return g; }
+  return state.types.size === GROUPS.all.length ? 'all' : 'custom';
+}
+// sources shown in the national-statistics charts follow the Renewable / Conventional filter
+const srcList = () => { const g = GROUP_SRC[currentGroup()]; return g ? SRC.filter(s => g.includes(s.id)) : SRC; };
 const Y0 = 2025, Y1 = 2036;
 const S = COUNTRY_STATS;
 
-// ---------------------------------------------------------------- normalise objects
+// ---------------------------------------------------------------- objects
 function num(s) { const m = String(s || '').replace(/,/g, '').match(/([\d.]+)\s*(GWh|MWh|GW|MW)/i); if (!m) return null; const v = parseFloat(m[1]); return /^G/i.test(m[2]) ? v * 1000 : v; }
 function brandFamily(b) {
   if (!b) return null;
@@ -215,55 +285,65 @@ function push(arr, type) {
     const t = type || x.type;
     let mw = x.powerMw != null ? x.powerMw : (x.powerGw != null ? x.powerGw * 1000 : num(x.power));
     if (t === 'hvdc') mw = num(x.power) || 0;
-    OBJ.push({
-      id: x.id, name: x.name, country: x.country || 'PL', type: t, typeLabel: TYPES[t].label,
-      mw: Math.round(mw || 0), mwh: t === 'bess' ? num(x.capacity) : null, year: x.horizonYear,
-      investor: x.investor || 'n/a', status: x.start || '', fuel: x.fuel || '', desc: x.desc || '', power: x.power || '',
-      turbines: x.turbineCount || null, brand: x.turbineBrand || null, cluster: x.cluster || null,
-      capacity: x.capacity || ''
-    });
+    OBJ.push({ id: x.id, name: x.name, country: x.country || 'PL', type: t, typeLabel: TYPES[t].label, mw: Math.round(mw || 0), mwh: t === 'bess' ? num(x.capacity) : null,
+      year: x.horizonYear, investor: x.investor || 'n/a', status: x.start || '', fuel: x.fuel || '', desc: x.desc || '', power: x.power || '',
+      turbines: x.turbineCount || null, brand: x.turbineBrand || null, cluster: x.cluster || null, capacity: x.capacity || '' });
   });
 }
 push(OFFSHORE_FARMS, 'offshore'); push(BESS_NUCLEAR_ITEMS); push(GAS_PLANTS, 'gas'); push(COAL_PLANTS, 'coal'); push(HYDRO_PLANTS, 'hydro'); push(HVDC_CORRIDORS, 'hvdc');
 OBJ.forEach(o => { o.year = Math.max(Y0, Math.min(Y1, o.year)); });
 
-// ---------------------------------------------------------------- state
-const state = { countries: new Set(CODES), types: new Set(Object.keys(TYPES)), year: Y1, mode: 'cum', metric: 'gen', scale: 'abs', byc: 'gw', voiv: 'pv', q: '', sort: ['mw', -1] };
+// ---------------------------------------------------------------- state & helpers
+const state = { countries: new Set(CODES), types: new Set(Object.keys(TYPES)), year: Y1, from: null, mode: 'cum', metric: 'gen', scale: 'abs', byc: 'gw', voiv: 'pv', pipe: 'year', solar: 'cap', bess: 'gw', q: '', sort: ['mw', -1] };
 const $ = id => document.getElementById(id);
 const fmt = (v, d = 0) => v == null || isNaN(v) ? '–' : v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
 const gw = mw => mw / 1000;
+const cname = c => CN[c];
 const charts = {};
-function chart(id) { if (!charts[id]) { charts[id] = echarts.init($(id), null, { renderer: 'canvas' }); } return charts[id]; }
-const TXT = '#cbd5e1', AX = '#2a3a5c';
-const base = { backgroundColor: 'transparent', textStyle: { color: TXT, fontFamily: 'inherit' }, animationDuration: 450, tooltip: { backgroundColor: '#0b1328', borderColor: '#2a3a5c', textStyle: { color: '#e2e8f0', fontSize: 12 }, confine: true } };
-function axisCommon() { return { axisLine: { lineStyle: { color: AX } }, axisLabel: { color: '#94a3b8' }, splitLine: { lineStyle: { color: '#1a2744' } }, nameTextStyle: { color: '#94a3b8' } }; }
-function set(id, opt) { const c = chart(id); c.setOption(Object.assign({}, base, opt), true); }
+function chart(id) { if (!charts[id]) charts[id] = echarts.init($(id), null, { renderer: 'canvas' }); return charts[id]; }
+function tip(extra) { return Object.assign({ backgroundColor: C.surface, borderColor: C.axis, borderWidth: 1, padding: [8, 11], textStyle: { color: C.ink, fontSize: 12 }, confine: true, extraCssText: 'box-shadow:0 6px 24px rgba(0,0,0,.28);border-radius:8px' }, extra || {}); }
+function axTip(extra) { return tip(Object.assign({ trigger: 'axis', axisPointer: { type: 'shadow', shadowStyle: { color: C.grid, opacity: .35 } } }, extra || {})); }
+function set(id, opt) {
+  chart(id).setOption(Object.assign({ backgroundColor: 'transparent', textStyle: { color: C.ink2, fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif', fontSize: 12 }, animationDuration: 400 }, opt), true);
+}
+const ax = (extra) => Object.assign({ axisLine: { show: false }, axisTick: { show: false }, axisLabel: { color: C.ink2, fontSize: 11.5 }, splitLine: { lineStyle: { color: C.grid } }, nameTextStyle: { color: C.ink2 } }, extra || {});
+const catAx = (data, extra) => Object.assign({ type: 'category', data, axisLine: { lineStyle: { color: C.axis } }, axisTick: { show: false }, axisLabel: { color: C.ink2, fontSize: 11.5 }, splitLine: { show: false } }, extra || {});
+const valAx = (extra) => Object.assign({ type: 'value' }, ax(extra));
+const legend = (extra) => Object.assign({ top: 0, left: 0, icon: 'roundRect', itemWidth: 10, itemHeight: 10, itemGap: 14, textStyle: { color: C.ink2, fontSize: 12 }, type: 'scroll' }, extra || {});
+const seg = (color) => ({ itemStyle: { color, borderColor: C.surface, borderWidth: 1.5 }, emphasis: { focus: 'series' } });
+const endLabel = (f) => ({ show: true, position: 'right', color: C.ink2, fontSize: 11.5, formatter: f || (p => fmt(p.value, 1)) });
 
 // ---------------------------------------------------------------- filters
-function inYear(o) { return state.mode === 'cum' ? o.year <= state.year : o.year === state.year; }
-function filt(o, ignoreYear) { return state.countries.has(o.country) && state.types.has(o.type) && (ignoreYear || inYear(o)); }
-const selected = () => OBJ.filter(o => filt(o));
-const selectedAllYears = () => OBJ.filter(o => filt(o, true));
+function inYear(o) { return state.mode === 'cum' ? o.year <= state.year : (state.from ? o.year >= state.from : o.year === state.year) && o.year <= state.year; }
+const periodText = () => state.mode === 'cum' ? 'built up to ' + state.year : (state.from && state.from < state.year ? `built ${state.from}–${state.year}` : 'built in ' + state.year);
+function filt(o) { return state.countries.has(o.country) && state.types.has(o.type) && inYear(o); }
+const selected = () => OBJ.filter(filt);
 const selCountries = () => CODES.filter(c => state.countries.has(c));
+const allC = () => state.countries.size === CODES.length;
+function isolate(c) { state.countries = (state.countries.size === 1 && state.countries.has(c)) ? new Set(CODES) : new Set([c]); refresh(); }
+
+// links to the map carry the year and the cumulative / new-only mode
+function mapHref(extra) {
+  const q = new URLSearchParams(extra || {});
+  q.set('year', state.year); q.set('mode', state.mode); if (state.mode === 'new' && state.from) q.set('from', state.from);
+  if (!q.has('country') && !q.has('focus') && state.countries.size === 1) q.set('country', selCountries()[0]);
+  return 'index.html?' + q.toString();
+}
 
 function buildFilters() {
   const fc = $('f-countries');
-  const all = document.createElement('span'); all.className = 'chip'; all.textContent = 'All'; all.onclick = () => { state.countries = new Set(CODES); refresh(); }; fc.appendChild(all);
+  const all = document.createElement('span'); all.className = 'chip'; all.textContent = 'All'; all.dataset.all = 1; all.onclick = () => { state.countries = new Set(CODES); refresh(); }; fc.appendChild(all);
   CODES.forEach(c => {
-    const el = document.createElement('span'); el.className = 'chip'; el.dataset.c = c; el.textContent = CN[c].replace(' (LT/LV/EE)', '');
+    const el = document.createElement('span'); el.className = 'chip'; el.dataset.c = c; el.textContent = cname(c); el.title = 'Click: isolate · Ctrl/Shift+click: add or remove';
     el.onclick = e => {
-      if (e.ctrlKey || e.metaKey || e.shiftKey) { state.countries.has(c) ? state.countries.delete(c) : state.countries.add(c); if (!state.countries.size) state.countries = new Set(CODES); }
-      else if (state.countries.size === 1 && state.countries.has(c)) state.countries = new Set(CODES);
-      else if (state.countries.has(c) && state.countries.size < CODES.length) { state.countries.delete(c); if (!state.countries.size) state.countries = new Set(CODES); }
-      else state.countries = new Set([c]);
-      refresh();
+      if (e.ctrlKey || e.metaKey || e.shiftKey) { state.countries.has(c) ? state.countries.delete(c) : state.countries.add(c); if (!state.countries.size) state.countries = new Set(CODES); refresh(); }
+      else isolate(c);
     };
     fc.appendChild(el);
   });
-  const hint = document.createElement('span'); hint.className = 'flabel'; hint.style.marginLeft = '6px'; hint.textContent = 'click = isolate · ctrl/shift = add or remove'; fc.appendChild(hint);
   const ft = $('f-types');
   Object.entries(TYPES).forEach(([k, v]) => {
-    const el = document.createElement('span'); el.className = 'chip'; el.dataset.t = k; el.style.setProperty('--c', v.color);
+    const el = document.createElement('span'); el.className = 'chip'; el.dataset.t = k;
     el.innerHTML = '<span class="dot"></span>' + v.label;
     el.onclick = () => { state.types.has(k) ? state.types.delete(k) : state.types.add(k); if (!state.types.size) state.types = new Set(Object.keys(TYPES)); refresh(); };
     ft.appendChild(el);
@@ -271,23 +351,27 @@ function buildFilters() {
 }
 function syncFilterUi() {
   document.querySelectorAll('#f-countries .chip[data-c]').forEach(el => el.classList.toggle('on', state.countries.has(el.dataset.c)));
-  document.querySelectorAll('#f-types .chip').forEach(el => el.classList.toggle('on', state.types.has(el.dataset.t)));
+  document.querySelector('#f-countries .chip[data-all]').classList.toggle('on', allC());
+  document.querySelectorAll('#f-types .chip').forEach(el => { el.classList.toggle('on', state.types.has(el.dataset.t)); el.querySelector('.dot').style.setProperty('--c', tc(el.dataset.t)); });
+  const cg = currentGroup(); document.querySelectorAll('#seg-group button').forEach(b => b.classList.toggle('on', b.dataset.g === cg));
   $('year-val').textContent = state.year; $('year-range').value = state.year;
   document.querySelectorAll('#mode-seg button').forEach(b => b.classList.toggle('on', b.dataset.m === state.mode));
-  const nC = state.countries.size, nT = state.types.size;
-  $('filter-summary').textContent = `${nC === CODES.length ? 'all countries' : selCountries().map(c => CN[c].split(' (')[0]).join(', ')} · ${nT === 7 ? 'all object types' : [...state.types].map(t => TYPES[t].label).join(', ')} · ${state.mode === 'cum' ? 'built up to ' + state.year : 'built in ' + state.year}`;
-  const q = new URLSearchParams(); if (nC < CODES.length) q.set('country', selCountries().join(','));
-  $('map-link').href = 'index.html' + (nC === 1 ? '?country=' + selCountries()[0] : '');
+  const nT = state.types.size;
+  $('filter-summary').textContent = `${allC() ? 'All countries' : selCountries().map(cname).join(', ')} · ${nT === 7 ? 'all technologies' : [...state.types].map(t => TYPES[t].label).join(', ')} · ${periodText()}`;
+  $('map-link').href = mapHref();
+  // keep the URL shareable / reload-safe
+  try { const q = new URLSearchParams(); q.set('year', state.year); q.set('mode', state.mode); if (state.mode === 'new' && state.from) q.set('from', state.from); if (!allC()) q.set('country', selCountries().join(',')); if (state.types.size < 7) q.set('types', [...state.types].join(',')); history.replaceState(null, '', '?' + q.toString()); } catch (e) {}
 }
-function segBind(id, key, cb) {
+function segBind(id, key) {
   document.querySelectorAll('#' + id + ' button').forEach(b => {
-    b.onclick = () => { state[key] = b.dataset.v; document.querySelectorAll('#' + id + ' button').forEach(x => x.classList.toggle('on', x === b)); (cb || refresh)(); };
+    b.onclick = () => { state[key] = b.dataset.v; document.querySelectorAll('#' + id + ' button').forEach(x => x.classList.toggle('on', x === b)); refresh(); };
   });
 }
 
-// ---------------------------------------------------------------- Ember helpers
-function emberAgg(codes, src, f) { let v = null; codes.forEach(c => { const e = S.data[c] && S.data[c][src]; if (e && e[f] != null) v = (v || 0) + e[f]; }); return v; }
-function domTotal(codes, f) { return SRC.reduce((a, s) => a + (emberAgg(codes, s[0], f) || 0), 0); }
+// ---------------------------------------------------------------- national statistics helpers
+function agg(codes, keys, f) { let v = null; codes.forEach(c => keys.forEach(k => { const e = S.data[c] && S.data[c][k]; if (e && e[f] != null) v = (v || 0) + e[f]; })); return v; }
+const srcV = (codes, s, f) => agg(codes, s.keys, f);
+const domTotal = (codes, f) => SRC.reduce((a, s) => a + (srcV(codes, s, f) || 0), 0);
 const RENEW = ['hydro', 'wind', 'solar', 'bio', 'otherRen'];
 
 // ---------------------------------------------------------------- KPIs
@@ -296,60 +380,55 @@ function kpis() {
   const cs = selCountries();
   const sumT = t => gw(sel.filter(o => o.type === t).reduce((a, o) => a + o.mw, 0));
   const gen = domTotal(cs, 'gen');
-  const ren = RENEW.reduce((a, s) => a + (emberAgg(cs, s, 'gen') || 0), 0);
-  const solCap = emberAgg(cs, 'solar', 'cap'), windCap = emberAgg(cs, 'wind', 'cap');
+  const ren = agg(cs, RENEW, 'gen') || 0;
   const items = [
-    ['Objects on the map', fmt(selected().length), state.mode === 'cum' ? `up to ${state.year}` : `built in ${state.year}`],
-    ['Offshore wind', fmt(sumT('offshore'), 1) + ' GW', fmt(sel.filter(o => o.type === 'offshore').length) + ' farms'],
-    ['Battery storage', fmt(sumT('bess'), 1) + ' GW', fmt(gw(sel.filter(o => o.type === 'bess').reduce((a, o) => a + (o.mwh || 0), 0)), 1) + ' GWh'],
-    ['Gas + coal + nuclear', fmt(sumT('gas') + sumT('coal') + sumT('nuclear'), 1) + ' GW', `gas ${fmt(sumT('gas'), 1)} · coal ${fmt(sumT('coal'), 1)} · nuclear ${fmt(sumT('nuclear'), 1)}`],
-    ['Hydro / PSH', fmt(sumT('hydro'), 1) + ' GW', 'plants ≥ 500 MW'],
-    ['Generation 2025', fmt(gen, 0) + ' TWh', 'national statistics (Ember)'],
-    ['Renewable share', gen ? fmt(ren / gen * 100, 0) + ' %' : '–', 'of domestic generation, 2025'],
-    ['Wind capacity', fmt(windCap, 1) + ' GW', 'on + offshore, 2025'],
-    ['Solar capacity', fmt(solCap, 1) + ' GW', gen ? 'share of generation ' + fmt((emberAgg(cs, 'solar', 'gen') || 0) / gen * 100, 1) + ' %' : '']
+    ['Objects on the map', fmt(selected().length), '', state.mode === 'cum' ? `up to ${state.year}` : periodText().replace('built ', '')],
+    ['Offshore wind', fmt(sumT('offshore'), 1), 'GW', fmt(sel.filter(o => o.type === 'offshore').length) + ' farms'],
+    ['Battery storage', fmt(sumT('bess'), 1), 'GW', fmt(gw(sel.filter(o => o.type === 'bess').reduce((a, o) => a + (o.mwh || 0), 0)), 1) + ' GWh'],
+    ['Gas, coal and nuclear', fmt(sumT('gas') + sumT('coal') + sumT('nuclear'), 1), 'GW', `gas ${fmt(sumT('gas'), 1)} · coal ${fmt(sumT('coal'), 1)} · nuclear ${fmt(sumT('nuclear'), 1)}`],
+    ['Generation, 2025', fmt(gen), 'TWh', 'national statistics'],
+    ['Renewable share', gen ? fmt(ren / gen * 100) : '–', '%', 'of domestic generation, 2025'],
+    ['Wind capacity', fmt(agg(cs, ['wind'], 'cap'), 1), 'GW', 'onshore + offshore, 2025'],
+    ['Solar capacity', fmt(agg(cs, ['solar'], 'cap'), 1), 'GW', gen ? fmt((agg(cs, ['solar'], 'gen') || 0) / gen * 100, 1) + ' % of generation' : '']
   ];
-  $('kpis').innerHTML = items.map(([l, v, s]) => `<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('');
+  $('kpis').innerHTML = items.map(([l, v, u, s]) => `<div class="kpi"><div class="l">${l}</div><div class="v">${v}${u ? `<small>${u}</small>` : ''}</div><div class="s">${s}</div></div>`).join('');
 }
 
-// ---------------------------------------------------------------- pipeline
+// ---------------------------------------------------------------- build-out
 function pipeline() {
   const years = []; for (let y = Y0; y <= Y1; y++) years.push(y);
   const pool = OBJ.filter(o => state.countries.has(o.country) && state.types.has(o.type) && o.type !== 'hvdc');
   const types = Object.keys(TYPES).filter(t => t !== 'hvdc' && state.types.has(t));
-  const series = types.map(t => ({ name: TYPES[t].label, type: 'bar', stack: 'a', itemStyle: { color: TYPES[t].color }, emphasis: { focus: 'series' },
-    data: years.map(y => +gw(pool.filter(o => o.type === t && o.year === y).reduce((a, o) => a + o.mw, 0)).toFixed(2)) }));
-  let cum = 0; const cumData = years.map(y => +(cum += gw(pool.filter(o => o.year === y).reduce((a, o) => a + o.mw, 0))).toFixed(2));
-  series.push({ name: 'Cumulative', type: 'line', yAxisIndex: 1, data: cumData, smooth: true, symbolSize: 6, lineStyle: { color: '#fff', width: 2 }, itemStyle: { color: '#fff' },
-    markLine: { silent: true, symbol: 'none', lineStyle: { color: '#f8fafc', type: 'dashed' }, label: { formatter: String(state.year), color: '#fff' }, data: [{ xAxis: String(state.year) }] } });
-  set('c-pipeline', {
-    tooltip: Object.assign({}, base.tooltip, { trigger: 'axis', axisPointer: { type: 'shadow' }, valueFormatter: v => fmt(v, 2) + ' GW' }),
-    legend: { top: 0, textStyle: { color: TXT }, type: 'scroll' }, grid: { left: 46, right: 46, top: 40, bottom: 28 },
-    xAxis: Object.assign({ type: 'category', data: years.map(String) }, axisCommon()),
-    yAxis: [Object.assign({ type: 'value', name: 'GW / year' }, axisCommon()), Object.assign({ type: 'value', name: 'cumulative GW', splitLine: { show: false } }, axisCommon())],
-    series
+  const cumulative = state.pipe === 'cum';
+  const series = types.map(t => {
+    let run = 0;
+    return Object.assign({ name: TYPES[t].label, type: 'bar', stack: 'a', barMaxWidth: 30,
+      data: years.map(y => { const v = gw(pool.filter(o => o.type === t && o.year === y).reduce((a, o) => a + o.mw, 0)); run += v; return +(cumulative ? run : v).toFixed(2); }) }, seg(tc(t)));
   });
-  chart('c-pipeline').off('click').on('click', p => { if (p.componentType === 'series') { state.year = +years[p.dataIndex]; refresh(); } });
+  if (series.length) series[series.length - 1].markLine = { silent: true, symbol: 'none', lineStyle: { color: C.ink, type: 'dashed', width: 1 }, label: { formatter: String(state.year), color: C.ink, position: 'end' }, data: [{ xAxis: String(state.year) }] };
+  set('c-pipeline', {
+    tooltip: axTip({ valueFormatter: v => fmt(v, 2) + ' GW' }),
+    legend: legend(), grid: { left: 44, right: 12, top: 38, bottom: 26 },
+    xAxis: catAx(years.map(String)), yAxis: valAx(), series
+  });
+  chart('c-pipeline').off('click').on('click', p => { if (p.componentType === 'series') { state.year = +years[p.dataIndex]; state.from = null; refresh(); } });
 }
-
-// ---------------------------------------------------------------- by country
 function byCountry() {
   const sel = selected().filter(o => o.type !== 'hvdc');
-  const cs = CODES.filter(c => sel.some(o => o.country === c) || state.countries.has(c));
   const types = Object.keys(TYPES).filter(t => t !== 'hvdc' && state.types.has(t));
   const val = (c, t) => { const l = sel.filter(o => o.country === c && o.type === t); return state.byc === 'gw' ? +gw(l.reduce((a, o) => a + o.mw, 0)).toFixed(2) : l.length; };
-  const order = cs.slice().sort((a, b) => types.reduce((s, t) => s + val(b, t), 0) - types.reduce((s, t) => s + val(a, t), 0));
+  const tot = c => types.reduce((s, t) => s + val(c, t), 0);
+  const order = CODES.filter(c => state.countries.has(c)).sort((a, b) => tot(b) - tot(a));
   set('c-bycountry', {
-    tooltip: Object.assign({}, base.tooltip, { trigger: 'axis', axisPointer: { type: 'shadow' }, valueFormatter: v => fmt(v, state.byc === 'gw' ? 2 : 0) + (state.byc === 'gw' ? ' GW' : '') }),
-    legend: { top: 0, textStyle: { color: TXT }, type: 'scroll' }, grid: { left: 110, right: 24, top: 40, bottom: 24 },
-    xAxis: Object.assign({ type: 'value' }, axisCommon()),
-    yAxis: Object.assign({ type: 'category', inverse: true, data: order.map(c => CN[c].split(' (')[0]) }, axisCommon()),
-    series: types.map(t => ({ name: TYPES[t].label, type: 'bar', stack: 's', itemStyle: { color: TYPES[t].color }, emphasis: { focus: 'series' }, data: order.map(c => val(c, t)) }))
+    tooltip: axTip({ valueFormatter: v => fmt(v, state.byc === 'gw' ? 2 : 0) + (state.byc === 'gw' ? ' GW' : '') }),
+    legend: legend(), grid: { left: 108, right: 14, top: 38, bottom: 8 },
+    xAxis: valAx(), yAxis: catAx(order.map(cname), { inverse: true }),
+    series: types.map(t => Object.assign({ name: TYPES[t].label, type: 'bar', stack: 's', barMaxWidth: 18, data: order.map(c => val(c, t)) }, seg(tc(t))))
   });
-  chart('c-bycountry').off('click').on('click', p => { const c = order[p.dataIndex]; if (c) { state.countries = (state.countries.size === 1 && state.countries.has(c)) ? new Set(CODES) : new Set([c]); refresh(); } });
+  chart('c-bycountry').off('click').on('click', p => { const c = order[p.dataIndex]; if (c) isolate(c); });
 }
 
-// ---------------------------------------------------------------- treemap
+// ---------------------------------------------------------------- explorer
 function treemap() {
   const sel = selected().filter(o => o.type !== 'hvdc' && o.mw > 0);
   const root = [];
@@ -357,257 +436,242 @@ function treemap() {
     const cl = sel.filter(o => o.country === c); if (!cl.length) return;
     const kids = Object.keys(TYPES).map(t => {
       const tl = cl.filter(o => o.type === t); if (!tl.length) return null;
-      return { name: TYPES[t].label, itemStyle: { color: TYPES[t].color, borderColor: '#0b1120' }, children: tl.map(o => ({ name: o.name, value: o.mw, objId: o.id, itemStyle: { color: TYPES[t].color } })) };
+      return { name: TYPES[t].label, itemStyle: { color: tc(t) }, children: tl.map(o => ({ name: o.name, value: o.mw, objId: o.id, itemStyle: { color: tc(t) } })) };
     }).filter(Boolean);
-    root.push({ name: CN[c], children: kids, itemStyle: { color: '#1e2d4d', borderColor: '#0b1120' } });
+    root.push({ name: cname(c), children: kids, itemStyle: { color: C.surface } });
   });
-  if (!root.length) { set('c-treemap', { title: { text: 'No objects match the current filter', left: 'center', top: 'middle', textStyle: { color: '#64748b', fontSize: 14 } } }); return; }
+  if (!root.length) { set('c-treemap', { title: { text: 'No objects match the current filter', left: 'center', top: 'middle', textStyle: { color: C.ink2, fontSize: 14, fontWeight: 400 } } }); return; }
+  const onFill = theme === 'dark' ? '#0b0b0b' : '#ffffff';
   set('c-treemap', {
-    tooltip: Object.assign({}, base.tooltip, { formatter: p => `<b>${p.name}</b><br/>${fmt(p.value)} MW${p.data.objId ? '' : ' (' + fmt(p.value / 1000, 2) + ' GW)'}<br/><span style="color:#94a3b8">${p.treePathInfo.map(x => x.name).slice(1).join(' › ')}</span>` }),
-    series: [{ type: 'treemap', data: root, leafDepth: 2, roam: false, nodeClick: 'zoomToNode', width: '100%', height: '88%', top: 0,
-      breadcrumb: { bottom: 2, itemStyle: { color: '#1e2d4d', borderColor: '#2a3a5c', textStyle: { color: '#e2e8f0' } } },
-      label: { show: true, color: '#fff', fontSize: 11, formatter: p => p.name + '\n' + fmt(p.value / 1000, 2) + ' GW', overflow: 'truncate' },
-      upperLabel: { show: true, height: 22, color: '#fff', fontWeight: 600 },
-      itemStyle: { borderColor: '#0b1120', borderWidth: 1, gapWidth: 1 },
-      levels: [{ itemStyle: { borderWidth: 3, borderColor: '#0b1120', gapWidth: 3 }, upperLabel: { show: true } }, { itemStyle: { gapWidth: 2 }, upperLabel: { show: true } }, { colorSaturation: [0.35, 0.65], itemStyle: { gapWidth: 1 } }] }]
+    tooltip: tip({ formatter: p => `<b>${p.name}</b><br/>${fmt(p.value)} MW<br/><span style="color:${C.ink2}">${p.treePathInfo.map(x => x.name).slice(1).join(' › ')}</span>` }),
+    series: [{ type: 'treemap', data: root, leafDepth: 2, roam: false, drillDownIcon: '', nodeClick: 'zoomToNode', width: '100%', height: '90%', top: 0,
+      breadcrumb: { bottom: 0, itemStyle: { color: C.raise || C.surface, borderColor: C.axis, textStyle: { color: C.ink } }, emphasis: { itemStyle: { color: C.grid } } },
+      label: { show: true, color: onFill, fontSize: 11.5, formatter: p => p.name + '\n' + fmt(p.value / 1000, 2) + ' GW', overflow: 'truncate' },
+      upperLabel: { show: true, height: 24, color: C.ink, fontWeight: 600, fontSize: 12.5 },
+      itemStyle: { borderColor: C.surface, borderWidth: 2, gapWidth: 2, borderRadius: 4 },
+      levels: [{ itemStyle: { borderWidth: 0, gapWidth: 6, color: C.surface }, upperLabel: { show: true, color: C.ink, height: 24 } }, { itemStyle: { borderWidth: 0, gapWidth: 2 }, upperLabel: { show: true, color: onFill, height: 22 } }, { itemStyle: { gapWidth: 1 } }] }]
   });
   chart('c-treemap').off('click').on('click', p => { if (p.data && p.data.objId) openObj(p.data.objId); });
 }
 
-// ---------------------------------------------------------------- Ember mix
+// ---------------------------------------------------------------- generation mix
 function mix() {
   const cs = selCountries();
   const f = state.metric, pct = state.scale === 'pct';
+  const unit = f === 'cap' ? 'GW' : 'TWh';
   const tot = c => domTotal([c], f);
   const rows = cs.slice().sort((a, b) => tot(b) - tot(a));
-  const unit = f === 'cap' ? 'GW' : 'TWh';
   set('c-mix', {
-    tooltip: Object.assign({}, base.tooltip, { trigger: 'axis', axisPointer: { type: 'shadow' }, valueFormatter: v => fmt(v, pct ? 1 : 1) + (pct ? ' %' : ' ' + unit) }),
-    legend: { top: 0, textStyle: { color: TXT }, type: 'scroll' }, grid: { left: 110, right: 24, top: 40, bottom: 24 },
-    xAxis: Object.assign({ type: 'value', max: pct ? 100 : null, axisLabel: { color: '#94a3b8', formatter: pct ? '{value} %' : '{value}' } }, axisCommon()),
-    yAxis: Object.assign({ type: 'category', inverse: true, data: rows.map(c => CN[c].split(' (')[0]) }, axisCommon()),
-    series: SRC.map(s => ({ name: s[1], type: 'bar', stack: 't', itemStyle: { color: s[2] }, emphasis: { focus: 'series' },
-      data: rows.map(c => { const v = emberAgg([c], s[0], f) || 0; return pct ? (tot(c) ? +(v / tot(c) * 100).toFixed(2) : 0) : +v.toFixed(2); }) }))
+    tooltip: axTip({ valueFormatter: v => fmt(v, 1) + (pct ? ' %' : ' ' + unit) }),
+    legend: legend(), grid: { left: 108, right: 14, top: 38, bottom: 8 },
+    xAxis: valAx(pct ? { max: 100, axisLabel: { color: C.ink2, formatter: '{value}%' } } : {}), yAxis: catAx(rows.map(cname), { inverse: true }),
+    series: srcList().map(s => Object.assign({ name: s.label, type: 'bar', stack: 't', barMaxWidth: 18,
+      data: rows.map(c => { const v = srcV([c], s, f) || 0; return pct ? (tot(c) ? +(v / tot(c) * 100).toFixed(2) : 0) : +v.toFixed(2); }) }, seg(C[s.ck])))
   });
-  chart('c-mix').off('click').on('click', p => { const c = rows[p.dataIndex]; if (c) { state.countries = new Set([c]); refresh(); } });
+  chart('c-mix').off('click').on('click', p => { const c = rows[p.dataIndex]; if (c) isolate(c); });
 
-  // heatmap
-  const hc = CODES;
-  const data = []; hc.forEach((c, i) => SRC.forEach((s, j) => { const t = domTotal([c], 'gen'); const v = emberAgg([c], s[0], 'gen') || 0; data.push([j, i, t ? +(v / t * 100).toFixed(1) : 0]); }));
+  const data = []; const SL = srcList();
+  CODES.forEach((c, i) => SL.forEach((s, j) => { const t = domTotal([c], 'gen'); const v = srcV([c], s, 'gen') || 0; data.push([j, i, t ? +(v / t * 100).toFixed(1) : 0]); }));
   set('c-heat', {
-    tooltip: Object.assign({}, base.tooltip, { formatter: p => `<b>${CN[hc[p.value[1]]]}</b><br/>${SRC[p.value[0]][1]}: ${p.value[2]} % of generation` }),
-    grid: { left: 110, right: 14, top: 8, bottom: 62 },
-    xAxis: Object.assign({ type: 'category', data: SRC.map(s => s[1]), axisLabel: { color: '#94a3b8', rotate: 35 }, splitArea: { show: true } }, { axisLine: axisCommon().axisLine }),
-    yAxis: Object.assign({ type: 'category', inverse: true, data: hc.map(c => CN[c].split(' (')[0]) }, { axisLine: axisCommon().axisLine, axisLabel: { color: '#94a3b8' } }),
-    visualMap: { min: 0, max: 100, calculable: false, orient: 'horizontal', left: 'center', bottom: 0, itemWidth: 12, itemHeight: 160, textStyle: { color: '#94a3b8' }, inRange: { color: ['#0f1b34', '#1d4e89', '#38bdf8', '#fde68a', '#f97316'] } },
-    series: [{ type: 'heatmap', data, label: { show: true, color: '#fff', fontSize: 10, formatter: p => p.value[2] >= 3 ? Math.round(p.value[2]) : '' }, emphasis: { itemStyle: { borderColor: '#fff', borderWidth: 1 } } }]
+    tooltip: tip({ formatter: p => `<b>${cname(CODES[p.value[1]])}</b><br/>${SL[p.value[0]].label}: ${p.value[2]} % of generation` }),
+    grid: { left: 108, right: 10, top: 28, bottom: 52 },
+    xAxis: catAx(SL.map(s => s.label), { axisLine: { show: false }, position: 'top' }),
+    yAxis: catAx(CODES.map(cname), { inverse: true, axisLine: { show: false } }),
+    visualMap: { min: 0, max: 80, calculable: false, orient: 'horizontal', left: 'center', bottom: 4, itemWidth: 10, itemHeight: 180, textStyle: { color: C.ink2 }, inRange: { color: C.seq }, formatter: v => Math.round(v) + '%' },
+    series: [{ type: 'heatmap', data, itemStyle: { borderColor: C.surface, borderWidth: 2, borderRadius: 3 }, label: { show: true, fontSize: 11, formatter: p => p.value[2] < 2 ? '' : (p.value[2] >= 45 ? '{d|' : '{l|') + Math.round(p.value[2]) + '}', rich: { d: { color: '#0b0b0b', fontSize: 11 }, l: { color: C.ink, fontSize: 11 } } }, emphasis: { itemStyle: { borderColor: C.ink, borderWidth: 1 } } }]
   });
 
-  // donut
-  const dd = SRC.map(s => ({ name: s[1], value: +(emberAgg(cs, s[0], 'gen') || 0).toFixed(1), itemStyle: { color: s[2] } })).filter(d => d.value > 0);
+  const dd = srcList().map(s => ({ s, v: srcV(cs, s, 'gen') || 0 })).filter(d => d.v > 0).sort((a, b) => b.v - a.v);
+  const tot2 = dd.reduce((a, d) => a + d.v, 0) || 1;
   set('c-donut', {
-    tooltip: Object.assign({}, base.tooltip, { formatter: p => `<b>${p.name}</b><br/>${fmt(p.value, 1)} TWh (${p.percent}%)` }),
-    legend: { bottom: 0, type: 'scroll', textStyle: { color: TXT, fontSize: 11 } },
-    series: [{ type: 'pie', radius: ['42%', '68%'], center: ['50%', '45%'], data: dd, label: { color: TXT, formatter: '{b}\n{d}%', fontSize: 10.5 }, itemStyle: { borderColor: '#111a2e', borderWidth: 2 } }]
+    tooltip: tip({ valueFormatter: v => fmt(v, 1) + ' %' }), grid: { left: 70, right: 46, top: 6, bottom: 6 },
+    xAxis: valAx({ show: false, max: 60 }), yAxis: catAx(dd.map(d => d.s.label), { inverse: true, axisLine: { show: false } }),
+    series: [{ type: 'bar', barMaxWidth: 16, data: dd.map(d => ({ value: +(d.v / tot2 * 100).toFixed(1), itemStyle: { color: C[d.s.ck], borderRadius: [0, 4, 4, 0] } })), label: endLabel(p => fmt(p.value, 1) + '%') }]
   });
 
-  // capacity factor per source
-  const cfs = SRC.filter(s => !['otherFossil', 'otherRen'].includes(s[0])).map(s => { const g = emberAgg(cs, s[0], 'gen'), cp = emberAgg(cs, s[0], 'cap'); return { s, cf: (g != null && cp) ? g / (cp * 8.76) * 100 : null }; }).filter(x => x.cf != null);
+  const cfs = srcList().filter(s => s.id !== 'other').map(s => { const g = srcV(cs, s, 'gen'), cp = srcV(cs, s, 'cap'); return { s, cf: (g != null && cp) ? g / (cp * 8.76) * 100 : null }; }).filter(x => x.cf != null);
   set('c-cf', {
-    tooltip: Object.assign({}, base.tooltip, { valueFormatter: v => fmt(v, 1) + ' %' }), grid: { left: 70, right: 20, top: 10, bottom: 22 },
-    xAxis: Object.assign({ type: 'value', max: 100, axisLabel: { color: '#94a3b8', formatter: '{value} %' } }, axisCommon()),
-    yAxis: Object.assign({ type: 'category', inverse: true, data: cfs.map(x => x.s[1]) }, axisCommon()),
-    series: [{ type: 'bar', data: cfs.map(x => ({ value: +x.cf.toFixed(1), itemStyle: { color: x.s[2] } })), label: { show: true, position: 'right', color: TXT, formatter: p => p.value + ' %' } }]
+    tooltip: tip({ valueFormatter: v => fmt(v, 1) + ' %' }), grid: { left: 70, right: 46, top: 6, bottom: 6 },
+    xAxis: valAx({ show: false, max: 100 }), yAxis: catAx(cfs.map(x => x.s.label), { inverse: true, axisLine: { show: false } }),
+    series: [{ type: 'bar', barMaxWidth: 16, data: cfs.map(x => ({ value: +x.cf.toFixed(1), itemStyle: { color: C[x.s.ck], borderRadius: [0, 4, 4, 0] } })), label: endLabel(p => p.value + '%') }]
   });
 
-  // growth vs avg
-  const gr = SRC.map(s => { const g = emberAgg(cs, s[0], 'gen'), a = emberAgg(cs, s[0], 'avg'); return { s, d: (g != null && a) ? (g / a - 1) * 100 : null }; }).filter(x => x.d != null);
+  const gr = srcList().map(s => { const g = srcV(cs, s, 'gen'), a = srcV(cs, s, 'avg'); return { s, d: (g != null && a) ? (g / a - 1) * 100 : null }; }).filter(x => x.d != null);
+  const mxA = Math.max(20, ...gr.map(x => Math.abs(x.d)));
   set('c-growth', {
-    tooltip: Object.assign({}, base.tooltip, { valueFormatter: v => (v > 0 ? '+' : '') + fmt(v, 1) + ' %' }), grid: { left: 80, right: 40, top: 10, bottom: 22 },
-    xAxis: Object.assign({ type: 'value', axisLabel: { color: '#94a3b8', formatter: '{value} %' } }, axisCommon()),
-    yAxis: Object.assign({ type: 'category', inverse: true, data: gr.map(x => x.s[1]), axisLabel: { color: '#94a3b8' } }, { axisLine: axisCommon().axisLine }),
-    series: [{ type: 'bar', data: gr.map(x => ({ value: +x.d.toFixed(1), itemStyle: { color: x.d >= 0 ? x.s[2] : '#64748b' } })), label: { show: true, position: 'right', color: TXT, formatter: p => (p.value > 0 ? '+' : '') + p.value + ' %' } }]
+    tooltip: tip({ valueFormatter: v => (v > 0 ? '+' : '') + fmt(v, 1) + ' %' }), grid: { left: 70, right: 52, top: 6, bottom: 6 },
+    xAxis: valAx({ show: false, min: -mxA, max: mxA }), yAxis: catAx(gr.map(x => x.s.label), { inverse: true }),
+    series: [{ type: 'bar', barMaxWidth: 16, data: gr.map(x => ({ value: +x.d.toFixed(1), itemStyle: { color: C[x.s.ck], borderRadius: x.d >= 0 ? [0, 4, 4, 0] : [4, 0, 0, 4] } })),
+      label: { show: true, position: 'right', color: C.ink2, fontSize: 11.5, formatter: p => (p.value > 0 ? '+' : '') + p.value + '%' } }]
   });
 }
 
 // ---------------------------------------------------------------- solar
 function solar() {
-  const cs = selCountries();
-  const rows = cs.map(c => { const cap = emberAgg([c], 'solar', 'cap'), g = emberAgg([c], 'solar', 'gen'); return { c, cap, g, cf: cap && g != null ? g / (cap * 8.76) * 100 : null, share: domTotal([c], 'gen') ? (g || 0) / domTotal([c], 'gen') * 100 : null }; }).sort((a, b) => (b.cap || 0) - (a.cap || 0));
+  const rows = CODES.map(c => { const cap = srcV([c], SOLAR, 'cap'), g = srcV([c], SOLAR, 'gen'); const t = domTotal([c], 'gen'); return { c, cap, g, cf: cap && g != null ? g / (cap * 8.76) * 100 : null, share: t ? (g || 0) / t * 100 : null }; });
+  const m = { cap: ['cap', 'GW'], gen: ['g', 'TWh'], cf: ['cf', '%'], share: ['share', '%'] }[state.solar];
+  const ord = rows.slice().sort((a, b) => (b[m[0]] || 0) - (a[m[0]] || 0));
   set('c-solar', {
-    tooltip: Object.assign({}, base.tooltip, { trigger: 'axis', axisPointer: { type: 'shadow' }, formatter: ps => { const r = rows[ps[0].dataIndex]; return `<b>${CN[r.c]}</b><br/>Capacity: ${fmt(r.cap, 1)} GW<br/>Generation: ${fmt(r.g, 1)} TWh<br/>Capacity factor: ${fmt(r.cf, 1)} %<br/>Share of generation: ${fmt(r.share, 1)} %`; } }),
-    legend: { top: 0, textStyle: { color: TXT } }, grid: { left: 50, right: 50, top: 40, bottom: 40 },
-    xAxis: Object.assign({ type: 'category', data: rows.map(r => CN[r.c].split(' (')[0]), axisLabel: { color: '#94a3b8', interval: 0, rotate: rows.length > 5 ? 25 : 0 } }, { axisLine: axisCommon().axisLine }),
-    yAxis: [Object.assign({ type: 'value', name: 'GW / TWh' }, axisCommon()), Object.assign({ type: 'value', name: 'CF %', max: 30, splitLine: { show: false } }, axisCommon())],
-    series: [
-      { name: 'Installed GW', type: 'bar', itemStyle: { color: '#facc15' }, data: rows.map(r => r.cap) },
-      { name: 'Generated TWh', type: 'bar', itemStyle: { color: '#f59e0b' }, data: rows.map(r => r.g) },
-      { name: 'Capacity factor', type: 'line', yAxisIndex: 1, symbolSize: 8, itemStyle: { color: '#fff' }, lineStyle: { color: '#fff' }, data: rows.map(r => r.cf == null ? null : +r.cf.toFixed(1)) }
-    ]
+    tooltip: tip({ formatter: p => { const r = ord[p.dataIndex]; return `<b>${cname(r.c)}</b><br/>Capacity ${fmt(r.cap, 1)} GW · Generation ${fmt(r.g, 1)} TWh<br/>Capacity factor ${fmt(r.cf, 1)} % · ${fmt(r.share, 1)} % of generation`; } }),
+    grid: { left: 108, right: 48, top: 6, bottom: 6 }, xAxis: valAx({ show: false }), yAxis: catAx(ord.map(r => cname(r.c)), { inverse: true, axisLine: { show: false } }),
+    series: [{ type: 'bar', barMaxWidth: 18, data: ord.map(r => ({ value: r[m[0]] == null ? 0 : +r[m[0]].toFixed(1), itemStyle: { color: C.solar, opacity: state.countries.has(r.c) ? 1 : .28, borderRadius: [0, 4, 4, 0] } })), label: endLabel(p => fmt(p.value, 1) + (m[1] === '%' ? '%' : '')) }]
   });
-  chart('c-solar').off('click').on('click', p => { const r = rows[p.dataIndex]; if (r) { state.countries = new Set([r.c]); refresh(); } });
+  chart('c-solar').off('click').on('click', p => { const r = ord[p.dataIndex]; if (r) isolate(r.c); });
 
-  const pts = CODES.map(c => ({ c, w: emberAgg([c], 'wind', 'cap') || 0, s: emberAgg([c], 'solar', 'cap') || 0, g: domTotal([c], 'gen') }));
+  const pts = CODES.map(c => ({ c, w: agg([c], ['wind'], 'cap') || 0, s: agg([c], ['solar'], 'cap') || 0, g: domTotal([c], 'gen') }));
   set('c-windsolar', {
-    tooltip: Object.assign({}, base.tooltip, { formatter: p => `<b>${CN[p.data.c]}</b><br/>Wind ${fmt(p.value[0], 1)} GW · Solar ${fmt(p.value[1], 1)} GW<br/>Generation ${fmt(p.data.g, 0)} TWh` }),
-    grid: { left: 56, right: 24, top: 20, bottom: 44 },
-    xAxis: Object.assign({ type: 'value', name: 'Wind capacity (GW)', nameLocation: 'middle', nameGap: 26 }, axisCommon()),
-    yAxis: Object.assign({ type: 'value', name: 'Solar capacity (GW)' }, axisCommon()),
-    series: [{ type: 'scatter', symbolSize: v => Math.max(14, Math.sqrt(v[2]) * 3.2), data: pts.map(p => ({ value: [p.w, p.s, p.g], c: p.c, g: p.g, itemStyle: { color: state.countries.has(p.c) ? '#facc15' : '#475569', opacity: state.countries.has(p.c) ? .85 : .45, borderColor: '#fff', borderWidth: state.countries.has(p.c) ? 1 : 0 } })),
-      label: { show: true, formatter: p => p.data.c, color: '#0b1120', fontWeight: 700, fontSize: 10 } }]
+    tooltip: tip({ formatter: p => `<b>${cname(p.data.c)}</b><br/>Wind ${fmt(p.value[0], 1)} GW · Solar ${fmt(p.value[1], 1)} GW<br/>Generation ${fmt(p.data.g)} TWh` }),
+    grid: { left: 50, right: 20, top: 30, bottom: 40 },
+    xAxis: valAx({ name: 'Wind capacity (GW)', nameLocation: 'middle', nameGap: 26 }), yAxis: valAx({ name: 'Solar capacity (GW)', nameGap: 12 }),
+    series: [{ type: 'scatter', symbolSize: v => Math.max(16, Math.sqrt(v[2]) * 3.3),
+      data: pts.map(p => ({ value: [p.w, p.s, p.g], c: p.c, g: p.g, itemStyle: { color: state.countries.has(p.c) ? C.solar : C.neutral, opacity: state.countries.has(p.c) ? .92 : .35, borderColor: C.surface, borderWidth: 2 } })),
+      label: { show: true, formatter: p => p.data.c === 'BALT' ? 'Balt.' : p.data.c, color: theme === 'dark' ? '#0b0b0b' : '#191919', fontWeight: 600, fontSize: 10.5 } }]
   });
-  chart('c-windsolar').off('click').on('click', p => { if (p.data) { state.countries = new Set([p.data.c]); refresh(); } });
+  chart('c-windsolar').off('click').on('click', p => { if (p.data) isolate(p.data.c); });
 
-  // Poland voivodeships
   const vs = Object.entries(VOIVODESHIPS_DATA).map(([k, v]) => ({ k, name: v.name, pv: v.pvMw, wind: v.mw, avg: v.avgMw, desc: v.desc }));
   vs.sort((a, b) => (state.voiv === 'pv' ? b.pv - a.pv : b.wind - a.wind));
   set('c-voiv', {
-    tooltip: Object.assign({}, base.tooltip, { trigger: 'axis', axisPointer: { type: 'shadow' }, valueFormatter: v => fmt(v) + ' MW' }),
-    legend: { top: 0, textStyle: { color: TXT } }, grid: { left: 130, right: 24, top: 36, bottom: 24 },
-    xAxis: Object.assign({ type: 'value' }, axisCommon()),
-    yAxis: Object.assign({ type: 'category', inverse: true, data: vs.map(v => v.name) }, axisCommon()),
-    series: [{ name: 'PV (MW)', type: 'bar', itemStyle: { color: '#facc15' }, data: vs.map(v => v.pv) }, { name: 'Onshore wind (MW)', type: 'bar', itemStyle: { color: '#fb923c' }, data: vs.map(v => v.wind) }]
+    tooltip: axTip({ valueFormatter: v => fmt(v) + ' MW' }),
+    legend: legend(), grid: { left: 140, right: 14, top: 36, bottom: 8 },
+    xAxis: valAx(), yAxis: catAx(vs.map(v => v.name), { inverse: true, axisLine: { show: false } }),
+    series: [{ name: 'Solar PV', type: 'bar', barMaxWidth: 11, data: vs.map(v => v.pv), itemStyle: { color: C.solar, borderRadius: [0, 3, 3, 0] } }, { name: 'Onshore wind', type: 'bar', barMaxWidth: 11, data: vs.map(v => v.wind), itemStyle: { color: C.wind, borderRadius: [0, 3, 3, 0] } }]
   });
   chart('c-voiv').off('click').on('click', p => { const v = vs[p.dataIndex]; if (v) openVoiv(v); });
 
   const va = vs.slice().sort((a, b) => b.avg[2] - a.avg[2]);
   set('c-voivavg', {
-    tooltip: Object.assign({}, base.tooltip, { trigger: 'axis', axisPointer: { type: 'shadow' }, valueFormatter: v => fmt(v) + ' MW' }),
-    legend: { top: 0, textStyle: { color: TXT } }, grid: { left: 130, right: 24, top: 36, bottom: 24 },
-    xAxis: Object.assign({ type: 'value' }, axisCommon()),
-    yAxis: Object.assign({ type: 'category', inverse: true, data: va.map(v => v.name) }, axisCommon()),
-    series: [['2026', '#475569', 0], ['2028', '#38bdf8', 1], ['Full build-out', '#10b981', 2]].map(([n, c, i]) => ({ name: n, type: 'bar', itemStyle: { color: c }, data: va.map(v => v.avg[i]) }))
+    tooltip: axTip({ valueFormatter: v => fmt(v) + ' MW' }),
+    legend: legend(), grid: { left: 140, right: 14, top: 36, bottom: 8 },
+    xAxis: valAx(), yAxis: catAx(va.map(v => v.name), { inverse: true, axisLine: { show: false } }),
+    series: [['2026', 0], ['2028', 1], ['Full build-out', 2]].map(([n, i]) => ({ name: n, type: 'bar', barMaxWidth: 8, itemStyle: { color: C.ord[i], borderRadius: [0, 3, 3, 0] }, data: va.map(v => v.avg[i]) }))
   });
   chart('c-voivavg').off('click').on('click', p => { const v = va[p.dataIndex]; if (v) openVoiv(v); });
 }
 
 // ---------------------------------------------------------------- wind
+function hash(s) { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h); }
 function wind() {
   const farms = OBJ.filter(o => o.type === 'offshore' && state.countries.has(o.country));
-  const byC = CODES.filter(c => state.countries.has(c) && farms.some(f => f.country === c));
   const op = c => gw(farms.filter(f => f.country === c && f.year <= Y0).reduce((a, f) => a + f.mw, 0));
   const pl = c => gw(farms.filter(f => f.country === c && f.year > Y0).reduce((a, f) => a + f.mw, 0));
-  const ord = byC.slice().sort((a, b) => op(b) + pl(b) - op(a) - pl(a));
+  const ord = CODES.filter(c => state.countries.has(c) && farms.some(f => f.country === c)).sort((a, b) => op(b) + pl(b) - op(a) - pl(a));
   set('c-offcountry', {
-    tooltip: Object.assign({}, base.tooltip, { trigger: 'axis', axisPointer: { type: 'shadow' }, valueFormatter: v => fmt(v, 2) + ' GW' }),
-    legend: { top: 0, textStyle: { color: TXT } }, grid: { left: 100, right: 20, top: 34, bottom: 22 },
-    xAxis: Object.assign({ type: 'value' }, axisCommon()), yAxis: Object.assign({ type: 'category', inverse: true, data: ord.map(c => CN[c].split(' (')[0]) }, axisCommon()),
-    series: [{ name: 'Operating (2025)', type: 'bar', stack: 'a', itemStyle: { color: '#38bdf8' }, data: ord.map(c => +op(c).toFixed(2)) }, { name: 'Pipeline to 2036', type: 'bar', stack: 'a', itemStyle: { color: '#0ea5e9', opacity: .45, borderColor: '#38bdf8', borderType: 'dashed', borderWidth: 1 }, data: ord.map(c => +pl(c).toFixed(2)) }]
+    tooltip: axTip({ valueFormatter: v => fmt(v, 2) + ' GW' }),
+    legend: legend(), grid: { left: 108, right: 14, top: 36, bottom: 8 },
+    xAxis: valAx(), yAxis: catAx(ord.map(cname), { inverse: true }),
+    series: [{ name: 'Operating (2025)', type: 'bar', stack: 'a', barMaxWidth: 16, itemStyle: { color: C.wind, borderColor: C.surface, borderWidth: 1.5 }, data: ord.map(c => +op(c).toFixed(2)) },
+             { name: 'Pipeline to 2036', type: 'bar', stack: 'a', barMaxWidth: 16, itemStyle: { color: C.wind, opacity: .4, borderColor: C.surface, borderWidth: 1.5 }, data: ord.map(c => +pl(c).toFixed(2)) }]
   });
   const fam = {}; farms.forEach(f => { const b = brandFamily(f.brand); if (b) fam[b] = (fam[b] || 0) + gw(f.mw); });
-  const fd = Object.entries(fam).sort((a, b) => b[1] - a[1]).map(([n, v]) => ({ name: n, value: +v.toFixed(2) }));
-  const pal = ['#38bdf8', '#f59e0b', '#10b981', '#a78bfa', '#f472b6', '#94a3b8', '#facc15'];
+  const fd = Object.entries(fam).sort((a, b) => b[1] - a[1]);
   set('c-brand', {
-    tooltip: Object.assign({}, base.tooltip, { formatter: p => `<b>${p.name}</b><br/>${fmt(p.value, 2)} GW (${p.percent}%)` }), legend: { bottom: 0, textStyle: { color: TXT, fontSize: 11 } },
-    series: [{ type: 'pie', radius: ['38%', '66%'], center: ['50%', '44%'], roseType: 'radius', data: fd.map((d, i) => ({ ...d, itemStyle: { color: pal[i % pal.length] } })), label: { color: TXT, formatter: '{b}\n{c} GW', fontSize: 10.5 }, itemStyle: { borderColor: '#111a2e', borderWidth: 2 } }]
+    tooltip: tip({ valueFormatter: v => fmt(v, 1) + ' GW' }), grid: { left: 108, right: 46, top: 6, bottom: 6 },
+    xAxis: valAx({ show: false }), yAxis: catAx(fd.map(d => d[0]), { inverse: true, axisLine: { show: false } }),
+    series: [{ type: 'bar', barMaxWidth: 16, data: fd.map(d => +d[1].toFixed(1)), itemStyle: { color: C.wind, borderRadius: [0, 4, 4, 0] }, label: endLabel() }]
   });
   const top = farms.filter(f => inYear(f)).sort((a, b) => b.mw - a.mw).slice(0, 12);
   set('c-topfarms', {
-    tooltip: Object.assign({}, base.tooltip, { formatter: p => { const f = top[p.dataIndex]; return `<b>${f.name}</b><br/>${fmt(f.mw)} MW · ${f.year}<br/>${f.brand || 'supplier n/a'}${f.turbines ? '<br/>' + f.turbines + ' turbines' : ''}`; } }),
-    grid: { left: 150, right: 40, top: 6, bottom: 18 },
-    xAxis: Object.assign({ type: 'value' }, axisCommon()), yAxis: Object.assign({ type: 'category', inverse: true, data: top.map(f => f.name.replace(/ Offshore Wind Farm| Offshore Wind/gi, '')), axisLabel: { color: '#94a3b8', width: 140, overflow: 'truncate' } }, { axisLine: axisCommon().axisLine }),
-    series: [{ type: 'bar', data: top.map(f => ({ value: f.mw, itemStyle: { color: f.year <= Y0 ? '#38bdf8' : '#0ea5e9', opacity: f.year <= Y0 ? 1 : .6 } })), label: { show: true, position: 'right', color: TXT, formatter: p => fmt(p.value) } }]
+    tooltip: tip({ formatter: p => { const f = top[p.dataIndex]; return `<b>${f.name}</b><br/>${fmt(f.mw)} MW · ${f.year}<br/>${f.brand || 'supplier n/a'}${f.turbines ? ' · ' + f.turbines + ' turbines' : ''}`; } }),
+    grid: { left: 128, right: 46, top: 6, bottom: 6 },
+    xAxis: valAx({ show: false }), yAxis: catAx(top.map(f => f.name.replace(/ Offshore Wind Farm| Offshore Wind/gi, '')), { inverse: true, axisLine: { show: false }, axisLabel: { color: C.ink2, width: 120, overflow: 'truncate', fontSize: 11.5 } }),
+    series: [{ type: 'bar', barMaxWidth: 14, data: top.map(f => ({ value: f.mw, itemStyle: { color: C.wind, opacity: f.year <= Y0 ? 1 : .45, borderRadius: [0, 4, 4, 0] } })), label: endLabel(p => fmt(p.value)) }]
   });
   chart('c-topfarms').off('click').on('click', p => { if (top[p.dataIndex]) openObj(top[p.dataIndex].id); });
 
-  const sc = farms;
   set('c-farmscatter', {
-    tooltip: Object.assign({}, base.tooltip, { formatter: p => `<b>${p.data.n}</b><br/>${CN[p.data.c]} · ${fmt(p.value[1])} MW · ${p.value[0]}${p.data.t ? '<br/>' + p.data.t + ' turbines' : ''}` }),
-    grid: { left: 56, right: 20, top: 16, bottom: 36 },
-    xAxis: Object.assign({ type: 'value', min: Y0 - 1, max: Y1 + 1, interval: 1, name: 'commissioning year', nameLocation: 'middle', nameGap: 24, axisLabel: { color: '#94a3b8', formatter: v => String(v) } }, axisCommon()),
-    yAxis: Object.assign({ type: 'value', name: 'MW' }, axisCommon()),
-    series: [{ type: 'scatter', symbolSize: d => d[2] ? Math.max(7, Math.sqrt(d[2]) * 1.5) : 9,
-      data: sc.map(f => ({ value: [f.year + (hash(f.id) % 70 - 35) / 100, f.mw, f.turbines], n: f.name, c: f.country, t: f.turbines, id: f.id, itemStyle: { color: ({ PL: '#f87171', DE: '#fbbf24', UK: '#38bdf8', NL: '#fb923c', BE: '#a3e635', DK: '#f472b6', NO: '#34d399', SE: '#a78bfa', FI: '#22d3ee', BALT: '#94a3b8' })[f.country], opacity: .8 } })) }]
+    tooltip: tip({ formatter: p => `<b>${p.data.n}</b><br/>${cname(p.data.c)} · ${fmt(p.value[1])} MW · ${p.data.y}${p.data.t ? '<br/>' + p.data.t + ' turbines' : ''}` }),
+    grid: { left: 52, right: 14, top: 30, bottom: 34 },
+    xAxis: valAx({ min: Y0 - 1, max: Y1 + 1, interval: 1, axisLabel: { color: C.ink2, formatter: v => (v % 2 ? '' : String(v)) } }), yAxis: valAx({ name: 'MW', nameGap: 12 }),
+    series: [{ type: 'scatter', symbolSize: d => d[2] ? Math.max(8, Math.sqrt(d[2]) * 1.5) : 9,
+      data: farms.map(f => { const opn = f.year <= Y0; return { value: [f.year + (hash(f.id) % 70 - 35) / 100, f.mw, f.turbines], n: f.name, c: f.country, t: f.turbines, id: f.id, y: f.year, itemStyle: opn ? { color: C.wind, opacity: .85, borderColor: C.surface, borderWidth: 1 } : { color: 'transparent', borderColor: C.wind, borderWidth: 1.6 } }; }) }]
   });
   chart('c-farmscatter').off('click').on('click', p => { if (p.data && p.data.id) openObj(p.data.id); });
 
-  const wc = CODES.filter(c => state.countries.has(c)).map(c => { const cp = emberAgg([c], 'wind', 'cap'), g = emberAgg([c], 'wind', 'gen'); return { c, cf: cp && g != null ? g / (cp * 8.76) * 100 : null, cp }; }).filter(x => x.cf != null).sort((a, b) => b.cf - a.cf);
+  const wc = CODES.filter(c => state.countries.has(c)).map(c => { const cp = agg([c], ['wind'], 'cap'), g = agg([c], ['wind'], 'gen'); return { c, cf: cp && g != null ? g / (cp * 8.76) * 100 : null, cp }; }).filter(x => x.cf != null).sort((a, b) => b.cf - a.cf);
   set('c-windcf', {
-    tooltip: Object.assign({}, base.tooltip, { formatter: p => `<b>${CN[wc[p.dataIndex].c]}</b><br/>Capacity factor ${fmt(p.value, 1)} %<br/>Wind capacity ${fmt(wc[p.dataIndex].cp, 1)} GW` }),
-    grid: { left: 110, right: 40, top: 8, bottom: 22 },
-    xAxis: Object.assign({ type: 'value', max: 50, axisLabel: { color: '#94a3b8', formatter: '{value} %' } }, axisCommon()),
-    yAxis: Object.assign({ type: 'category', inverse: true, data: wc.map(x => CN[x.c].split(' (')[0]) }, axisCommon()),
-    series: [{ type: 'bar', data: wc.map(x => +x.cf.toFixed(1)), itemStyle: { color: '#38bdf8' }, label: { show: true, position: 'right', color: TXT, formatter: p => p.value + ' %' } }]
+    tooltip: tip({ formatter: p => `<b>${cname(wc[p.dataIndex].c)}</b><br/>Capacity factor ${fmt(p.value, 1)} %<br/>Wind capacity ${fmt(wc[p.dataIndex].cp, 1)} GW` }),
+    grid: { left: 108, right: 46, top: 6, bottom: 6 },
+    xAxis: valAx({ show: false, max: 50 }), yAxis: catAx(wc.map(x => cname(x.c)), { inverse: true, axisLine: { show: false } }),
+    series: [{ type: 'bar', barMaxWidth: 16, data: wc.map(x => +x.cf.toFixed(1)), itemStyle: { color: C.wind, borderRadius: [0, 4, 4, 0] }, label: endLabel(p => p.value + '%') }]
   });
 }
-function hash(s) { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h); }
 
-// ---------------------------------------------------------------- storage / conventional
+// ---------------------------------------------------------------- storage & conventional
 function storage() {
   const pool = OBJ.filter(o => state.countries.has(o.country) && o.type === 'bess' && inYear(o));
   const cs = CODES.filter(c => pool.some(o => o.country === c));
-  const mwS = c => gw(pool.filter(o => o.country === c).reduce((a, o) => a + o.mw, 0));
-  const mwhS = c => gw(pool.filter(o => o.country === c).reduce((a, o) => a + (o.mwh || 0), 0));
-  const ord = cs.slice().sort((a, b) => mwS(b) - mwS(a));
+  const v = c => gw(pool.filter(o => o.country === c).reduce((a, o) => a + (state.bess === 'gw' ? o.mw : (o.mwh || 0)), 0));
+  const ord = cs.slice().sort((a, b) => v(b) - v(a));
   set('c-bess', {
-    tooltip: Object.assign({}, base.tooltip, { trigger: 'axis', axisPointer: { type: 'shadow' } }), legend: { top: 0, textStyle: { color: TXT } },
-    grid: { left: 46, right: 46, top: 36, bottom: 40 },
-    xAxis: Object.assign({ type: 'category', data: ord.map(c => CN[c].split(' (')[0]), axisLabel: { color: '#94a3b8', rotate: 25, interval: 0 } }, { axisLine: axisCommon().axisLine }),
-    yAxis: [Object.assign({ type: 'value', name: 'GW' }, axisCommon()), Object.assign({ type: 'value', name: 'GWh', splitLine: { show: false } }, axisCommon())],
-    series: [{ name: 'Power GW', type: 'bar', itemStyle: { color: '#10b981' }, data: ord.map(c => +mwS(c).toFixed(2)) }, { name: 'Energy GWh', type: 'line', yAxisIndex: 1, symbolSize: 8, itemStyle: { color: '#fff' }, lineStyle: { color: '#fff' }, data: ord.map(c => +mwhS(c).toFixed(2)) }]
+    tooltip: tip({ valueFormatter: x => fmt(x, 2) + (state.bess === 'gw' ? ' GW' : ' GWh') }), grid: { left: 108, right: 46, top: 6, bottom: 6 },
+    xAxis: valAx({ show: false }), yAxis: catAx(ord.map(cname), { inverse: true, axisLine: { show: false } }),
+    series: [{ type: 'bar', barMaxWidth: 16, data: ord.map(c => +v(c).toFixed(2)), itemStyle: { color: C.bess, borderRadius: [0, 4, 4, 0] }, label: endLabel(p => fmt(p.value, 1)) }]
   });
   const pts = pool.filter(o => o.mwh);
   set('c-bessscatter', {
-    tooltip: Object.assign({}, base.tooltip, { formatter: p => `<b>${p.data.n}</b><br/>${fmt(p.value[0])} MW · ${fmt(p.value[1])} MWh<br/>${fmt(p.value[1] / p.value[0], 1)} h · ${p.data.y}` }),
-    grid: { left: 60, right: 20, top: 16, bottom: 38 },
-    xAxis: Object.assign({ type: 'value', name: 'power (MW)', nameLocation: 'middle', nameGap: 24 }, axisCommon()), yAxis: Object.assign({ type: 'value', name: 'energy (MWh)' }, axisCommon()),
-    series: [{ type: 'scatter', symbolSize: 11, data: pts.map(o => ({ value: [o.mw, o.mwh], n: o.name, y: o.year, id: o.id, itemStyle: { color: '#10b981', opacity: .85, borderColor: '#fff', borderWidth: .6 } })) }]
+    tooltip: tip({ formatter: p => `<b>${p.data.n}</b><br/>${fmt(p.value[0])} MW · ${fmt(p.value[1])} MWh<br/>${fmt(p.value[1] / p.value[0], 1)} h · ${p.data.y}` }),
+    grid: { left: 58, right: 14, top: 30, bottom: 38 },
+    xAxis: valAx({ name: 'Power (MW)', nameLocation: 'middle', nameGap: 26 }), yAxis: valAx({ name: 'Energy (MWh)', nameGap: 12 }),
+    series: [{ type: 'scatter', symbolSize: 11, data: pts.map(o => ({ value: [o.mw, o.mwh], n: o.name, y: o.year, id: o.id, itemStyle: { color: C.bess, opacity: .88, borderColor: C.surface, borderWidth: 1 } })) }]
   });
   chart('c-bessscatter').off('click').on('click', p => { if (p.data && p.data.id) openObj(p.data.id); });
 
   const cp = OBJ.filter(o => state.countries.has(o.country) && ['hydro', 'gas', 'coal', 'nuclear'].includes(o.type) && inYear(o));
   const cc = CODES.filter(c => cp.some(o => o.country === c)).sort((a, b) => cp.filter(o => o.country === b).reduce((s, o) => s + o.mw, 0) - cp.filter(o => o.country === a).reduce((s, o) => s + o.mw, 0));
   set('c-conv', {
-    tooltip: Object.assign({}, base.tooltip, { trigger: 'axis', axisPointer: { type: 'shadow' }, valueFormatter: v => fmt(v, 2) + ' GW' }), legend: { top: 0, textStyle: { color: TXT } },
-    grid: { left: 100, right: 20, top: 36, bottom: 22 },
-    xAxis: Object.assign({ type: 'value' }, axisCommon()), yAxis: Object.assign({ type: 'category', inverse: true, data: cc.map(c => CN[c].split(' (')[0]) }, axisCommon()),
-    series: ['hydro', 'gas', 'coal', 'nuclear'].map(t => ({ name: TYPES[t].label, type: 'bar', stack: 'a', itemStyle: { color: TYPES[t].color }, data: cc.map(c => +gw(cp.filter(o => o.country === c && o.type === t).reduce((a, o) => a + o.mw, 0)).toFixed(2)) }))
+    tooltip: axTip({ valueFormatter: x => fmt(x, 2) + ' GW' }), legend: legend(),
+    grid: { left: 108, right: 14, top: 36, bottom: 8 }, xAxis: valAx(), yAxis: catAx(cc.map(cname), { inverse: true }),
+    series: ['gas', 'coal', 'nuclear', 'hydro'].map(t => Object.assign({ name: TYPES[t].label, type: 'bar', stack: 'a', barMaxWidth: 16, data: cc.map(c => +gw(cp.filter(o => o.country === c && o.type === t).reduce((a, o) => a + o.mw, 0)).toFixed(2)) }, seg(tc(t))))
   });
 }
 
 // ---------------------------------------------------------------- table
 function table() {
   const q = state.q.toLowerCase();
-  let rows = selected().filter(o => !q || (o.name + ' ' + o.investor + ' ' + CN[o.country] + ' ' + o.typeLabel).toLowerCase().includes(q));
+  let rows = selected().filter(o => !q || (o.name + ' ' + o.investor + ' ' + cname(o.country) + ' ' + o.typeLabel).toLowerCase().includes(q));
   const [k, dir] = state.sort;
   rows.sort((a, b) => (typeof a[k] === 'number' ? a[k] - b[k] : String(a[k]).localeCompare(String(b[k]))) * dir);
-  $('table-count').textContent = rows.length + ' objects';
-  $('tbl').querySelector('tbody').innerHTML = rows.slice(0, 400).map(o => `<tr data-id="${o.id}"><td>${o.name}</td><td>${o.country}</td><td><span class="tag" style="color:${TYPES[o.type].color};border-color:${TYPES[o.type].color}55">${o.typeLabel}</span></td><td style="text-align:right">${fmt(o.mw)}</td><td>${o.year}</td><td>${o.investor}</td><td>${o.status}</td></tr>`).join('') || '<tr><td colspan="7" class="empty">No objects match</td></tr>';
+  $('table-count').textContent = `${rows.length} objects${rows.length > 400 ? ' (first 400 shown)' : ''}`;
+  $('tbl').querySelector('tbody').innerHTML = rows.slice(0, 400).map(o => `<tr data-id="${o.id}"><td>${o.name}</td><td>${o.country}</td><td><span class="tdot" style="background:${tc(o.type)}"></span>${o.typeLabel}</td><td class="num">${fmt(o.mw)}</td><td>${o.year}</td><td>${o.investor}</td><td>${o.status}</td></tr>`).join('') || '<tr><td colspan="7" class="empty">No objects match</td></tr>';
 }
 
 // ---------------------------------------------------------------- drawer
 function openObj(id) {
   const o = OBJ.find(x => x.id === id); if (!o) return;
-  const t = TYPES[o.type];
-  $('d-tag').innerHTML = `<span class="tag" style="color:${t.color};border-color:${t.color}66">${CN[o.country]} · ${t.label}</span>`;
+  $('d-tag').innerHTML = `<span class="tdot" style="background:${tc(o.type)}"></span>${cname(o.country)} · ${TYPES[o.type].label}`;
   $('d-title').textContent = o.name;
+  const total = OBJ.filter(x => x.country === o.country && x.type === o.type && x.type !== 'hvdc').reduce((a, x) => a + x.mw, 0);
   const sp = [['Power', o.power || fmt(o.mw) + ' MW'], ['Capacity / config', o.capacity], ['Fuel / type', o.fuel], ['Investor / operator', o.investor], ['Start', o.status], ['Timeline year', o.year],
-    ['Turbines', o.turbines ? o.turbines + ' × ' + (o.brand || '') : o.brand], ['Cluster', o.cluster]].filter(x => x[1]);
-  $('d-body').innerHTML = `<div class="spec">${sp.map(([l, v]) => `<div><b>${l}</b>${v}</div>`).join('')}</div><p style="line-height:1.55;color:#cbd5e1">${o.desc}</p>
-    <p><a class="btn" href="index.html?focus=${encodeURIComponent(o.id)}">🗺️ Show on the map</a></p>
-    <p style="color:#8fa0bd;font-size:12px">Share of ${CN[o.country]}'s ${t.label.toLowerCase()} in the current filter: ${fmt(o.mw / Math.max(1, OBJ.filter(x => x.country === o.country && x.type === o.type && x.type !== 'hvdc').reduce((a, x) => a + x.mw, 0)) * 100, 1)} % (all years).</p>`;
+    ['Turbines', o.turbines ? o.turbines + ' × ' + (o.brand || '') : o.brand], ['Cluster', o.cluster], ['Share of national ' + TYPES[o.type].label.toLowerCase(), o.type !== 'hvdc' && total ? fmt(o.mw / total * 100, 1) + ' % (all years)' : null]].filter(x => x[1]);
+  $('d-body').innerHTML = `<div class="spec">${sp.map(([l, v]) => `<div><b>${l}</b>${v}</div>`).join('')}</div><p>${o.desc}</p><p><a class="btn solid" href="${mapHref({ focus: o.id })}">Show on the map →</a></p>`;
   $('drawer').classList.add('open');
 }
 function openVoiv(v) {
-  $('d-tag').innerHTML = `<span class="tag" style="color:#facc15;border-color:#facc1566">Poland · Voivodeship</span>`;
+  $('d-tag').innerHTML = 'Poland · voivodeship';
   $('d-title').textContent = v.name;
-  $('d-body').innerHTML = `<div class="spec"><div><b>Onshore wind</b>${fmt(v.wind)} MW</div><div><b>Photovoltaics</b>${fmt(v.pv)} MW</div><div><b>Avg output 2026</b>${fmt(v.avg[0])} MW</div><div><b>Avg output 2028</b>${fmt(v.avg[1])} MW</div><div><b>Full build-out</b>${fmt(v.avg[2])} MW</div><div><b>PV : wind</b>${fmt(v.pv / v.wind, 2)}</div></div><p style="line-height:1.55;color:#cbd5e1">${v.desc}</p><p><a class="btn" href="index.html?country=PL">🗺️ Show Poland on the map</a></p>`;
+  $('d-body').innerHTML = `<div class="spec"><div><b>Onshore wind</b>${fmt(v.wind)} MW</div><div><b>Solar PV</b>${fmt(v.pv)} MW</div><div><b>Avg output 2026</b>${fmt(v.avg[0])} MW</div><div><b>Avg output 2028</b>${fmt(v.avg[1])} MW</div><div><b>Full build-out</b>${fmt(v.avg[2])} MW</div><div><b>PV : wind</b>${fmt(v.pv / v.wind, 2)}</div></div><p>${v.desc}</p><p><a class="btn solid" href="${mapHref({ country: 'PL' })}">Show Poland on the map →</a></p>`;
   $('drawer').classList.add('open');
 }
 
 // ---------------------------------------------------------------- orchestration
-function refresh() { syncFilterUi(); kpis(); pipeline(); byCountry(); treemap(); mix(); solar(); wind(); storage(); table(); }
+function refresh() { C = PAL[theme]; syncFilterUi(); kpis(); pipeline(); byCountry(); treemap(); mix(); solar(); wind(); storage(); table(); }
 function init() {
   const q = new URLSearchParams(location.search);
   const c = q.get('country'); if (c) { const l = c.split(',').filter(x => CN[x]); if (l.length) state.countries = new Set(l); }
-  const t = q.get('type'); if (t && MAP_CAT[t]) state.types = new Set([t]);
+  const t = q.get('types') || q.get('type');
+  if (t) { const l = t.split(',').filter(x => TYPES[x]); if (l.length) state.types = new Set(l); }
   const y = +q.get('year'); if (y >= Y0 && y <= Y1) state.year = y;
-  $('ember-note').textContent = `Ember statistics, ${S.year} · averages ${S.avgFrom}–${S.year}`;
+  const fr = +q.get('from'); if (fr >= Y0 && fr <= state.year) state.from = fr;
+  const md = q.get('mode'); if (md === 'new' || md === 'cum') state.mode = md;
+  $('ember-note').textContent = `National statistics (Ember), ${S.year}; averages ${S.avgFrom}–${S.year}. Capacity factor = generation ÷ (capacity × 8,760 h).`;
   buildFilters();
-  $('year-range').oninput = e => { state.year = +e.target.value; refresh(); };
-  document.querySelectorAll('#mode-seg button').forEach(b => b.onclick = () => { state.mode = b.dataset.m; refresh(); });
-  segBind('seg-bycountry', 'byc'); segBind('seg-metric', 'metric'); segBind('seg-scale', 'scale'); segBind('seg-voiv', 'voiv');
-  $('reset-btn').onclick = () => { state.countries = new Set(CODES); state.types = new Set(Object.keys(TYPES)); state.year = Y1; state.mode = 'cum'; state.q = ''; $('q').value = ''; refresh(); };
+  document.querySelectorAll('#seg-group button').forEach(b => b.onclick = () => { state.types = new Set(GROUPS[b.dataset.g]); refresh(); });
+  $('year-range').oninput = e => { state.year = +e.target.value; state.from = null; refresh(); };
+  document.querySelectorAll('#mode-seg button').forEach(b => b.onclick = () => { state.mode = b.dataset.m; state.from = null; refresh(); });
+  [['seg-bycountry', 'byc'], ['seg-metric', 'metric'], ['seg-scale', 'scale'], ['seg-voiv', 'voiv'], ['seg-pipe', 'pipe'], ['seg-solar', 'solar'], ['seg-bess', 'bess']].forEach(([id, k]) => segBind(id, k));
+  $('reset-btn').onclick = () => { state.countries = new Set(CODES); state.types = new Set(Object.keys(TYPES)); state.year = Y1; state.from = null; state.mode = 'cum'; state.q = ''; $('q').value = ''; refresh(); };
+  $('theme-btn').onclick = () => { theme = theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = theme; try { localStorage.setItem('dash-theme', theme); } catch (e) {} refresh(); };
   $('q').oninput = e => { state.q = e.target.value; table(); };
   document.querySelectorAll('#tbl th').forEach(th => th.onclick = () => { const k = th.dataset.k; state.sort = [k, state.sort[0] === k ? -state.sort[1] : 1]; table(); });
   $('tbl').querySelector('tbody').onclick = e => { const tr = e.target.closest('tr[data-id]'); if (tr) openObj(tr.dataset.id); };
@@ -616,13 +680,13 @@ function init() {
   let timer = null;
   $('play-btn').onclick = () => {
     if (timer) { clearInterval(timer); timer = null; $('play-btn').textContent = '▶'; return; }
-    $('play-btn').textContent = '⏸'; if (state.year >= Y1) state.year = Y0 - 1;
-    timer = setInterval(() => { state.year++; if (state.year >= Y1) { clearInterval(timer); timer = null; $('play-btn').textContent = '▶'; } refresh(); }, 900);
+    $('play-btn').textContent = '❚❚'; if (state.year >= Y1) state.year = Y0 - 1;
+    timer = setInterval(() => { state.year++; state.from = null; if (state.year >= Y1) { clearInterval(timer); timer = null; $('play-btn').textContent = '▶'; } refresh(); }, 900);
   };
   window.addEventListener('resize', () => Object.values(charts).forEach(c => c.resize()));
   refresh();
-  if (t === 'pv') $('c-solar').scrollIntoView({ block: 'center' });
-  window.__dash = { state, refresh, OBJ };
+  if (t === 'pv') $('sec-solar').scrollIntoView(); else if (t === 'onshore') $('sec-wind').scrollIntoView();
+  window.__dash = { state };
 }
 init();
 })();
