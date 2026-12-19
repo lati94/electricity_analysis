@@ -273,6 +273,7 @@
         <div class="card"><div class="card-h"><div><h3>Battery fleet build-out (GW)</h3><div class="sub">Total installed at the end of each year: national fleet at end of 2025 plus large sites commissioned since.</div></div></div><div id="c-stfleet" class="chart"></div></div>
         <div class="card"><div class="card-h"><div><h3>Large sites commissioned per year</h3><div class="sub">GW of new large battery sites (≥ 200 MW) in each year. Hover for GWh and project count.</div></div></div><div id="c-stadd" class="chart"></div></div>
       </div>
+      <div class="card" id="card-stoutlook" style="margin-bottom:12px"><div class="card-h"><div><h3>What analysts expect: grid-scale batteries today vs. around 2030</h3><div class="sub">Third-party forecasts for whole national markets, not the named sites on the map. The map covers only 28 sites of 200 MW and up, so the real build-out is much larger than the table above. Hover for source and definition.</div></div></div><div id="c-stoutlook" class="chart" style="height:250px"></div></div>
       <div class="grid g3">
         <div class="card"><div class="card-h"><div><h3>Fleet by country</h3><div class="sub">Selected year, GW. Light = national fleet end of 2025, solid = large sites since.</div></div></div><div id="c-bess" class="chart"></div></div>
         <div class="card"><div class="card-h"><div><h3>Largest battery projects</h3><div class="sub">Top 12 in the filter. Click for details.</div></div></div><div id="c-sttop" class="chart"></div></div>
@@ -857,6 +858,13 @@ const pshN = (c, psh) => OBJ.filter(o => o.country === c && o.type === 'hydro' &
 const fleetAt = (c, y) => (base25(c) || 0) + gw(bessSites(c).filter(o => o.year > Y0 && o.year <= y).reduce((a, o) => a + o.mw, 0));
 const batLast = () => Math.max(Y0 + 1, ...OBJ.filter(o => o.type === 'bess').map(o => o.year));
 const batAddYear = (c, y) => bessSites(c).filter(o => o.year === y);
+// Third-party outlooks for grid-scale (utility) batteries only, GW. Definitions differ from the fleet figures above (those include small and home systems).
+const BESS_OUTLOOK = [
+  { c: 'UK', now: 8.5, nowNote: 'Modo Energy, operating Q3 2026', out: 20, year: 2029, note: 'Modo Energy base case with connection delays (22.8 GW without delays)' },
+  { c: 'DE', now: 4.0, nowNote: 'Modo Energy, grid-scale fleet end of 2026 (home batteries excluded)', out: 10, year: 2030, note: 'Ember: "over 10 GW" if policy barriers are removed' },
+  { c: 'PL', now: 0.04, nowNote: 'Modo Energy, about 37 MW operating utility-scale in Nov 2026', out: 8.5, year: 2030, note: 'Modo Energy 8-9 GW after 20-30 % attrition of about 11 GW contracted in capacity-market auctions' },
+  { c: 'DK', now: null, nowNote: 'no consistent figure found', out: 1.9, year: 2030, note: 'Modo Energy; 1.5 GW of standalone batteries still have no grid connection' }
+];
 function stKpis(items) { $('st-kpis').innerHTML = items.map(([l, v, u, sub]) => `<div class="kpi"><div class="l">${l}</div><div class="v">${v}${u ? `<small>${u}</small>` : ''}</div><div class="s">${sub}</div></div>`).join(''); }
 function storageGrid(mode, cs) {
   const years = []; for (let y = Y0 + 1; y <= (mode === 'bat' ? batLast() : Y1); y++) years.push(y);
@@ -929,6 +937,14 @@ function storage() {
         { name: 'Large sites added', type: 'bar', stack: 'f', barMaxWidth: 26, itemStyle: { color: C.bess, borderColor: C.surface, borderWidth: 1.5 }, data: cum.map(v => +v.toFixed(2)),
           label: { show: true, position: 'top', color: C.ink2, fontSize: 11, formatter: p => fmt(base + cum[p.dataIndex], 0) },
           markLine: sy >= 0 ? { symbol: 'none', silent: true, lineStyle: { color: C.ink2, type: 'dashed' }, label: { show: false }, data: [{ xAxis: sy }] } : undefined }]
+    });
+    const ol = BESS_OUTLOOK.filter(o => state.countries.has(o.c) || state.countries.size === 1);
+    $('card-stoutlook').hidden = !ol.length;
+    if (ol.length) set('c-stoutlook', {
+      tooltip: itemTip(p => cname(ol[p.dataIndex].c), p => { const o = ol[p.dataIndex]; return p.seriesName === 'Today' ? `Today: <b>${o.now == null ? 'n/a' : fmt(o.now, o.now < 0.1 ? 2 : 1) + ' GW'}</b><br/>${o.nowNote}` : `Outlook ${o.year}: <b>${fmt(o.out, 1)} GW</b><br/>${o.note}`; }),
+      legend: legend({ type: 'plain' }), grid: { left: 108, right: 110, top: 30, bottom: 6 }, xAxis: valAx({ show: false }), yAxis: catAx(ol.map(o => cname(o.c)), { inverse: true, axisLine: { show: false } }),
+      series: [{ name: 'Today', type: 'bar', barMaxWidth: 14, itemStyle: { color: C.bess + '73' }, data: ol.map(o => ({ value: o.now == null ? 0 : o.now, itemStyle: { color: C.bess + (state.countries.has(o.c) ? '73' : '2e') } })), label: { show: true, position: 'right', color: C.ink2, fontSize: 11.5, formatter: p => ol[p.dataIndex].now == null ? 'n/a' : fmt(ol[p.dataIndex].now, ol[p.dataIndex].now < 0.1 ? 2 : 1) } },
+        { name: 'Analyst outlook', type: 'bar', barMaxWidth: 14, itemStyle: { color: C.bess }, data: ol.map(o => pt(o.out, o.c, C.bess)), label: { show: true, position: 'right', color: C.ink2, fontSize: 11.5, formatter: p => fmt(ol[p.dataIndex].out, 1) + ' GW · ' + ol[p.dataIndex].year } }]
     });
     const ay = yrs.slice(1);
     set('c-stadd', {
