@@ -1222,6 +1222,10 @@
           : `n/a (not announced or not found)${item.batteryNote ? `<span class="block text-[10px] font-normal text-slate-400 mt-0.5">${item.batteryNote}</span>` : ''}`;
         return { label: 'Battery supplier / integrator', value: v };
       }
+      function builderSpec(item) {
+        if (item.type !== 'bess') return null;
+        return { label: 'Builder / EPC contractor', value: item.batteryBuilder || 'n/a (not announced or not found)' };
+      }
       function openDetailsPanel({ categoryKey, country, title, specs, desc, extraHtml = '' }) {
         const style = CATEGORY_STYLES[categoryKey] || CATEGORY_STYLES.pse400;
         const countryTag = country ? `[${country}] ` : '';
@@ -1757,6 +1761,7 @@
               { label: item.type === 'nuclear' ? 'Configuration' : 'Capacity', value: item.capacity },
               { label: 'Investor', value: item.investor },
               batterySpec(item),
+              builderSpec(item),
               { label: 'Planned commissioning', value: item.start }
             ];
             openDetailsPanel({
@@ -2496,6 +2501,7 @@
                 { label: 'Capacity', value: item.capacity },
                 { label: 'Operator', value: item.investor },
                 batterySpec(item),
+              builderSpec(item),
                 { label: 'Status', value: item.start }
               ],
               desc: item.desc || ''

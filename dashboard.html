@@ -415,7 +415,7 @@ function push(arr, type) {
     if (t === 'hvdc') mw = num(x.power) || 0;
     OBJ.push({ id: x.id, name: x.name, country: x.country || 'PL', type: t, typeLabel: TYPES[t].label, mw: Math.round(mw || 0), mwh: t === 'bess' ? num(x.capacity) : null,
       year: x.horizonYear, investor: x.investor || 'n/a', status: x.start || '', fuel: x.fuel || '', desc: x.desc || '', power: x.power || '',
-      turbines: x.turbineCount || null, brand: x.turbineBrand || null, bbrand: x.batteryBrand || null, bnote: x.batteryNote || null, cluster: x.cluster || null, capacity: x.capacity || '' });
+      turbines: x.turbineCount || null, brand: x.turbineBrand || null, bbrand: x.batteryBrand || null, bnote: x.batteryNote || null, bbuild: x.batteryBuilder || null, cluster: x.cluster || null, capacity: x.capacity || '' });
   });
 }
 push(OFFSHORE_FARMS, 'offshore'); push(BESS_NUCLEAR_ITEMS); push(GAS_PLANTS, 'gas'); push(COAL_PLANTS, 'coal'); push(HYDRO_PLANTS, 'hydro'); push(HVDC_CORRIDORS, 'hvdc');
@@ -1063,7 +1063,7 @@ function openObj(id) {
   $('d-title').textContent = o.name;
   const total = OBJ.filter(x => x.country === o.country && x.type === o.type && x.type !== 'hvdc').reduce((a, x) => a + x.mw, 0);
   const sp = [['Power', o.power || fmt(o.mw) + ' MW'], ['Capacity / config', o.capacity], ['Fuel / type', o.fuel], ['Investor / operator', o.investor], ['Start', o.status], ['Timeline year', o.year],
-    ['Turbines', o.turbines ? o.turbines + ' × ' + (o.brand || '') : o.brand], ...(o.type === 'bess' ? [['Battery supplier', (o.bbrand || 'n/a (not announced)') + (o.bnote ? ' · ' + o.bnote : '')]] : []), ['Cluster', o.cluster], ['Share of national ' + TYPES[o.type].label.toLowerCase(), o.type !== 'hvdc' && total ? fmt(o.mw / total * 100, 1) + ' % (all years)' : null]].filter(x => x[1]);
+    ['Turbines', o.turbines ? o.turbines + ' × ' + (o.brand || '') : o.brand], ...(o.type === 'bess' ? [['Battery supplier', (o.bbrand || 'n/a (not announced)') + (o.bnote ? ' · ' + o.bnote : '')], ['Builder / EPC contractor', o.bbuild || 'n/a (not announced)']] : []), ['Cluster', o.cluster], ['Share of national ' + TYPES[o.type].label.toLowerCase(), o.type !== 'hvdc' && total ? fmt(o.mw / total * 100, 1) + ' % (all years)' : null]].filter(x => x[1]);
   $('d-body').innerHTML = `<div class="spec">${sp.map(([l, v]) => `<div><b>${l}</b>${v}</div>`).join('')}</div><p>${o.desc}</p><p><a class="btn solid" href="${mapHref({ focus: o.id })}">Show on the map →</a></p>`;
   $('drawer').classList.add('open');
 }
