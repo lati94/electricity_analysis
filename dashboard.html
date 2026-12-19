@@ -84,6 +84,15 @@
   .tdot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 7px; }
   input[type=search] { background: var(--raise); border: 1px solid var(--hair); color: var(--ink); border-radius: 8px; padding: 7px 11px; font: inherit; font-size: 13px; width: 280px; }
   input[type=search]:focus { outline: none; border-color: var(--hair2); }
+  .mtbl td, .mtbl th { padding: 7px 8px; white-space: nowrap; }
+  @media (max-width: 1100px) { #sec-sources .grid { grid-template-columns: 1fr !important; } }
+  .mtbl th { cursor: default; position: static; }
+  .mtbl td.c { text-align: right; font-variant-numeric: tabular-nums; position: relative; }
+  .mtbl td.c i { position: absolute; left: 0; top: 4px; bottom: 4px; border-radius: 0 3px 3px 0; opacity: .22; }
+  .mtbl td.c span { position: relative; }
+  .mtbl tr.tot td { font-weight: 650; border-top: 1px solid var(--hair2); }
+  .mtbl tbody tr { cursor: default; }
+  .mtbl tbody tr:hover { background: transparent; }
   .note { color: var(--ink2); font-size: 12px; margin-top: 44px; padding-top: 16px; border-top: 1px solid var(--hair); max-width: 110ch; }
 
   /* ---- drawer ---- */
@@ -155,6 +164,14 @@
       <div class="card"><div class="card-h"><div><h3>Mix of the selection</h3><div class="sub">Share of generation, 2025.</div></div></div><div id="c-donut" class="chart short"></div></div>
       <div class="card"><div class="card-h"><div><h3>Capacity factor</h3><div class="sub">Generation ÷ (capacity × 8,760 h).</div></div></div><div id="c-cf" class="chart short"></div></div>
       <div class="card"><div class="card-h"><div><h3>2025 vs. 2021–25 average</h3><div class="sub">Generation relative to the multi-year average.</div></div></div><div id="c-growth" class="chart short"></div></div>
+    </div>
+  </section>
+
+  <section class="sec" id="sec-sources">
+    <div class="sec-head"><h2>Generation by source</h2><p id="src-note"></p></div>
+    <div class="grid" style="grid-template-columns:minmax(0,.8fr) minmax(0,1.5fr)">
+      <div class="card"><div class="card-h"><div><h3 id="src-title">Selection</h3><div class="sub">TWh generated and share of total domestic generation, per source.</div></div></div><div class="tablewrap" style="max-height:none"><table class="mtbl" id="src-tbl"></table></div></div>
+      <div class="card"><div class="card-h"><div><h3>Country comparison</h3><div class="sub">Each source by country. Bar shading shows the size within the column.</div></div><span class="seg" id="seg-matrix"><button data-v="share" class="on">Share %</button><button data-v="twh">TWh</button></span></div><div class="tablewrap" style="max-height:none"><table class="mtbl" id="mx-tbl"></table></div></div>
     </div>
   </section>
 
@@ -294,7 +311,7 @@ push(OFFSHORE_FARMS, 'offshore'); push(BESS_NUCLEAR_ITEMS); push(GAS_PLANTS, 'ga
 OBJ.forEach(o => { o.year = Math.max(Y0, Math.min(Y1, o.year)); });
 
 // ---------------------------------------------------------------- state & helpers
-const state = { countries: new Set(CODES), types: new Set(Object.keys(TYPES)), year: Y1, from: null, mode: 'cum', metric: 'gen', scale: 'abs', byc: 'gw', voiv: 'pv', pipe: 'year', solar: 'cap', bess: 'gw', q: '', sort: ['mw', -1] };
+const state = { countries: new Set(CODES), types: new Set(Object.keys(TYPES)), year: Y1, from: null, mode: 'cum', matrix: 'share', metric: 'gen', scale: 'abs', byc: 'gw', voiv: 'pv', pipe: 'year', solar: 'cap', bess: 'gw', q: '', sort: ['mw', -1] };
 const $ = id => document.getElementById(id);
 const fmt = (v, d = 0) => v == null || isNaN(v) ? '–' : v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
 const gw = mw => mw / 1000;
@@ -506,6 +523,27 @@ function mix() {
   });
 }
 
+
+// ---------------------------------------------------------------- generation by source (tables)
+function sourceTables() {
+  const y = S.year, cs = selCountries();
+  const tot = domTotal(cs, 'gen'), avgTot = domTotal(cs, 'avg');
+  $('src-note').textContent = `Calendar year ${y} (the latest full year in the national statistics; ${y + 1} is not yet published). Share = source generation ÷ total domestic generation; net imports are not included.`;
+  $('src-title').textContent = allC() ? 'All countries' : cs.map(cname).join(', ');
+  const rows = SRC.map(s => ({ s, g: srcV(cs, s, 'gen') || 0, a: srcV(cs, s, 'avg') })).sort((a, b) => b.g - a.g);
+  const mx = Math.max(...rows.map(r => r.g), 1);
+  $('src-tbl').innerHTML = `<thead><tr><th>Source</th><th style="text-align:right">TWh ${y}</th><th style="text-align:right">Share</th><th style="text-align:right">Avg ${S.avgFrom}–${y} TWh</th><th style="text-align:right">vs avg</th></tr></thead><tbody>` +
+    rows.map(r => `<tr><td><span class="tdot" style="background:${C[r.s.ck]}"></span>${r.s.label}</td><td class="c"><i style="width:${r.g / mx * 100}%;background:${C[r.s.ck]}"></i><span>${fmt(r.g, 1)}</span></td><td class="c">${tot ? fmt(r.g / tot * 100, 1) + ' %' : '–'}</td><td class="c">${fmt(r.a, 1)}</td><td class="c">${r.a ? (r.g / r.a - 1 >= 0 ? '+' : '') + fmt((r.g / r.a - 1) * 100, 0) + ' %' : '–'}</td></tr>`).join('') +
+    `<tr class="tot"><td>Total</td><td class="c">${fmt(tot, 1)}</td><td class="c">100 %</td><td class="c">${fmt(avgTot, 1)}</td><td class="c">${avgTot ? (tot / avgTot - 1 >= 0 ? '+' : '') + fmt((tot / avgTot - 1) * 100, 0) + ' %' : '–'}</td></tr></tbody>`;
+
+  const share = state.matrix === 'share';
+  const cols = SRC.map(s => CODES.map(c => { const t = domTotal([c], 'gen'); const v = srcV([c], s, 'gen') || 0; return share ? (t ? v / t * 100 : 0) : v; }));
+  const colMax = cols.map(a => Math.max(...a, 1e-9));
+  const rowsC = CODES.filter(c => state.countries.has(c));
+  $('mx-tbl').innerHTML = `<thead><tr><th>Country</th>${SRC.map(s => `<th style="text-align:right"><span class="tdot" style="background:${C[s.ck]}"></span>${s.label}</th>`).join('')}<th style="text-align:right">Total TWh</th></tr></thead><tbody>` +
+    rowsC.map(c => { const i = CODES.indexOf(c); return `<tr><td>${cname(c)}</td>${SRC.map((s, j) => { const v = cols[j][i]; return `<td class="c"><i style="width:${v / colMax[j] * 100}%;background:${C[s.ck]}"></i><span>${share ? (v < 0.05 ? '–' : fmt(v, 1) + '%') : (v < 0.05 ? '–' : fmt(v, 1))}</span></td>`; }).join('')}<td class="c">${fmt(domTotal([c], 'gen'), 1)}</td></tr>`; }).join('') + '</tbody>';
+}
+
 // ---------------------------------------------------------------- solar
 function solar() {
   const rows = CODES.map(c => { const cap = srcV([c], SOLAR, 'cap'), g = srcV([c], SOLAR, 'gen'); const t = domTotal([c], 'gen'); return { c, cap, g, cf: cap && g != null ? g / (cap * 8.76) * 100 : null, share: t ? (g || 0) / t * 100 : null }; });
@@ -655,7 +693,7 @@ function openVoiv(v) {
 }
 
 // ---------------------------------------------------------------- orchestration
-function refresh() { C = PAL[theme]; syncFilterUi(); kpis(); pipeline(); byCountry(); treemap(); mix(); solar(); wind(); storage(); table(); }
+function refresh() { C = PAL[theme]; syncFilterUi(); kpis(); pipeline(); byCountry(); treemap(); mix(); sourceTables(); solar(); wind(); storage(); table(); }
 function init() {
   const q = new URLSearchParams(location.search);
   const c = q.get('country'); if (c) { const l = c.split(',').filter(x => CN[x]); if (l.length) state.countries = new Set(l); }
@@ -669,7 +707,7 @@ function init() {
   document.querySelectorAll('#seg-group button').forEach(b => b.onclick = () => { state.types = new Set(GROUPS[b.dataset.g]); refresh(); });
   $('year-range').oninput = e => { state.year = +e.target.value; state.from = null; refresh(); };
   document.querySelectorAll('#mode-seg button').forEach(b => b.onclick = () => { state.mode = b.dataset.m; state.from = null; refresh(); });
-  [['seg-bycountry', 'byc'], ['seg-metric', 'metric'], ['seg-scale', 'scale'], ['seg-voiv', 'voiv'], ['seg-pipe', 'pipe'], ['seg-solar', 'solar'], ['seg-bess', 'bess']].forEach(([id, k]) => segBind(id, k));
+  [['seg-bycountry', 'byc'], ['seg-metric', 'metric'], ['seg-scale', 'scale'], ['seg-voiv', 'voiv'], ['seg-pipe', 'pipe'], ['seg-solar', 'solar'], ['seg-bess', 'bess'], ['seg-matrix', 'matrix']].forEach(([id, k]) => segBind(id, k));
   $('reset-btn').onclick = () => { state.countries = new Set(CODES); state.types = new Set(Object.keys(TYPES)); state.year = Y1; state.from = null; state.mode = 'cum'; state.q = ''; $('q').value = ''; refresh(); };
   $('theme-btn').onclick = () => { theme = theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = theme; try { localStorage.setItem('dash-theme', theme); } catch (e) {} refresh(); };
   $('q').oninput = e => { state.q = e.target.value; table(); };

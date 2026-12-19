@@ -2123,7 +2123,7 @@
             <div class="text-slate-500 uppercase text-[9px] text-right">Capacity GW</div>
             <div class="text-slate-500 uppercase text-[9px] text-right">${y} TWh</div>
             <div class="text-slate-500 uppercase text-[9px] text-right">avg ${COUNTRY_STATS.avgFrom}–${y}</div>
-            <div class="text-slate-500 uppercase text-[9px] text-right">share</div>`;
+            <div class="text-slate-500 uppercase text-[9px] text-right">% of total</div>`;
         const body = STATS_SOURCES.map(s => {
           const r = rows[s.key];
           const share = total.gen ? (r.gen / total.gen * 100) : null;
@@ -2133,7 +2133,7 @@
             <div class="text-right text-slate-100 tabular-nums">${statsNum(r.cap, capDigits)}</div>
             <div class="text-right text-slate-100 tabular-nums">${statsNum(r.gen, 1)}</div>
             <div class="text-right text-slate-300 tabular-nums">${statsNum(r.avg, 1)}</div>
-            <div class="text-right text-slate-400 tabular-nums">${share === null ? '–' : share.toFixed(0) + '%'}</div>`;
+            <div class="text-right text-slate-300 tabular-nums">${share === null ? '–' : share.toFixed(share < 10 ? 1 : 0) + '%'}</div>`;
         }).join('');
         const foot = `
             <div class="text-white font-semibold border-t border-slate-700 pt-0.5">Total</div>
