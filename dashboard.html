@@ -393,14 +393,16 @@ const RENEW = ['hydro', 'wind', 'solar', 'bio', 'otherRen'];
 
 // ---------------------------------------------------------------- KPIs
 function kpis() {
-  const sel = selected().filter(o => o.type !== 'hvdc');
+  // the technology cards ignore the technology chips (they are labelled by technology); country and year still apply
+  const sel = OBJ.filter(o => state.countries.has(o.country) && inYear(o) && o.type !== 'hvdc');
   const cs = selCountries();
   const sumT = t => gw(sel.filter(o => o.type === t).reduce((a, o) => a + o.mw, 0));
+  const nFarms = sel.filter(o => o.type === 'offshore').length;
   const gen = domTotal(cs, 'gen');
   const ren = agg(cs, RENEW, 'gen') || 0;
   const items = [
     ['Objects on the map', fmt(selected().length), '', state.mode === 'cum' ? `up to ${state.year}` : periodText().replace('built ', '')],
-    ['Offshore wind', fmt(sumT('offshore'), 1), 'GW', fmt(sel.filter(o => o.type === 'offshore').length) + ' farms'],
+    ['Offshore wind', fmt(sumT('offshore'), 1), 'GW', nFarms + (nFarms === 1 ? ' farm' : ' farms')],
     ['Battery storage', fmt(sumT('bess'), 1), 'GW', fmt(gw(sel.filter(o => o.type === 'bess').reduce((a, o) => a + (o.mwh || 0), 0)), 1) + ' GWh'],
     ['Gas, coal and nuclear', fmt(sumT('gas') + sumT('coal') + sumT('nuclear'), 1), 'GW', `gas ${fmt(sumT('gas'), 1)} · coal ${fmt(sumT('coal'), 1)} · nuclear ${fmt(sumT('nuclear'), 1)}`],
     ['Generation, 2025', fmt(gen), 'TWh', 'national statistics'],
