@@ -415,6 +415,11 @@ const fmt = (v, d = 0) => v == null || isNaN(v) ? '–' : v.toLocaleString('en-U
 const gw = mw => mw / 1000;
 const cname = c => CN[c];
 const charts = {};
+// With a single country selected, comparison charts show it in context: all countries, the others dimmed.
+const ctxCodes = () => state.countries.size === 1 ? CODES.slice() : CODES.filter(c => state.countries.has(c));
+const dimOp = c => state.countries.has(c) ? 1 : .28;
+const pt = (v, c, color, op) => ({ value: v, itemStyle: { color, opacity: (op || 1) * dimOp(c), borderColor: C.surface, borderWidth: 1.5 } });
+function retitle(id, h, sub) { const card = $(id).closest('.card'); card.querySelector('h3').textContent = h; if (sub != null) card.querySelector('.sub').textContent = sub; }
 function chart(id) { if (!charts[id]) charts[id] = echarts.init($(id), null, { renderer: 'canvas' }); return charts[id]; }
 function tip(extra) { return Object.assign({ backgroundColor: C.surface, borderColor: C.axis, borderWidth: 1, padding: [8, 11], textStyle: { color: C.ink, fontSize: 12 }, confine: true, extraCssText: 'box-shadow:0 6px 24px rgba(0,0,0,.28);border-radius:8px' }, extra || {}); }
 function axTip(extra) { return tip(Object.assign({ trigger: 'axis', axisPointer: { type: 'shadow', shadowStyle: { color: C.grid, opacity: .35 } } }, extra || {})); }
@@ -533,6 +538,18 @@ function byCountry() {
   const types = Object.keys(TYPES).filter(t => t !== 'hvdc' && state.types.has(t));
   const val = (c, t) => { const l = sel.filter(o => o.country === c && o.type === t); return state.byc === 'gw' ? +gw(l.reduce((a, o) => a + o.mw, 0)).toFixed(2) : l.length; };
   const tot = c => types.reduce((s, t) => s + val(c, t), 0);
+  if (state.countries.size === 1) {
+    const c0 = [...state.countries][0], tl = types.map(t => ({ t, v: val(c0, t) })).filter(x => x.v > 0).sort((a, b) => b.v - a.v);
+    retitle('c-bycountry', `${cname(c0)} by technology`, state.byc === 'gw' ? 'GW in the current filter. Click a bar for the objects.' : 'Number of objects in the current filter.');
+    set('c-bycountry', {
+      tooltip: itemTip(p => tl[p.dataIndex] && TYPES[tl[p.dataIndex].t].label, p => `<b>${fmt(p.value, state.byc === 'gw' ? 2 : 0)}${state.byc === 'gw' ? ' GW' : ''}</b>`),
+      grid: { left: 108, right: 46, top: 6, bottom: 6 }, xAxis: valAx({ show: false }), yAxis: catAx(tl.map(x => TYPES[x.t].label), { inverse: true, axisLine: { show: false } }),
+      series: [{ type: 'bar', barMaxWidth: 18, data: tl.map(x => ({ value: x.v, itemStyle: { color: tc(x.t), borderRadius: [0, 4, 4, 0] } })), label: endLabel(p => fmt(p.value, state.byc === 'gw' ? 1 : 0)) }]
+    });
+    chart('c-bycountry').off('click');
+    return;
+  }
+  retitle('c-bycountry', 'Capacity by country', 'Selected year and filters. Click a country to isolate it.');
   const order = CODES.filter(c => state.countries.has(c)).sort((a, b) => tot(b) - tot(a));
   set('c-bycountry', {
     tooltip: itemTip(p => order[p.dataIndex], p => `${p.seriesName}: <b>${fmt(p.value, state.byc === 'gw' ? 2 : 0)}${state.byc === 'gw' ? ' GW' : ''}</b>`),
@@ -692,6 +709,18 @@ function windOffshore() {
   const op = c => gw(farms.filter(f => f.country === c && f.year <= Y0).reduce((a, f) => a + f.mw, 0));
   const pl = c => gw(farms.filter(f => f.country === c && f.year > Y0).reduce((a, f) => a + f.mw, 0));
   const ord = CODES.filter(c => state.countries.has(c) && farms.some(f => f.country === c)).sort((a, b) => op(b) + pl(b) - op(a) - pl(a));
+  if (state.countries.size === 1) {
+    const c0 = [...state.countries][0], yrs = []; for (let y = Y0; y <= Y1; y++) yrs.push(y);
+    const v = y => gw(farms.filter(f => f.country === c0 && f.year === y).reduce((a, f) => a + f.mw, 0));
+    const n = y => farms.filter(f => f.country === c0 && f.year === y).length;
+    retitle('c-offcountry', `Offshore wind in ${cname(c0)}, year by year`, 'GW commissioned each year (2025 = already operating). Hover for the number of farms.');
+    set('c-offcountry', {
+      tooltip: axTip({ formatter: ps => `<b>${+ps[0].axisValue === Y0 ? 'Operating end of 2025' : ps[0].axisValue}</b><br/><b>${fmt(ps[0].value, 2)} GW</b> in ${n(+ps[0].axisValue)} farm${n(+ps[0].axisValue) === 1 ? '' : 's'}` }),
+      grid: { left: 40, right: 8, top: 18, bottom: 24 }, xAxis: catAx(yrs, { axisLabel: { color: C.ink2, fontSize: 10.5, interval: 0 } }), yAxis: valAx(),
+      series: [{ type: 'bar', barMaxWidth: 22, data: yrs.map(y => ({ value: +v(y).toFixed(2), itemStyle: { color: C.wind, opacity: y === Y0 ? 1 : .6, borderRadius: [4, 4, 0, 0] } })), label: { show: true, position: 'top', color: C.ink2, fontSize: 11, formatter: p => p.value ? fmt(p.value, 1) : '' } }]
+    });
+  } else {
+  retitle('c-offcountry', 'Offshore wind by country', 'Operating in 2025 vs. pipeline (GW).');
   set('c-offcountry', {
     tooltip: itemTip(p => ord[p.dataIndex], p => `${p.seriesName}: <b>${fmt(p.value, 2)} GW</b>`),
     legend: legend(), grid: { left: 108, right: 14, top: 36, bottom: 8 },
@@ -699,6 +728,7 @@ function windOffshore() {
     series: [{ name: 'Operating (2025)', type: 'bar', stack: 'a', barMaxWidth: 16, itemStyle: { color: C.wind, borderColor: C.surface, borderWidth: 1.5 }, data: ord.map(c => +op(c).toFixed(2)) },
              { name: 'Pipeline to 2036', type: 'bar', stack: 'a', barMaxWidth: 16, itemStyle: { color: C.wind, opacity: .4, borderColor: C.surface, borderWidth: 1.5 }, data: ord.map(c => +pl(c).toFixed(2)) }]
   });
+  }
   const fam = {}; farms.forEach(f => { const b = brandFamily(f.brand); if (b) fam[b] = (fam[b] || 0) + gw(f.mw); });
   const fd = Object.entries(fam).sort((a, b) => b[1] - a[1]);
   set('c-brand', {
@@ -724,13 +754,7 @@ function windOffshore() {
   });
   chart('c-farmscatter').off('click').on('click', p => { if (p.data && p.data.id) openObj(p.data.id); });
 
-  const wc = CODES.filter(c => state.countries.has(c)).map(c => { const cp = agg([c], ['wind'], 'cap'), g = agg([c], ['wind'], 'gen'); return { c, cf: cp && g != null ? g / (cp * 8.76) * 100 : null, cp }; }).filter(x => x.cf != null).sort((a, b) => b.cf - a.cf);
-  set('c-windcf', {
-    tooltip: itemTip(p => wc[p.dataIndex].c, p => `Wind capacity factor <b>${fmt(p.value, 1)} %</b> · ${fmt(wc[p.dataIndex].cp, 1)} GW installed`),
-    grid: { left: 108, right: 46, top: 6, bottom: 6 },
-    xAxis: valAx({ show: false, max: 50 }), yAxis: catAx(wc.map(x => cname(x.c)), { inverse: true, axisLine: { show: false } }),
-    series: [{ type: 'bar', barMaxWidth: 16, data: wc.map(x => +x.cf.toFixed(1)), itemStyle: { color: C.wind, borderRadius: [0, 4, 4, 0] }, label: endLabel(p => p.value + '%') }]
-  });
+  windCF('c-windcf');
 }
 
 // ---------------------------------------------------------------- wind: offshore / onshore switch, yearly grid, comparison
@@ -776,11 +800,11 @@ function windGrid() {
   $('wt-grid').innerHTML = `<thead>${head}</thead><tbody>${body || '<tr><td class="empty" colspan="14">No countries selected</td></tr>'}</tbody>`;
 }
 function windCF(id) {
-  const wc = CODES.filter(c => state.countries.has(c)).map(c => { const cp = agg([c], ['wind'], 'cap'), g = agg([c], ['wind'], 'gen'); return { c, cf: cp && g != null ? g / (cp * 8.76) * 100 : null, cp }; }).filter(x => x.cf != null).sort((a, b) => b.cf - a.cf);
+  const wc = ctxCodes().map(c => { const cp = agg([c], ['wind'], 'cap'), g = agg([c], ['wind'], 'gen'); return { c, cf: cp && g != null ? g / (cp * 8.76) * 100 : null, cp }; }).filter(x => x.cf != null).sort((a, b) => b.cf - a.cf);
   set(id, {
     tooltip: itemTip(p => wc[p.dataIndex].c, p => `Wind capacity factor <b>${fmt(p.value, 1)} %</b> · ${fmt(wc[p.dataIndex].cp, 1)} GW installed`),
     grid: { left: 108, right: 46, top: 6, bottom: 6 }, xAxis: valAx({ show: false, max: 50 }), yAxis: catAx(wc.map(x => cname(x.c)), { inverse: true, axisLine: { show: false } }),
-    series: [{ type: 'bar', barMaxWidth: 16, data: wc.map(x => +x.cf.toFixed(1)), itemStyle: { color: C.wind, borderRadius: [0, 4, 4, 0] }, label: endLabel(p => p.value + '%') }]
+    series: [{ type: 'bar', barMaxWidth: 16, data: wc.map(x => ({ value: +x.cf.toFixed(1), itemStyle: { color: C.wind, opacity: dimOp(x.c), borderRadius: [0, 4, 4, 0] } })), label: endLabel(p => p.value + '%') }]
   });
 }
 function wind() {
@@ -792,19 +816,20 @@ function wind() {
   const cs = CODES.filter(c => state.countries.has(c));
   if (wt !== 'on') windOffshore();
   if (wt !== 'off') {
-    const rows = cs.map(c => ({ c, on: onEst(c) || 0, op: offGW(c, y => y <= Y0), pl: offGW(c, y => y > Y0) })).sort((a, b) => (b.on + b.op + b.pl) - (a.on + a.op + a.pl));
+    const cx = ctxCodes();
+    const rows = cx.map(c => ({ c, on: onEst(c) || 0, op: offGW(c, y => y <= Y0), pl: offGW(c, y => y > Y0) })).sort((a, b) => (b.on + b.op + b.pl) - (a.on + a.op + a.pl));
     set('c-wtcompare', {
       tooltip: itemTip(p => rows[p.dataIndex].c, p => `${p.seriesName}: <b>${fmt(p.value, 1)} GW</b>`),
       legend: legend(), grid: { left: 108, right: 14, top: 36, bottom: 8 }, xAxis: valAx(), yAxis: catAx(rows.map(r => cname(r.c)), { inverse: true }),
-      series: [{ name: 'Onshore (est.)', type: 'bar', stack: 'w', barMaxWidth: 16, itemStyle: { color: C.ord[0], borderColor: C.surface, borderWidth: 1.5 }, data: rows.map(r => +r.on.toFixed(2)) },
-               { name: 'Offshore operating', type: 'bar', stack: 'w', barMaxWidth: 16, itemStyle: { color: C.wind, borderColor: C.surface, borderWidth: 1.5 }, data: rows.map(r => +r.op.toFixed(2)) },
-               { name: 'Offshore pipeline to 2036', type: 'bar', stack: 'w', barMaxWidth: 16, itemStyle: { color: C.wind, opacity: .4, borderColor: C.surface, borderWidth: 1.5 }, data: rows.map(r => +r.pl.toFixed(2)) }]
+      series: [{ name: 'Onshore (est.)', type: 'bar', stack: 'w', barMaxWidth: 16, itemStyle: { color: C.ord[0] }, data: rows.map(r => pt(+r.on.toFixed(2), r.c, C.ord[0])) },
+               { name: 'Offshore operating', type: 'bar', stack: 'w', barMaxWidth: 16, itemStyle: { color: C.wind }, data: rows.map(r => pt(+r.op.toFixed(2), r.c, C.wind)) },
+               { name: 'Offshore pipeline to 2036', type: 'bar', stack: 'w', barMaxWidth: 16, itemStyle: { color: C.wind, opacity: 0.4 }, data: rows.map(r => pt(+r.pl.toFixed(2), r.c, C.wind, .4)) }]
     });
-    const fl = cs.map(c => ({ c, v: onEst(c) })).filter(x => x.v != null).sort((a, b) => b.v - a.v);
+    const fl = cx.map(c => ({ c, v: onEst(c) })).filter(x => x.v != null).sort((a, b) => b.v - a.v);
     set('c-onfleet', {
       tooltip: itemTip(p => fl[p.dataIndex].c, p => `Onshore wind (est.): <b>${fmt(p.value, 1)} GW</b>`), grid: { left: 108, right: 46, top: 6, bottom: 6 },
       xAxis: valAx({ show: false }), yAxis: catAx(fl.map(x => cname(x.c)), { inverse: true, axisLine: { show: false } }),
-      series: [{ type: 'bar', barMaxWidth: 16, data: fl.map(x => +x.v.toFixed(2)), itemStyle: { color: C.ord[0], borderRadius: [0, 4, 4, 0] }, label: endLabel() }]
+      series: [{ type: 'bar', barMaxWidth: 16, data: fl.map(x => ({ value: +x.v.toFixed(2), itemStyle: { color: C.ord[0], opacity: dimOp(x.c), borderRadius: [0, 4, 4, 0] } })), label: endLabel() }]
     });
   }
   if (wt === 'on') {
@@ -815,11 +840,11 @@ function wind() {
       series: [{ type: 'bar', barMaxWidth: 14, data: vs.map(v => v.mw), itemStyle: { color: C.ord[0], borderRadius: [0, 4, 4, 0] }, label: endLabel(p => fmt(p.value)) }]
     });
     chart('c-onpl').off('click').on('click', p => { const v = vs[p.dataIndex]; if (v) openVoiv({ name: v.name, pv: v.v.pvMw, wind: v.v.mw, avg: v.v.avgMw, desc: v.v.desc }); });
-    const sh = cs.map(c => { const cap = agg([c], ['wind'], 'cap'); return { c, p: cap ? (onEst(c) || 0) / cap * 100 : null }; }).filter(x => x.p != null).sort((a, b) => b.p - a.p);
+    const sh = ctxCodes().map(c => { const cap = agg([c], ['wind'], 'cap'); return { c, p: cap ? (onEst(c) || 0) / cap * 100 : null }; }).filter(x => x.p != null).sort((a, b) => b.p - a.p);
     set('c-onshare', {
       tooltip: itemTip(p => sh[p.dataIndex].c, p => `Onshore share of wind capacity: <b>${fmt(p.value, 0)} %</b>`), grid: { left: 108, right: 46, top: 6, bottom: 6 },
       xAxis: valAx({ show: false, max: 100 }), yAxis: catAx(sh.map(x => cname(x.c)), { inverse: true, axisLine: { show: false } }),
-      series: [{ type: 'bar', barMaxWidth: 16, data: sh.map(x => +x.p.toFixed(0)), itemStyle: { color: C.ord[0], borderRadius: [0, 4, 4, 0] }, label: endLabel(p => p.value + '%') }]
+      series: [{ type: 'bar', barMaxWidth: 16, data: sh.map(x => ({ value: +x.p.toFixed(0), itemStyle: { color: C.ord[0], opacity: dimOp(x.c), borderRadius: [0, 4, 4, 0] } })), label: endLabel(p => p.value + '%') }]
     });
     windCF('c-windcf2');
   }
@@ -911,12 +936,12 @@ function storage() {
       grid: { left: 44, right: 10, top: 14, bottom: 24 }, xAxis: catAx(ay), yAxis: valAx(),
       series: [{ type: 'bar', barMaxWidth: 26, data: ay.map(y => ({ value: +addY(y).toFixed(2), itemStyle: { color: C.bess, opacity: y === state.year ? 1 : .6, borderRadius: [4, 4, 0, 0] } })), label: { show: true, position: 'top', color: C.ink2, fontSize: 11, formatter: p => p.value ? fmt(p.value, 1) : '' } }]
     });
-    const cc = cs.filter(c => fleetAt(c, state.year) > 0.005 || BESS_BASE[c] == null).sort((a, b) => fleetAt(b, state.year) - fleetAt(a, state.year));
+    const cc = ctxCodes().filter(c => fleetAt(c, state.year) > 0.005 || BESS_BASE[c] == null).sort((a, b) => fleetAt(b, state.year) - fleetAt(a, state.year));
     set('c-bess', {
       tooltip: itemTip(p => cc[p.dataIndex], p => `${p.seriesName}: <b>${fmt(p.value, 2)} GW</b>${BESS_BASE[cc[p.dataIndex]] == null ? '<br/>No national figure collected' : ''}`),
       legend: legend({ type: 'plain' }), grid: { left: 108, right: 46, top: 36, bottom: 6 }, xAxis: valAx({ show: false }), yAxis: catAx(cc.map(cname), { inverse: true, axisLine: { show: false } }),
-      series: [{ name: 'Fleet end 2025', type: 'bar', stack: 'b', barMaxWidth: 16, itemStyle: { color: C.bess, opacity: .42, borderColor: C.surface, borderWidth: 1.5 }, data: cc.map(c => +(base25(c) || 0).toFixed(2)) },
-        { name: 'Large sites since', type: 'bar', stack: 'b', barMaxWidth: 16, itemStyle: { color: C.bess, borderColor: C.surface, borderWidth: 1.5 }, data: cc.map(c => +(fleetAt(c, state.year) - (base25(c) || 0)).toFixed(2)),
+      series: [{ name: 'Fleet end 2025', type: 'bar', stack: 'b', barMaxWidth: 16, itemStyle: { color: C.bess, opacity: 0.42 }, data: cc.map(c => pt(+(base25(c) || 0).toFixed(2), c, C.bess, .42)) },
+        { name: 'Large sites since', type: 'bar', stack: 'b', barMaxWidth: 16, itemStyle: { color: C.bess }, data: cc.map(c => pt(+(fleetAt(c, state.year) - (base25(c) || 0)).toFixed(2), c, C.bess)),
           label: { show: true, position: 'right', color: C.ink2, fontSize: 11.5, formatter: p => BESS_BASE[cc[p.dataIndex]] == null ? 'n/a' : fmt(fleetAt(cc[p.dataIndex], state.year), 1) } }]
     });
     const tp = sites.filter(o => o.year > Y0).sort((a, b) => b.mw - a.mw).slice(0, 12);
@@ -940,11 +965,11 @@ function storage() {
     const top = cs.map(c => ({ c, v: pshGW(c, true) })).sort((a, b) => b.v - a.v)[0];
     stKpis([['Pumped storage on the map', fmt(gw(pp.reduce((a, o) => a + o.mw, 0)), 1), 'GW', `${pp.length} plants`], ['Large reservoir / river hydro', fmt(gw(rr.reduce((a, o) => a + o.mw, 0)), 1), 'GW', `${rr.length} plants`],
       ['National hydro capacity', fmt(cap, 1), 'GW', 'all sizes, Ember 2025'], ['Hydro share of electricity', tt ? fmt(g / tt * 100, 1) : '–', '%', top && top.v > 0 ? `${cname(top.c)} has the most pumped storage` : fmt(g, 1) + ' TWh in 2025']]);
-    const cc = cs.filter(c => pshGW(c, true) + pshGW(c, false) > 0).sort((a, b) => pshGW(b, true) + pshGW(b, false) - pshGW(a, true) - pshGW(a, false));
+    const cc = ctxCodes().filter(c => pshGW(c, true) + pshGW(c, false) > 0).sort((a, b) => pshGW(b, true) + pshGW(b, false) - pshGW(a, true) - pshGW(a, false));
     set('c-pshcountry', {
       tooltip: itemTip(p => cc[p.dataIndex], p => `${p.seriesName}: <b>${fmt(p.value, 2)} GW</b>`), legend: legend({ type: 'plain' }), grid: { left: 108, right: 46, top: 36, bottom: 6 }, xAxis: valAx({ show: false }), yAxis: catAx(cc.map(cname), { inverse: true, axisLine: { show: false } }),
-      series: [{ name: 'Pumped storage', type: 'bar', stack: 'h', barMaxWidth: 16, itemStyle: { color: C.hydro, borderColor: C.surface, borderWidth: 1.5 }, data: cc.map(c => +pshGW(c, true).toFixed(2)) },
-        { name: 'Large reservoir / river hydro', type: 'bar', stack: 'h', barMaxWidth: 16, itemStyle: { color: C.hydro, opacity: .42, borderColor: C.surface, borderWidth: 1.5 }, data: cc.map(c => +pshGW(c, false).toFixed(2)), label: { show: true, position: 'right', color: C.ink2, fontSize: 11.5, formatter: p => fmt(pshGW(cc[p.dataIndex], true) + pshGW(cc[p.dataIndex], false), 1) } }]
+      series: [{ name: 'Pumped storage', type: 'bar', stack: 'h', barMaxWidth: 16, itemStyle: { color: C.hydro }, data: cc.map(c => pt(+pshGW(c, true).toFixed(2), c, C.hydro)) },
+        { name: 'Large reservoir / river hydro', type: 'bar', stack: 'h', barMaxWidth: 16, itemStyle: { color: C.hydro, opacity: 0.42 }, data: cc.map(c => pt(+pshGW(c, false).toFixed(2), c, C.hydro, .42)), label: { show: true, position: 'right', color: C.ink2, fontSize: 11.5, formatter: p => fmt(pshGW(cc[p.dataIndex], true) + pshGW(cc[p.dataIndex], false), 1) } }]
     });
     const tp = pp.sort((a, b) => b.mw - a.mw);
     set('c-pshtop', {
@@ -953,19 +978,19 @@ function storage() {
     });
     chart('c-pshtop').off('click').on('click', p => { if (p.data && p.data.id) openObj(p.data.id); });
   } else {
-    const rows = cs.map(c => ({ c, b: fleetAt(c, state.year), p: pshGW(c, true) })).filter(r => r.b + r.p > 0.005).sort((a, b) => (b.b + b.p) - (a.b + a.p));
+    const rows = ctxCodes().map(c => ({ c, b: fleetAt(c, state.year), p: pshGW(c, true) })).filter(r => r.b + r.p > 0.005).sort((a, b) => (b.b + b.p) - (a.b + a.p));
     const tb = rows.reduce((a, r) => a + r.b, 0), tp = rows.reduce((a, r) => a + r.p, 0);
     stKpis([[`Batteries, ${state.year}`, fmt(tb, 1), 'GW', 'national fleet + large sites'], ['Pumped hydro', fmt(tp, 1), 'GW', 'large plants on the map'], ['Together', fmt(tb + tp, 1), 'GW', 'fast + long-duration storage'], ['Battery share', tb + tp ? fmt(tb / (tb + tp) * 100, 0) : '–', '%', 'of the combined GW']]);
     $('st-cmp-sub').textContent = `GW in ${state.year}.`;
     set('c-stcmp', {
       tooltip: itemTip(p => rows[p.dataIndex].c, p => `${p.seriesName}: <b>${fmt(p.value, 2)} GW</b>`), legend: legend({ type: 'plain' }), grid: { left: 108, right: 46, top: 36, bottom: 6 }, xAxis: valAx({ show: false }), yAxis: catAx(rows.map(r => cname(r.c)), { inverse: true, axisLine: { show: false } }),
-      series: [{ name: 'Batteries', type: 'bar', stack: 's', barMaxWidth: 16, itemStyle: { color: C.bess, borderColor: C.surface, borderWidth: 1.5 }, data: rows.map(r => +r.b.toFixed(2)) },
-        { name: 'Pumped hydro', type: 'bar', stack: 's', barMaxWidth: 16, itemStyle: { color: C.hydro, borderColor: C.surface, borderWidth: 1.5 }, data: rows.map(r => +r.p.toFixed(2)), label: { show: true, position: 'right', color: C.ink2, fontSize: 11.5, formatter: p => fmt(rows[p.dataIndex].b + rows[p.dataIndex].p, 1) } }]
+      series: [{ name: 'Batteries', type: 'bar', stack: 's', barMaxWidth: 16, itemStyle: { color: C.bess }, data: rows.map(r => pt(+r.b.toFixed(2), r.c, C.bess)) },
+        { name: 'Pumped hydro', type: 'bar', stack: 's', barMaxWidth: 16, itemStyle: { color: C.hydro }, data: rows.map(r => pt(+r.p.toFixed(2), r.c, C.hydro)), label: { show: true, position: 'right', color: C.ink2, fontSize: 11.5, formatter: p => fmt(rows[p.dataIndex].b + rows[p.dataIndex].p, 1) } }]
     });
     const sh = rows.map(r => ({ c: r.c, v: r.b / (r.b + r.p) * 100 })).sort((a, b) => b.v - a.v);
     set('c-stshare', {
       tooltip: itemTip(p => sh[p.dataIndex].c, p => `Battery share: <b>${fmt(p.value, 0)} %</b>`), grid: { left: 108, right: 46, top: 6, bottom: 6 }, xAxis: valAx({ show: false, max: 100 }), yAxis: catAx(sh.map(x => cname(x.c)), { inverse: true, axisLine: { show: false } }),
-      series: [{ type: 'bar', barMaxWidth: 16, data: sh.map(x => +x.v.toFixed(0)), itemStyle: { color: C.bess, borderRadius: [0, 4, 4, 0] }, label: endLabel(p => p.value + '%') }]
+      series: [{ type: 'bar', barMaxWidth: 16, data: sh.map(x => ({ value: +x.v.toFixed(0), itemStyle: { color: C.bess, opacity: dimOp(x.c), borderRadius: [0, 4, 4, 0] } })), label: endLabel(p => p.value + '%') }]
     });
   }
 }
