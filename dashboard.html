@@ -262,13 +262,35 @@
     <p class="scope" style="margin-top:12px;max-width:110ch">Onshore capacity is estimated as national wind capacity (Ember, 2025) minus the offshore farms operating on the map, so it is approximate. The dataset has no onshore pipeline or yearly onshore additions, so future years show offshore additions only; Poland is the exception for regional onshore detail.</p>
   </section>
 
-  <section class="sec" data-tab="storage">
-    <div class="sec-head"><h2>Storage &amp; flexibility</h2><p>Batteries combine the approximate national fleet with the large sites (≥ 200 MW) planned after 2026; scatter and plant charts show map sites only. Germany's fleet includes home batteries; Norway has no data.</p></div>
-    <div class="grid g3">
-      <div class="card"><div class="card-h"><div><h3>Battery storage by country</h3><div class="sub">Approx. national fleet (all sizes, 2026) plus large sites planned later.</div></div><span class="seg" id="seg-bess"><button data-v="gw" class="on">GW</button><button data-v="gwh" title="Large map sites only">GWh</button></span></div><div id="c-bess" class="chart"></div></div>
-      <div class="card"><div class="card-h"><div><h3>Battery power vs. energy</h3><div class="sub">Distance from the origin ≈ duration. Click for details.</div></div></div><div id="c-bessscatter" class="chart"></div></div>
-      <div class="card"><div class="card-h"><div><h3>Hydro &amp; conventional plants</h3><div class="sub">GW in the filtered set.</div></div></div><div id="c-conv" class="chart"></div></div>
+  <section class="sec" data-tab="storage" id="sec-storage">
+    <div class="sec-head" style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap"><div><h2>Storage</h2><p id="st-desc"></p></div>
+      <span class="seg" id="seg-st" role="group" aria-label="Storage type"><button data-v="bat" class="on">Batteries</button><button data-v="psh">Pumped hydro</button><button data-v="cmp">Batteries vs. pumped hydro</button></span></div>
+    <div class="kpis" id="st-kpis" style="margin-bottom:12px"></div>
+    <div class="card" style="margin-bottom:12px"><div class="card-h"><div><h3 id="st-grid-title"></h3><div class="sub" id="st-grid-sub"></div></div></div><div class="tablewrap" style="max-height:none"><table class="mtbl" id="st-grid"></table></div></div>
+    <div data-st="bat">
+      <div class="grid g2" style="margin-bottom:12px">
+        <div class="card"><div class="card-h"><div><h3>Battery fleet build-out (GW)</h3><div class="sub">Total installed at the end of each year: national fleet at end of 2025 plus large sites commissioned since.</div></div></div><div id="c-stfleet" class="chart"></div></div>
+        <div class="card"><div class="card-h"><div><h3>Large sites commissioned per year</h3><div class="sub">GW of new large battery sites (≥ 200 MW) in each year. Hover for GWh and project count.</div></div></div><div id="c-stadd" class="chart"></div></div>
+      </div>
+      <div class="grid g3">
+        <div class="card"><div class="card-h"><div><h3>Fleet by country</h3><div class="sub">Selected year, GW. Light = national fleet end of 2025, solid = large sites since.</div></div></div><div id="c-bess" class="chart"></div></div>
+        <div class="card"><div class="card-h"><div><h3>Largest battery projects</h3><div class="sub">Top 12 in the filter. Click for details.</div></div></div><div id="c-sttop" class="chart"></div></div>
+        <div class="card"><div class="card-h"><div><h3>Power vs. energy</h3><div class="sub">Dotted lines show 1, 2 and 4 hour systems. Click a dot for details.</div></div></div><div id="c-bessscatter" class="chart"></div></div>
+      </div>
     </div>
+    <div data-st="psh">
+      <div class="grid g2">
+        <div class="card"><div class="card-h"><div><h3>Pumped storage and large hydro by country</h3><div class="sub">GW of plants on the map (large plants only).</div></div></div><div id="c-pshcountry" class="chart"></div></div>
+        <div class="card"><div class="card-h"><div><h3>Largest pumped-storage plants</h3><div class="sub">Click for details.</div></div></div><div id="c-pshtop" class="chart"></div></div>
+      </div>
+    </div>
+    <div data-st="cmp">
+      <div class="grid g2">
+        <div class="card"><div class="card-h"><div><h3>Batteries and pumped hydro by country</h3><div class="sub" id="st-cmp-sub"></div></div></div><div id="c-stcmp" class="chart"></div></div>
+        <div class="card"><div class="card-h"><div><h3>Battery share of fast storage</h3><div class="sub">Batteries as a share of batteries plus pumped hydro (GW).</div></div></div><div id="c-stshare" class="chart"></div></div>
+      </div>
+    </div>
+    <p class="scope" style="margin-top:12px;max-width:110ch" id="st-note"></p>
   </section>
 
   <section class="sec" data-tab="objects">
@@ -348,9 +370,12 @@ const Y0 = 2025, Y1 = 2036;
 // Germany includes home batteries. Norway: no data collected. Large map sites that are already operating are part of these totals.
 const BESS_BASE = { PL: 0.9, DE: 17.9, UK: 8.5, NL: 1.4, BE: 0.55, DK: 0.1, NO: null, SE: 0.75, FI: 1.0, BALT: 0.7 };
 const BESS_BASE_YEAR = 2026;
+// National fleet at the end of 2025 (est.): the ~2026 figure minus the large map sites commissioned in 2026
+const bessSites = c => OBJ.filter(o => o.country === c && o.type === 'bess');
+function base25(c) { return BESS_BASE[c] == null ? null : Math.max(0, BESS_BASE[c] - gw(bessSites(c).filter(o => o.year > Y0 && o.year <= BESS_BASE_YEAR).reduce((a, o) => a + o.mw, 0))); }
 function bessSplit(c) {
-  const add = OBJ.filter(o => o.country === c && o.type === 'bess' && o.year > BESS_BASE_YEAR && inYear(o));
-  return { base: state.mode === 'cum' && BESS_BASE[c] != null ? BESS_BASE[c] : 0, add: gw(add.reduce((a, o) => a + o.mw, 0)), n: add.length };
+  const add = OBJ.filter(o => o.country === c && o.type === 'bess' && o.year > Y0 && inYear(o));
+  return { base: state.mode === 'cum' ? (base25(c) || 0) : 0, add: gw(add.reduce((a, o) => a + o.mw, 0)), n: add.length };
 }
 const S = COUNTRY_STATS;
 
@@ -383,7 +408,7 @@ push(OFFSHORE_FARMS, 'offshore'); push(BESS_NUCLEAR_ITEMS); push(GAS_PLANTS, 'ga
 OBJ.forEach(o => { o.year = Math.max(Y0, Math.min(Y1, o.year)); });
 
 // ---------------------------------------------------------------- state & helpers
-const state = { countries: new Set(CODES), types: new Set(Object.keys(TYPES)), year: Y1, from: null, mode: 'cum', matrix: 'share', wt: 'off', metric: 'gen', scale: 'abs', byc: 'gw', voiv: 'pv', pipe: 'year', solar: 'cap', bess: 'gw', q: '', sort: ['mw', -1] };
+const state = { countries: new Set(CODES), types: new Set(Object.keys(TYPES)), year: Y1, from: null, mode: 'cum', matrix: 'share', wt: 'off', st: 'bat', metric: 'gen', scale: 'abs', byc: 'gw', voiv: 'pv', pipe: 'year', solar: 'cap', bess: 'gw', q: '', sort: ['mw', -1] };
 const $ = id => document.getElementById(id);
 const fmt = (v, d = 0) => v == null || isNaN(v) ? '–' : v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
 const gw = mw => mw / 1000;
@@ -473,7 +498,7 @@ function kpis() {
   const items = [
     ['Objects on the map', fmt(selected().length), '', state.mode === 'cum' ? `up to ${state.year}` : periodText().replace('built ', '')],
     ['Offshore wind', fmt(sumT('offshore'), 1), 'GW', nFarms + (nFarms === 1 ? ' farm' : ' farms')],
-    ['Battery storage', fmt(cs.reduce((a, c) => { const s = bessSplit(c); return a + s.base + s.add; }, 0), 1), 'GW', state.mode === 'cum' ? `national fleet ~${fmt(cs.reduce((a, c) => a + (BESS_BASE[c] || 0), 0), 1)} GW (2026) + ${fmt(cs.reduce((a, c) => a + bessSplit(c).add, 0), 1)} GW large sites planned` : `large sites added: ${fmt(cs.reduce((a, c) => a + bessSplit(c).add, 0), 1)} GW`],
+    ['Battery storage', fmt(cs.reduce((a, c) => { const s = bessSplit(c); return a + s.base + s.add; }, 0), 1), 'GW', state.mode === 'cum' ? `national fleet ~${fmt(cs.reduce((a, c) => a + (base25(c) || 0), 0), 1)} GW (end 2025) + ${fmt(cs.reduce((a, c) => a + bessSplit(c).add, 0), 1)} GW large sites since` : `large sites added: ${fmt(cs.reduce((a, c) => a + bessSplit(c).add, 0), 1)} GW`],
     ['Gas, coal and nuclear', fmt(sumT('gas') + sumT('coal') + sumT('nuclear'), 1), 'GW', `gas ${fmt(sumT('gas'), 1)} · coal ${fmt(sumT('coal'), 1)} · nuclear ${fmt(sumT('nuclear'), 1)}`],
     ['Generation, 2025', fmt(gen), 'TWh', 'national statistics'],
     ['Renewable share', gen ? fmt(ren / gen * 100) : '–', '%', 'of domestic generation, 2025'],
@@ -799,48 +824,149 @@ function wind() {
   }
 }
 
-// ---------------------------------------------------------------- storage & conventional
-function storage() {
-  const pool = OBJ.filter(o => state.countries.has(o.country) && o.type === 'bess' && inYear(o));
-  const gwMode = state.bess === 'gw';
-  let cs, series, tooltipFn;
-  if (gwMode) {
-    cs = CODES.filter(c => state.countries.has(c)).filter(c => { const s = bessSplit(c); return s.base + s.add > 0 || BESS_BASE[c] == null; });
-    const tot = c => { const s = bessSplit(c); return s.base + s.add; };
-    cs.sort((a, b) => tot(b) - tot(a));
-    series = [
-      { name: 'National fleet ~2026', type: 'bar', stack: 'b', barMaxWidth: 16, itemStyle: { color: C.bess, opacity: .42, borderColor: C.surface, borderWidth: 1.5 }, data: cs.map(c => +bessSplit(c).base.toFixed(2)) },
-      { name: 'Large sites added later', type: 'bar', stack: 'b', barMaxWidth: 16, itemStyle: { color: C.bess, borderColor: C.surface, borderWidth: 1.5 }, data: cs.map(c => +bessSplit(c).add.toFixed(2)),
-        label: { show: true, position: 'right', color: C.ink2, fontSize: 11.5, formatter: p => { const s = bessSplit(cs[p.dataIndex]); const t = s.base + s.add; return BESS_BASE[cs[p.dataIndex]] == null && state.mode === 'cum' ? 'n/a baseline' : fmt(t, 1); } } }
-    ];
+// ---------------------------------------------------------------- storage
+const isPsh = o => o.type === 'hydro' && /pump/i.test(o.fuel + ' ' + o.name);
+const pshGW = (c, psh) => gw(OBJ.filter(o => o.country === c && o.type === 'hydro' && isPsh(o) === psh).reduce((a, o) => a + o.mw, 0));
+const pshN = (c, psh) => OBJ.filter(o => o.country === c && o.type === 'hydro' && isPsh(o) === psh).length;
+const fleetAt = (c, y) => (base25(c) || 0) + gw(bessSites(c).filter(o => o.year > Y0 && o.year <= y).reduce((a, o) => a + o.mw, 0));
+const batLast = () => Math.max(Y0 + 1, ...OBJ.filter(o => o.type === 'bess').map(o => o.year));
+const batAddYear = (c, y) => bessSites(c).filter(o => o.year === y);
+function stKpis(items) { $('st-kpis').innerHTML = items.map(([l, v, u, sub]) => `<div class="kpi"><div class="l">${l}</div><div class="v">${v}${u ? `<small>${u}</small>` : ''}</div><div class="s">${sub}</div></div>`).join(''); }
+function storageGrid(mode, cs) {
+  const years = []; for (let y = Y0 + 1; y <= (mode === 'bat' ? batLast() : Y1); y++) years.push(y);
+  const th = (t, x) => `<th style="text-align:right;${x || ''}">${t}</th>`;
+  const yh = y => `<th style="text-align:right;${y === state.year ? 'color:var(--ink);box-shadow:inset 0 -2px 0 var(--ink)' : ''}">${y}</th>`;
+  const tint = (v, col) => v > 0 ? `style="background:color-mix(in srgb, ${col} ${Math.min(55, 12 + v * 22)}%, transparent)"` : '';
+  const dash = '<td class="c" style="color:var(--ink2)">–</td>';
+  let head, body = '';
+  if (mode === 'bat') {
+    $('st-grid-title').textContent = 'Battery storage added per year (GW)';
+    $('st-grid-sub').textContent = 'Left: estimated national fleet at the end of 2025, all sizes. Then large sites (≥ 200 MW) commissioned each year. The selected year is underlined.';
+    head = `<tr><th>Country</th>${th('Fleet end 2025 (est.)', 'border-right:1px solid var(--hair2)')}${years.map(yh).join('')}${th('Added since 2025', 'border-left:1px solid var(--hair2)')}${th('Total end ' + years[years.length - 1])}${th('Large sites')}</tr>`;
+    const tot = { b: 0, add: 0, n: 0 }; years.forEach(y => tot[y] = 0);
+    cs.forEach(c => {
+      const b = base25(c), yr = years.map(y => gw(batAddYear(c, y).reduce((a, o) => a + o.mw, 0))), add = yr.reduce((a, v) => a + v, 0), n = bessSites(c).filter(o => o.year > Y0).length;
+      tot.b += b || 0; tot.add += add; tot.n += n; years.forEach((y, i) => tot[y] += yr[i]);
+      body += `<tr><td>${cname(c)}</td>${b == null ? '<td class="c" style="color:var(--ink2);border-right:1px solid var(--hair)" title="No national figure collected">n/a</td>' : `<td class="c" style="border-right:1px solid var(--hair)">${fmt(b, 1)}</td>`}${yr.map(v => v < 0.005 ? dash : `<td class="c" ${tint(v, C.bess)}>${fmt(v, 1)}</td>`).join('')}<td class="c" style="border-left:1px solid var(--hair);font-weight:600">${add < 0.005 ? '–' : fmt(add, 1)}</td><td class="c" style="font-weight:600">${fmt((b || 0) + add, 1)}${b == null ? '*' : ''}</td><td class="c">${n || '–'}</td></tr>`;
+    });
+    body += `<tr class="tot"><td>Total</td><td class="c" style="border-right:1px solid var(--hair)">${fmt(tot.b, 1)}</td>${years.map(y => `<td class="c">${fmt(tot[y], 1)}</td>`).join('')}<td class="c" style="border-left:1px solid var(--hair)">${fmt(tot.add, 1)}</td><td class="c">${fmt(tot.b + tot.add, 1)}</td><td class="c">${tot.n}</td></tr>`;
+    body += `<tr><td colspan="${years.length + 5}" class="scope" style="white-space:normal;padding-top:8px">* Norway has no national battery figure in the dataset, so its total counts large sites only. Germany's fleet includes home batteries. Fleet end 2025 = approximate 2026 national figure minus the large sites commissioned in 2026. The dataset has no large battery projects dated after ${years[years.length - 1]}, so later years add nothing.</td></tr>`;
+  } else if (mode === 'psh') {
+    $('st-grid-title').textContent = 'Pumped storage and hydro by country';
+    $('st-grid-sub').textContent = 'Large plants on the map (≥ 500 MW) next to national hydro statistics for 2025 (Ember). These plants already operate, so there is no build-out by year.';
+    head = `<tr><th>Country</th>${th('Pumped storage GW')}${th('Plants')}${th('Large reservoir / river hydro GW')}${th('Plants')}${th('National hydro GW', 'border-left:1px solid var(--hair2)')}${th('Hydro TWh')}${th('Share of electricity')}</tr>`;
+    const t = { p: 0, pn: 0, r: 0, rn: 0, cap: 0, g: 0, tot: 0 };
+    cs.forEach(c => {
+      const p = pshGW(c, true), r = pshGW(c, false), pn = pshN(c, true), rn = pshN(c, false), cap = agg([c], ['hydro'], 'cap'), g = agg([c], ['hydro'], 'gen'), tt = domTotal([c], 'gen');
+      t.p += p; t.pn += pn; t.r += r; t.rn += rn; t.cap += cap || 0; t.g += g || 0; t.tot += tt || 0;
+      body += `<tr><td>${cname(c)}</td>${p ? `<td class="c" ${tint(p, C.hydro)}>${fmt(p, 1)}</td>` : dash}<td class="c">${pn || '–'}</td>${r ? `<td class="c" ${tint(r / 2, C.hydro)}>${fmt(r, 1)}</td>` : dash}<td class="c">${rn || '–'}</td><td class="c" style="border-left:1px solid var(--hair)">${fmt(cap, 1)}</td><td class="c">${fmt(g, 1)}</td><td class="c">${tt ? fmt(g / tt * 100, 1) + ' %' : '–'}</td></tr>`;
+    });
+    body += `<tr class="tot"><td>Total</td><td class="c">${fmt(t.p, 1)}</td><td class="c">${t.pn}</td><td class="c">${fmt(t.r, 1)}</td><td class="c">${t.rn}</td><td class="c" style="border-left:1px solid var(--hair)">${fmt(t.cap, 1)}</td><td class="c">${fmt(t.g, 1)}</td><td class="c">${t.tot ? fmt(t.g / t.tot * 100, 1) + ' %' : '–'}</td></tr>`;
   } else {
-    cs = CODES.filter(c => pool.some(o => o.country === c));
-    const v = c => gw(pool.filter(o => o.country === c).reduce((a, o) => a + (o.mwh || 0), 0));
-    cs.sort((a, b) => v(b) - v(a));
-    series = [{ name: 'Large map sites', type: 'bar', barMaxWidth: 16, data: cs.map(c => +v(c).toFixed(2)), itemStyle: { color: C.bess, borderRadius: [0, 4, 4, 0] }, label: endLabel(p => fmt(p.value, 1)) }];
+    $('st-grid-title').textContent = `Batteries and pumped hydro by country, ${state.year} (GW)`;
+    $('st-grid-sub').textContent = 'Battery fleet in the selected year (national fleet plus large sites) next to the pumped-storage plants on the map. Batteries respond in milliseconds; pumped hydro stores for many hours.';
+    head = `<tr><th>Country</th>${th('Batteries')}${th('Pumped hydro')}${th('Total')}${th('Battery share')}</tr>`;
+    const t = { b: 0, p: 0 };
+    cs.forEach(c => {
+      const b = fleetAt(c, state.year), p = pshGW(c, true); t.b += b; t.p += p;
+      body += `<tr><td>${cname(c)}</td>${b > 0.005 ? `<td class="c" ${tint(b / 2, C.bess)}>${fmt(b, 1)}${BESS_BASE[c] == null ? '*' : ''}</td>` : dash}${p ? `<td class="c" ${tint(p, C.hydro)}>${fmt(p, 1)}</td>` : dash}<td class="c" style="font-weight:600">${fmt(b + p, 1)}</td><td class="c">${b + p > 0.005 ? fmt(b / (b + p) * 100, 0) + ' %' : '–'}</td></tr>`;
+    });
+    body += `<tr class="tot"><td>Total</td><td class="c">${fmt(t.b, 1)}</td><td class="c">${fmt(t.p, 1)}</td><td class="c">${fmt(t.b + t.p, 1)}</td><td class="c">${t.b + t.p ? fmt(t.b / (t.b + t.p) * 100, 0) + ' %' : '–'}</td></tr>`;
+    body += `<tr><td colspan="5" class="scope" style="white-space:normal;padding-top:8px">* No national battery figure for Norway; its row counts large sites only (none yet).</td></tr>`;
   }
-  const ord = cs;
-  set('c-bess', {
-    tooltip: itemTip(p => ord[p.dataIndex], p => gwMode ? `${p.seriesName}: <b>${fmt(p.value, 2)} GW</b>${BESS_BASE[ord[p.dataIndex]] == null ? '<br/>No national baseline collected' : ''}` : `Large map sites: <b>${fmt(p.value, 2)} GWh</b>`),
-    legend: gwMode ? legend({ type: 'plain', top: 0 }) : { show: false }, grid: { left: 108, right: 54, top: gwMode ? 46 : 6, bottom: 6 },
-    xAxis: valAx({ show: false }), yAxis: catAx(ord.map(cname), { inverse: true, axisLine: { show: false } }), series
-  });
-  const pts = pool.filter(o => o.mwh);
-  set('c-bessscatter', {
-    tooltip: tip({ formatter: p => `<b>${p.data.n}</b><br/>${fmt(p.value[0])} MW · ${fmt(p.value[1])} MWh<br/>${fmt(p.value[1] / p.value[0], 1)} h · ${p.data.y}` }),
-    grid: { left: 58, right: 14, top: 30, bottom: 38 },
-    xAxis: valAx({ name: 'Power (MW)', nameLocation: 'middle', nameGap: 26 }), yAxis: valAx({ name: 'Energy (MWh)', nameGap: 12 }),
-    series: [{ type: 'scatter', symbolSize: 11, data: pts.map(o => ({ value: [o.mw, o.mwh], n: o.name, y: o.year, id: o.id, itemStyle: { color: C.bess, opacity: .88, borderColor: C.surface, borderWidth: 1 } })) }]
-  });
-  chart('c-bessscatter').off('click').on('click', p => { if (p.data && p.data.id) openObj(p.data.id); });
-
-  const cp = OBJ.filter(o => state.countries.has(o.country) && ['hydro', 'gas', 'coal', 'nuclear'].includes(o.type) && inYear(o));
-  const cc = CODES.filter(c => cp.some(o => o.country === c)).sort((a, b) => cp.filter(o => o.country === b).reduce((s, o) => s + o.mw, 0) - cp.filter(o => o.country === a).reduce((s, o) => s + o.mw, 0));
-  set('c-conv', {
-    tooltip: itemTip(p => cc[p.dataIndex], p => `${p.seriesName}: <b>${fmt(p.value, 2)} GW</b>`), legend: legend(),
-    grid: { left: 108, right: 14, top: 36, bottom: 8 }, xAxis: valAx(), yAxis: catAx(cc.map(cname), { inverse: true }),
-    series: ['gas', 'coal', 'nuclear', 'hydro'].map(t => Object.assign({ name: TYPES[t].label, type: 'bar', stack: 'a', barMaxWidth: 16, data: cc.map(c => +gw(cp.filter(o => o.country === c && o.type === t).reduce((a, o) => a + o.mw, 0)).toFixed(2)) }, seg(tc(t))))
-  });
+  $('st-grid').innerHTML = `<thead>${head}</thead><tbody>${body || '<tr><td class="empty" colspan="14">No countries selected</td></tr>'}</tbody>`;
+}
+function storage() {
+  const mode = state.st, cs = CODES.filter(c => state.countries.has(c));
+  document.querySelectorAll('[data-st]').forEach(el => { el.hidden = el.dataset.st !== mode; });
+  document.querySelectorAll('#seg-st button').forEach(b => b.classList.toggle('on', b.dataset.v === mode));
+  $('st-desc').textContent = mode === 'bat' ? 'Battery storage: the fleet today, what is being added each year and how long the large systems can discharge.' : mode === 'psh' ? 'Pumped-storage plants and large hydro: the long-duration storage that already exists.' : 'Fast batteries and long-duration pumped hydro, side by side.';
+  $('st-note').textContent = mode === 'bat' ? 'National fleet figures are approximate (trade-press and market trackers, sources differ); Germany includes home batteries and Norway has no figure. Individual sites are only included from 200 MW up. Capacities are nameplate power in GW; GWh is shown where the site has a published energy figure.'
+    : 'Only pumped-storage and hydro plants of 500 MW or more are on the map, so small plants are missing and the dataset has no pumped-storage projects after 2025. National hydro statistics come from Ember (2025), include all sizes and generally exclude pumped storage, so the two columns are not additive (Poland: 1.2 GW of pumped plants against 1.0 GW of national hydro).';
+  storageGrid(mode, cs);
+  const sites = OBJ.filter(o => o.type === 'bess' && state.countries.has(o.country));
+  const sel = sites.filter(o => o.year > Y0 && inYear(o));
+  if (mode === 'bat') {
+    const fleet = cs.reduce((a, c) => a + fleetAt(c, state.year), 0), add = gw(sel.reduce((a, o) => a + o.mw, 0)), wh = sel.filter(o => o.mwh), dur = wh.length ? wh.reduce((a, o) => a + o.mwh, 0) / wh.reduce((a, o) => a + o.mw, 0) : null;
+    const top = cs.map(c => ({ c, v: fleetAt(c, state.year) })).sort((a, b) => b.v - a.v)[0];
+    stKpis([[`Battery fleet, ${state.year}`, fmt(fleet, 1), 'GW', 'national fleet + large sites'], [state.mode === 'cum' ? `Large sites ${Y0 + 1}–${state.year}` : `Large sites added`, fmt(add, 1), 'GW', `${sel.length} projects`],
+      ['Energy of those sites', fmt(gw(wh.reduce((a, o) => a + o.mwh, 0)), 1), 'GWh', `${wh.length} with a published figure`], ['Average duration', dur ? fmt(dur, 1) : '–', 'h', top && top.v > 0 ? `${cname(top.c)} has the largest fleet (${fmt(top.v, 1)} GW)` : 'hours at full power']]);
+    const yrs = []; for (let y = Y0; y <= batLast(); y++) yrs.push(y);
+    const base = cs.reduce((a, c) => a + (base25(c) || 0), 0);
+    const addY = y => gw(sites.filter(o => o.year === y && o.year > Y0).reduce((a, o) => a + o.mw, 0));
+    let run = 0; const cum = yrs.map(y => (run += addY(y)));
+    const sy = yrs.indexOf(state.year);
+    set('c-stfleet', {
+      tooltip: axTip({ formatter: ps => `<b>${ps[0].axisValue}</b><br/>Fleet end 2025: <b>${fmt(base, 1)} GW</b><br/>Large sites since: <b>${fmt(cum[ps[0].dataIndex], 1)} GW</b><br/>Total: <b>${fmt(base + cum[ps[0].dataIndex], 1)} GW</b>` }),
+      legend: legend({ data: ['National fleet (end 2025)', 'Large sites added'] }), grid: { left: 44, right: 10, top: 36, bottom: 24 }, xAxis: catAx(yrs), yAxis: valAx(),
+      series: [{ name: 'National fleet (end 2025)', type: 'bar', stack: 'f', barMaxWidth: 26, itemStyle: { color: C.bess, opacity: .42, borderColor: C.surface, borderWidth: 1.5 }, data: yrs.map(() => +base.toFixed(2)) },
+        { name: 'Large sites added', type: 'bar', stack: 'f', barMaxWidth: 26, itemStyle: { color: C.bess, borderColor: C.surface, borderWidth: 1.5 }, data: cum.map(v => +v.toFixed(2)),
+          label: { show: true, position: 'top', color: C.ink2, fontSize: 11, formatter: p => fmt(base + cum[p.dataIndex], 0) },
+          markLine: sy >= 0 ? { symbol: 'none', silent: true, lineStyle: { color: C.ink2, type: 'dashed' }, label: { show: false }, data: [{ xAxis: sy }] } : undefined }]
+    });
+    const ay = yrs.slice(1);
+    set('c-stadd', {
+      tooltip: axTip({ formatter: ps => { const y = ps[0].axisValue, ss = sites.filter(o => o.year === +y); return `<b>${y}</b><br/>Added: <b>${fmt(gw(ss.reduce((a, o) => a + o.mw, 0)), 2)} GW</b> in ${ss.length} project${ss.length === 1 ? '' : 's'}<br/>Energy: ${fmt(gw(ss.reduce((a, o) => a + (o.mwh || 0), 0)), 1)} GWh (where known)`; } }),
+      grid: { left: 44, right: 10, top: 14, bottom: 24 }, xAxis: catAx(ay), yAxis: valAx(),
+      series: [{ type: 'bar', barMaxWidth: 26, data: ay.map(y => ({ value: +addY(y).toFixed(2), itemStyle: { color: C.bess, opacity: y === state.year ? 1 : .6, borderRadius: [4, 4, 0, 0] } })), label: { show: true, position: 'top', color: C.ink2, fontSize: 11, formatter: p => p.value ? fmt(p.value, 1) : '' } }]
+    });
+    const cc = cs.filter(c => fleetAt(c, state.year) > 0.005 || BESS_BASE[c] == null).sort((a, b) => fleetAt(b, state.year) - fleetAt(a, state.year));
+    set('c-bess', {
+      tooltip: itemTip(p => cc[p.dataIndex], p => `${p.seriesName}: <b>${fmt(p.value, 2)} GW</b>${BESS_BASE[cc[p.dataIndex]] == null ? '<br/>No national figure collected' : ''}`),
+      legend: legend({ type: 'plain' }), grid: { left: 108, right: 46, top: 36, bottom: 6 }, xAxis: valAx({ show: false }), yAxis: catAx(cc.map(cname), { inverse: true, axisLine: { show: false } }),
+      series: [{ name: 'Fleet end 2025', type: 'bar', stack: 'b', barMaxWidth: 16, itemStyle: { color: C.bess, opacity: .42, borderColor: C.surface, borderWidth: 1.5 }, data: cc.map(c => +(base25(c) || 0).toFixed(2)) },
+        { name: 'Large sites since', type: 'bar', stack: 'b', barMaxWidth: 16, itemStyle: { color: C.bess, borderColor: C.surface, borderWidth: 1.5 }, data: cc.map(c => +(fleetAt(c, state.year) - (base25(c) || 0)).toFixed(2)),
+          label: { show: true, position: 'right', color: C.ink2, fontSize: 11.5, formatter: p => BESS_BASE[cc[p.dataIndex]] == null ? 'n/a' : fmt(fleetAt(cc[p.dataIndex], state.year), 1) } }]
+    });
+    const tp = sites.filter(o => o.year > Y0).sort((a, b) => b.mw - a.mw).slice(0, 12);
+    set('c-sttop', {
+      tooltip: itemTip(p => tp[p.dataIndex].name, p => `${cname(tp[p.dataIndex].country)} · ${tp[p.dataIndex].year}<br/><b>${fmt(p.value)} MW</b>${tp[p.dataIndex].mwh ? ' · ' + fmt(tp[p.dataIndex].mwh) + ' MWh' : ''}`),
+      grid: { left: 150, right: 110, top: 6, bottom: 6 }, xAxis: valAx({ show: false }), yAxis: catAx(tp.map(o => o.name.replace(/^BESS |^GigaBattery /, '').replace(/ \([A-Z]{2}\)/, '')), { inverse: true, axisLine: { show: false } }),
+      series: [{ type: 'bar', barMaxWidth: 14, data: tp.map(o => ({ value: o.mw, id: o.id, itemStyle: { color: C.bess, opacity: inYear(o) ? 1 : .35, borderRadius: [0, 4, 4, 0] } })), label: endLabel(p => fmt(p.value) + ' MW · ' + tp[p.dataIndex].year) }]
+    });
+    chart('c-sttop').off('click').on('click', p => { if (p.data && p.data.id) openObj(p.data.id); });
+    const pts = sites.filter(o => o.mwh), mx = Math.max(300, ...pts.map(o => o.mw)) * 1.1;
+    set('c-bessscatter', {
+      tooltip: tip({ formatter: p => p.data && p.data.n ? `<b>${p.data.n}</b><br/>${fmt(p.value[0])} MW · ${fmt(p.value[1])} MWh<br/>${fmt(p.value[1] / p.value[0], 1)} h · ${p.data.y}` : '' }),
+      grid: { left: 58, right: 14, top: 14, bottom: 38 }, xAxis: valAx({ name: 'Power (MW)', nameLocation: 'middle', nameGap: 26, max: Math.ceil(mx / 200) * 200 }), yAxis: valAx({ name: 'Energy (MWh)', nameGap: 12 }),
+      series: [1, 2, 4].map(h => ({ type: 'line', silent: true, symbol: 'none', lineStyle: { color: C.axis, type: 'dotted', width: 1 }, data: [[0, 0], [mx, mx * h]], endLabel: { show: true, formatter: h + ' h', color: C.ink2, fontSize: 11 }, tooltip: { show: false }, z: 1 }))
+        .concat([{ type: 'scatter', symbolSize: 11, z: 3, data: pts.map(o => ({ value: [o.mw, o.mwh], n: o.name, y: o.year, id: o.id, itemStyle: { color: C.bess, opacity: inYear(o) || o.year <= Y0 ? .9 : .3, borderColor: C.surface, borderWidth: 1 } })) }])
+    });
+    chart('c-bessscatter').off('click').on('click', p => { if (p.data && p.data.id) openObj(p.data.id); });
+  } else if (mode === 'psh') {
+    const ps = OBJ.filter(o => o.type === 'hydro' && state.countries.has(o.country)), pp = ps.filter(isPsh), rr = ps.filter(o => !isPsh(o));
+    const cap = agg(cs, ['hydro'], 'cap'), g = agg(cs, ['hydro'], 'gen'), tt = domTotal(cs, 'gen');
+    const top = cs.map(c => ({ c, v: pshGW(c, true) })).sort((a, b) => b.v - a.v)[0];
+    stKpis([['Pumped storage on the map', fmt(gw(pp.reduce((a, o) => a + o.mw, 0)), 1), 'GW', `${pp.length} plants`], ['Large reservoir / river hydro', fmt(gw(rr.reduce((a, o) => a + o.mw, 0)), 1), 'GW', `${rr.length} plants`],
+      ['National hydro capacity', fmt(cap, 1), 'GW', 'all sizes, Ember 2025'], ['Hydro share of electricity', tt ? fmt(g / tt * 100, 1) : '–', '%', top && top.v > 0 ? `${cname(top.c)} has the most pumped storage` : fmt(g, 1) + ' TWh in 2025']]);
+    const cc = cs.filter(c => pshGW(c, true) + pshGW(c, false) > 0).sort((a, b) => pshGW(b, true) + pshGW(b, false) - pshGW(a, true) - pshGW(a, false));
+    set('c-pshcountry', {
+      tooltip: itemTip(p => cc[p.dataIndex], p => `${p.seriesName}: <b>${fmt(p.value, 2)} GW</b>`), legend: legend({ type: 'plain' }), grid: { left: 108, right: 46, top: 36, bottom: 6 }, xAxis: valAx({ show: false }), yAxis: catAx(cc.map(cname), { inverse: true, axisLine: { show: false } }),
+      series: [{ name: 'Pumped storage', type: 'bar', stack: 'h', barMaxWidth: 16, itemStyle: { color: C.hydro, borderColor: C.surface, borderWidth: 1.5 }, data: cc.map(c => +pshGW(c, true).toFixed(2)) },
+        { name: 'Large reservoir / river hydro', type: 'bar', stack: 'h', barMaxWidth: 16, itemStyle: { color: C.hydro, opacity: .42, borderColor: C.surface, borderWidth: 1.5 }, data: cc.map(c => +pshGW(c, false).toFixed(2)), label: { show: true, position: 'right', color: C.ink2, fontSize: 11.5, formatter: p => fmt(pshGW(cc[p.dataIndex], true) + pshGW(cc[p.dataIndex], false), 1) } }]
+    });
+    const tp = pp.sort((a, b) => b.mw - a.mw);
+    set('c-pshtop', {
+      tooltip: itemTip(p => tp[p.dataIndex].name, p => `${cname(tp[p.dataIndex].country)}<br/><b>${fmt(p.value)} MW</b>`), grid: { left: 170, right: 60, top: 6, bottom: 6 }, xAxis: valAx({ show: false }), yAxis: catAx(tp.map(o => o.name.replace(/ \([A-Z]{2}\)| PSH/g, '').replace(/ \(.*\)/, '')), { inverse: true, axisLine: { show: false } }),
+      series: [{ type: 'bar', barMaxWidth: 14, data: tp.map(o => ({ value: o.mw, id: o.id })), itemStyle: { color: C.hydro, borderRadius: [0, 4, 4, 0] }, label: endLabel(p => fmt(p.value) + ' MW') }]
+    });
+    chart('c-pshtop').off('click').on('click', p => { if (p.data && p.data.id) openObj(p.data.id); });
+  } else {
+    const rows = cs.map(c => ({ c, b: fleetAt(c, state.year), p: pshGW(c, true) })).filter(r => r.b + r.p > 0.005).sort((a, b) => (b.b + b.p) - (a.b + a.p));
+    const tb = rows.reduce((a, r) => a + r.b, 0), tp = rows.reduce((a, r) => a + r.p, 0);
+    stKpis([[`Batteries, ${state.year}`, fmt(tb, 1), 'GW', 'national fleet + large sites'], ['Pumped hydro', fmt(tp, 1), 'GW', 'large plants on the map'], ['Together', fmt(tb + tp, 1), 'GW', 'fast + long-duration storage'], ['Battery share', tb + tp ? fmt(tb / (tb + tp) * 100, 0) : '–', '%', 'of the combined GW']]);
+    $('st-cmp-sub').textContent = `GW in ${state.year}.`;
+    set('c-stcmp', {
+      tooltip: itemTip(p => rows[p.dataIndex].c, p => `${p.seriesName}: <b>${fmt(p.value, 2)} GW</b>`), legend: legend({ type: 'plain' }), grid: { left: 108, right: 46, top: 36, bottom: 6 }, xAxis: valAx({ show: false }), yAxis: catAx(rows.map(r => cname(r.c)), { inverse: true, axisLine: { show: false } }),
+      series: [{ name: 'Batteries', type: 'bar', stack: 's', barMaxWidth: 16, itemStyle: { color: C.bess, borderColor: C.surface, borderWidth: 1.5 }, data: rows.map(r => +r.b.toFixed(2)) },
+        { name: 'Pumped hydro', type: 'bar', stack: 's', barMaxWidth: 16, itemStyle: { color: C.hydro, borderColor: C.surface, borderWidth: 1.5 }, data: rows.map(r => +r.p.toFixed(2)), label: { show: true, position: 'right', color: C.ink2, fontSize: 11.5, formatter: p => fmt(rows[p.dataIndex].b + rows[p.dataIndex].p, 1) } }]
+    });
+    const sh = rows.map(r => ({ c: r.c, v: r.b / (r.b + r.p) * 100 })).sort((a, b) => b.v - a.v);
+    set('c-stshare', {
+      tooltip: itemTip(p => sh[p.dataIndex].c, p => `Battery share: <b>${fmt(p.value, 0)} %</b>`), grid: { left: 108, right: 46, top: 6, bottom: 6 }, xAxis: valAx({ show: false, max: 100 }), yAxis: catAx(sh.map(x => cname(x.c)), { inverse: true, axisLine: { show: false } }),
+      series: [{ type: 'bar', barMaxWidth: 16, data: sh.map(x => +x.v.toFixed(0)), itemStyle: { color: C.bess, borderRadius: [0, 4, 4, 0] }, label: endLabel(p => p.value + '%') }]
+    });
+  }
 }
 
 // ---------------------------------------------------------------- table
@@ -902,7 +1028,7 @@ const TAB_INFO = {
   mix:       { name: 'Generation mix',  teaser: 'Where electricity comes from today, source by source' },
   solar:     { name: 'Solar',           teaser: 'How much solar each country has, and Poland by region' },
   wind:      { name: 'Wind',            teaser: 'Offshore wind pipeline, turbine suppliers and farm sizes' },
-  storage:   { name: 'Storage',         teaser: 'Batteries, hydro and conventional plants that balance the grid' },
+  storage:   { name: 'Storage',         teaser: 'Batteries and pumped hydro that balance the grid' },
   objects:   { name: 'All objects',     teaser: 'The full searchable list behind every chart' }
 };
 const TAB_ORDER = Object.keys(TAB_INFO);
@@ -985,11 +1111,20 @@ function insights(t) {
     const wg = agg(cs, ['wind'], 'gen'), wc = agg(cs, ['wind'], 'cap');
     if (gen) L.push(`All wind (onshore and offshore) supplied ${b(fmt(wg / gen * 100, 0) + ' %')} of generation in ${S.year}, from ${fmt(wc, 1)} GW at a ${fmt(wg / (wc * 8.76) * 100, 0)} % capacity factor.`);
   } else if (t === 'storage') {
-    const tot = cs.reduce((a, c) => { const s = bessSplit(c); return a + s.base + s.add; }, 0), add = cs.reduce((a, c) => a + bessSplit(c).add, 0);
-    L.push(state.mode === 'cum' ? `Battery storage is about ${b(fmt(tot, 1) + ' GW')} in ${names}: roughly ${fmt(tot - add, 1)} GW of national fleet today plus ${b(fmt(add, 1) + ' GW')} of large sites planned after 2026.` : `Large battery sites added in this period: ${b(fmt(add, 1) + ' GW')}.`);
-    const sites = OBJ.filter(o => o.type === 'bess' && o.mwh && state.countries.has(o.country) && inYear(o));
-    if (sites.length) L.push(`The ${sites.length} large sites on the map store on average ${b(fmt(sites.reduce((a, o) => a + o.mwh, 0) / sites.reduce((a, o) => a + o.mw, 0), 1) + ' hours')} of output, which lets them move midday solar and windy-hour power into the evening peak.`);
-    L.push('Hydro and pumped storage, and the gas, coal and nuclear plants in the third chart, provide the firm capacity that batteries and renewables lean on.');
+    const fl = cs.reduce((a, c) => a + fleetAt(c, state.year), 0), sites = OBJ.filter(o => o.type === 'bess' && o.year > Y0 && state.countries.has(o.country) && inYear(o)), add = gw(sites.reduce((a, o) => a + o.mw, 0));
+    const pg = cs.reduce((a, c) => a + pshGW(c, true), 0);
+    if (state.st === 'psh') {
+      L.push(`${b(fmt(pg, 1) + ' GW')} of pumped storage is on the map in ${names}, in ${OBJ.filter(isPsh).filter(o => state.countries.has(o.country)).length} plants.`);
+      L.push('Pumped hydro stores water uphill and releases it when needed. It is the oldest and largest form of grid storage, and the dataset has no new projects, so the fleet shown is what exists today.');
+    } else if (state.st === 'cmp') {
+      L.push(`In ${state.year} batteries total ${b(fmt(fl, 1) + ' GW')} against ${b(fmt(pg, 1) + ' GW')} of pumped hydro in ${names}.`);
+      L.push('Batteries discharge for about two hours; pumped hydro for many hours. Both are needed: batteries smooth the day, pumped hydro covers longer gaps.');
+    } else {
+      L.push(`Battery storage in ${names} is about ${b(fmt(fl, 1) + ' GW')} in ${state.year}${state.mode === 'cum' ? ` — ${b(fmt(add, 1) + ' GW')} of that from large sites commissioned since ${Y0}` : `; ${b(fmt(add, 1) + ' GW')} of large sites in this period`}.`);
+      const wh = sites.filter(o => o.mwh);
+      if (wh.length) L.push(`The ${wh.length} large sites with a published energy figure store on average ${b(fmt(wh.reduce((a, o) => a + o.mwh, 0) / wh.reduce((a, o) => a + o.mw, 0), 1) + ' hours')} of output, which moves midday solar and windy-hour power into the evening peak.`);
+      L.push('The table shows the end-2025 national fleet and the large sites added in each year; Norway has no national figure.');
+    }
   } else if (t === 'objects') {
     L.push(`${b(selected().length + ' objects')} match your filters. Click any row for details and a link to its place on the map; click a column header to sort.`);
   }
@@ -1060,7 +1195,7 @@ function init() {
   document.querySelectorAll('#seg-group button').forEach(b => b.onclick = () => { state.types = new Set(GROUPS[b.dataset.g]); refresh(); });
   $('year-range').oninput = e => { state.year = +e.target.value; state.from = null; refresh(); };
   document.querySelectorAll('#mode-seg button').forEach(b => b.onclick = () => { state.mode = b.dataset.m; state.from = null; refresh(); });
-  [['seg-bycountry', 'byc'], ['seg-metric', 'metric'], ['seg-scale', 'scale'], ['seg-voiv', 'voiv'], ['seg-pipe', 'pipe'], ['seg-solar', 'solar'], ['seg-bess', 'bess'], ['seg-matrix', 'matrix'], ['seg-wt', 'wt']].forEach(([id, k]) => segBind(id, k));
+  [['seg-bycountry', 'byc'], ['seg-metric', 'metric'], ['seg-scale', 'scale'], ['seg-voiv', 'voiv'], ['seg-pipe', 'pipe'], ['seg-solar', 'solar'], ['seg-st', 'st'], ['seg-matrix', 'matrix'], ['seg-wt', 'wt']].forEach(([id, k]) => segBind(id, k));
   $('reset-btn').onclick = () => { state.countries = new Set(CODES); state.types = new Set(Object.keys(TYPES)); state.year = Y1; state.from = null; state.mode = 'cum'; state.q = ''; $('q').value = ''; refresh(); };
   $('theme-btn').onclick = () => { theme = theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = theme; try { localStorage.setItem('dash-theme', theme); } catch (e) {} refresh(); };
   $('q').oninput = e => { state.q = e.target.value; table(); };
