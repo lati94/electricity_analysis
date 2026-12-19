@@ -1214,6 +1214,14 @@
         crossborder: { label: 'Cross-Border Interconnector', cls: 'bg-orange-500/20 text-orange-300 border-orange-500/40' }
       };
 
+      // Battery supplier / system integrator (BESS items only), shown the way turbine makers are shown for wind farms.
+      function batterySpec(item) {
+        if (item.type !== 'bess') return null;
+        const v = item.batteryBrand
+          ? `${item.batteryBrand}${item.batteryNote ? `<span class="block text-[10px] font-normal text-slate-400 mt-0.5">${item.batteryNote}</span>` : ''}`
+          : `n/a (not announced or not found)${item.batteryNote ? `<span class="block text-[10px] font-normal text-slate-400 mt-0.5">${item.batteryNote}</span>` : ''}`;
+        return { label: 'Battery supplier / integrator', value: v };
+      }
       function openDetailsPanel({ categoryKey, country, title, specs, desc, extraHtml = '' }) {
         const style = CATEGORY_STYLES[categoryKey] || CATEGORY_STYLES.pse400;
         const countryTag = country ? `[${country}] ` : '';
@@ -1737,6 +1745,7 @@
                <div class="text-[11px] text-slate-400">Commissioned: ${item.start}</div>`
             : `<div class="font-semibold text-emerald-300">[${countryCode}] ${item.name}</div>
                <div class="text-slate-200">Capacity: <strong>${item.power}</strong>${item.capacity && !item.capacity.startsWith('No ') ? ' / ' + item.capacity : ''}</div>
+               ${item.batteryBrand ? `<div class="text-[11px] text-slate-300">Batteries: ${item.batteryBrand}</div>` : ''}
                <div class="text-[11px] text-slate-400">Commissioned: ${item.start}</div>`;
 
           marker.bindTooltip(tooltipHtml, { direction: 'top', offset: [0, -12], className: 'energy-tooltip' });
@@ -1747,6 +1756,7 @@
               { label: 'Power', value: item.power },
               { label: item.type === 'nuclear' ? 'Configuration' : 'Capacity', value: item.capacity },
               { label: 'Investor', value: item.investor },
+              batterySpec(item),
               { label: 'Planned commissioning', value: item.start }
             ];
             openDetailsPanel({
@@ -2485,6 +2495,7 @@
                 { label: 'Power', value: item.power },
                 { label: 'Capacity', value: item.capacity },
                 { label: 'Operator', value: item.investor },
+                batterySpec(item),
                 { label: 'Status', value: item.start }
               ],
               desc: item.desc || ''

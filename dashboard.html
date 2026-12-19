@@ -281,6 +281,12 @@
         <div class="card"><div class="card-h"><div><h3>Power vs. energy</h3><div class="sub">Dotted lines show 1, 2 and 4 hour systems. Click a dot for details.</div></div></div><div id="c-bessscatter" class="chart"></div></div>
       </div>
     </div>
+    <div data-st="bat" style="margin-top:12px">
+      <div class="grid g2">
+        <div class="card"><div class="card-h"><div><h3>Battery suppliers</h3><div class="sub">GW of large sites (200 MW and up) by supplier or integrator, selected period. Grey = not announced.</div></div></div><div id="c-stbrand" class="chart"></div></div>
+        <div class="card"><div class="card-h"><div><h3>Who builds what</h3><div class="sub">GW of large sites by supplier and country. Hover a number for the projects.</div></div></div><div class="tablewrap" style="max-height:none"><table class="mtbl" id="st-brandtbl"></table></div></div>
+      </div>
+    </div>
     <div data-st="psh">
       <div class="grid g2">
         <div class="card"><div class="card-h"><div><h3>Pumped storage and large hydro by country</h3><div class="sub">GW of plants on the map (large plants only).</div></div></div><div id="c-pshcountry" class="chart"></div></div>
@@ -409,7 +415,7 @@ function push(arr, type) {
     if (t === 'hvdc') mw = num(x.power) || 0;
     OBJ.push({ id: x.id, name: x.name, country: x.country || 'PL', type: t, typeLabel: TYPES[t].label, mw: Math.round(mw || 0), mwh: t === 'bess' ? num(x.capacity) : null,
       year: x.horizonYear, investor: x.investor || 'n/a', status: x.start || '', fuel: x.fuel || '', desc: x.desc || '', power: x.power || '',
-      turbines: x.turbineCount || null, brand: x.turbineBrand || null, cluster: x.cluster || null, capacity: x.capacity || '' });
+      turbines: x.turbineCount || null, brand: x.turbineBrand || null, bbrand: x.batteryBrand || null, bnote: x.batteryNote || null, cluster: x.cluster || null, capacity: x.capacity || '' });
   });
 }
 push(OFFSHORE_FARMS, 'offshore'); push(BESS_NUCLEAR_ITEMS); push(GAS_PLANTS, 'gas'); push(COAL_PLANTS, 'coal'); push(HYDRO_PLANTS, 'hydro'); push(HVDC_CORRIDORS, 'hvdc');
@@ -970,6 +976,25 @@ function storage() {
         { name: 'Large sites since', type: 'bar', stack: 'b', barMaxWidth: 16, itemStyle: { color: C.bess }, data: cc.map(c => pt(+(fleetAt(c, state.year) - (baseSel(c) || 0)).toFixed(2), c, C.bess)),
           label: { show: true, position: 'right', color: C.ink2, fontSize: 11.5, formatter: p => BESS_BASE[cc[p.dataIndex]] == null ? 'n/a' : fmt(fleetAt(cc[p.dataIndex], state.year), 1) } }]
     });
+    const named = sites.filter(inYear), NA = 'Not announced';
+    const bf = o => (o.bbrand || NA).replace('Canadian Solar e-STORAGE', 'Canadian Solar').replace('Eco Stor (in-house, BYD-based)', 'Eco Stor (BYD-based)');
+    const bm = {}; named.forEach(o => { const k = bf(o); (bm[k] = bm[k] || []).push(o); });
+    const bl = Object.keys(bm).map(k => ({ k, gw: gw(bm[k].reduce((a, o) => a + o.mw, 0)), n: bm[k].length })).sort((a, b) => (a.k === NA) - (b.k === NA) || b.gw - a.gw);
+    $('c-stbrand').closest('.card').hidden = $('st-brandtbl').closest('.card').hidden = !bl.length;
+    if (bl.length) {
+      set('c-stbrand', {
+        tooltip: itemTip(p => bl[p.dataIndex].k, p => `<b>${fmt(p.value, 2)} GW</b> in ${bl[p.dataIndex].n} project${bl[p.dataIndex].n === 1 ? '' : 's'}<br/>${bm[bl[p.dataIndex].k].map(o => o.name.replace(/ \([A-Z]{2}\)/, '')).join(', ')}`),
+        grid: { left: 130, right: 54, top: 6, bottom: 6 }, xAxis: valAx({ show: false }), yAxis: catAx(bl.map(x => x.k), { inverse: true, axisLine: { show: false } }),
+        series: [{ type: 'bar', barMaxWidth: 16, data: bl.map(x => ({ value: +x.gw.toFixed(2), itemStyle: { color: x.k === NA ? C.other : C.bess, borderRadius: [0, 4, 4, 0] } })), label: endLabel(p => fmt(p.value, 1) + ' GW') }]
+      });
+      const bc = CODES.filter(c => named.some(o => o.country === c));
+      const th = t => `<th style="text-align:right">${t}</th>`;
+      let rows = '';
+      bl.forEach(x => {
+        rows += `<tr><td>${x.k}</td>${bc.map(c => { const l = bm[x.k].filter(o => o.country === c), v = gw(l.reduce((a, o) => a + o.mw, 0)); return v ? `<td class="c" title="${l.map(o => o.name.replace(/ \([A-Z]{2}\)/, '')).join(', ')}" style="background:color-mix(in srgb, ${x.k === NA ? C.other : C.bess} ${Math.min(55, 12 + v * 22)}%, transparent)">${fmt(v, 1)}</td>` : '<td class="c" style="color:var(--ink2)">–</td>'; }).join('')}<td class="c" style="font-weight:600">${fmt(x.gw, 1)}</td></tr>`;
+      });
+      $('st-brandtbl').innerHTML = `<thead><tr><th>Supplier</th>${bc.map(c => th(cname(c))).join('')}${th('Total')}</tr></thead><tbody>${rows}</tbody>`;
+    }
     const tp = sites.filter(o => o.year > Y0).sort((a, b) => b.mw - a.mw).slice(0, 12);
     set('c-sttop', {
       tooltip: itemTip(p => tp[p.dataIndex].name, p => `${cname(tp[p.dataIndex].country)} · ${tp[p.dataIndex].year}<br/><b>${fmt(p.value)} MW</b>${tp[p.dataIndex].mwh ? ' · ' + fmt(tp[p.dataIndex].mwh) + ' MWh' : ''}`),
@@ -1038,7 +1063,7 @@ function openObj(id) {
   $('d-title').textContent = o.name;
   const total = OBJ.filter(x => x.country === o.country && x.type === o.type && x.type !== 'hvdc').reduce((a, x) => a + x.mw, 0);
   const sp = [['Power', o.power || fmt(o.mw) + ' MW'], ['Capacity / config', o.capacity], ['Fuel / type', o.fuel], ['Investor / operator', o.investor], ['Start', o.status], ['Timeline year', o.year],
-    ['Turbines', o.turbines ? o.turbines + ' × ' + (o.brand || '') : o.brand], ['Cluster', o.cluster], ['Share of national ' + TYPES[o.type].label.toLowerCase(), o.type !== 'hvdc' && total ? fmt(o.mw / total * 100, 1) + ' % (all years)' : null]].filter(x => x[1]);
+    ['Turbines', o.turbines ? o.turbines + ' × ' + (o.brand || '') : o.brand], ...(o.type === 'bess' ? [['Battery supplier', (o.bbrand || 'n/a (not announced)') + (o.bnote ? ' · ' + o.bnote : '')]] : []), ['Cluster', o.cluster], ['Share of national ' + TYPES[o.type].label.toLowerCase(), o.type !== 'hvdc' && total ? fmt(o.mw / total * 100, 1) + ' % (all years)' : null]].filter(x => x[1]);
   $('d-body').innerHTML = `<div class="spec">${sp.map(([l, v]) => `<div><b>${l}</b>${v}</div>`).join('')}</div><p>${o.desc}</p><p><a class="btn solid" href="${mapHref({ focus: o.id })}">Show on the map →</a></p>`;
   $('drawer').classList.add('open');
 }
