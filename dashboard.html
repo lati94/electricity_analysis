@@ -3,9 +3,10 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Energy Analytics Dashboard | Baltic & North Sea countries</title>
+<title>Energy Analytics Dashboard | 22 European countries</title>
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
-<script src="data.js?v=pl2"></script>
+<script src="data.js?v=eu22b"></script>
+<script src="data_extra.js?v=eu22b"></script>
 <style>
   [hidden] { display: none !important; }
   /* One neutral scale + one colour per technology (defined in JS, identical on every chart). */
@@ -117,6 +118,7 @@
   .chart { width: 100%; height: 340px; }
   .chart.tall { height: 460px; }
   .chart.short { height: 290px; }
+  .chart.rows { height: 620px; }
   .tablewrap { max-height: 480px; overflow: auto; }
   table { width: 100%; border-collapse: collapse; font-size: 13px; }
   th { text-align: left; font-size: 12px; font-weight: 550; color: var(--ink2); padding: 8px 10px; border-bottom: 1px solid var(--hair2); cursor: pointer; white-space: nowrap; position: sticky; top: 0; background: var(--surface); }
@@ -193,8 +195,8 @@
   <section class="sec" data-tab="overview">
     <div class="sec-head"><h2>Build-out</h2><p>What is built when, from the map dataset. The technology chips above filter these two charts (the figure cards always show everything). Click a bar to jump to that year.</p></div>
     <div class="grid gw">
-      <div class="card"><div class="card-h"><div><h3>Capacity by commissioning year</h3><div class="sub">GW by technology. The dashed line marks the selected year.</div></div><span class="seg" id="seg-pipe"><button data-v="year" class="on">Per year</button><button data-v="cum">Cumulative</button></span></div><div id="c-pipeline" class="chart"></div></div>
-      <div class="card"><div class="card-h"><div><h3>Capacity by country</h3><div class="sub">Selected year and filters. Click a country to isolate it.</div></div><span class="seg" id="seg-bycountry"><button data-v="gw" class="on">GW</button><button data-v="n">Count</button></span></div><div id="c-bycountry" class="chart"></div></div>
+      <div class="card"><div class="card-h"><div><h3>Capacity by commissioning year</h3><div class="sub">GW by technology. "Per year" shows 2026 onwards; what already operates at the end of 2025 is the starting point of "Cumulative". The dashed line marks the selected year.</div></div><span class="seg" id="seg-pipe"><button data-v="year" class="on">Per year</button><button data-v="cum">Cumulative</button></span></div><div id="c-pipeline" class="chart"></div></div>
+      <div class="card"><div class="card-h"><div><h3>Capacity by country</h3><div class="sub">Selected year and filters. Click a country to isolate it.</div></div><span class="seg" id="seg-bycountry"><button data-v="gw" class="on">GW</button><button data-v="n">Count</button></span></div><div id="c-bycountry" class="chart rows"></div></div>
     </div>
   </section>
 
@@ -227,12 +229,15 @@
   <section class="sec" data-tab="solar" id="sec-solar">
     <div class="sec-head"><h2>Solar</h2><p>National statistics for every country, and the regional picture for Poland.</p></div>
     <div class="grid g2">
-      <div class="card"><div class="card-h"><div><h3>Solar by country</h3><div class="sub">Click a country to isolate it.</div></div><span class="seg" id="seg-solar"><button data-v="cap" class="on">GW</button><button data-v="gen">TWh</button><button data-v="cf">Cap. factor</button><button data-v="share">Share</button></span></div><div id="c-solar" class="chart"></div></div>
+      <div class="card"><div class="card-h"><div><h3>Solar by country</h3><div class="sub">Click a country to isolate it.</div></div><span class="seg" id="seg-solar"><button data-v="cap" class="on">GW</button><button data-v="gen">TWh</button><button data-v="cf">Cap. factor</button><button data-v="share">Share</button></span></div><div id="c-solar" class="chart rows"></div></div>
       <div class="card"><div class="card-h"><div><h3>Wind vs. solar capacity</h3><div class="sub">Bubble size = total domestic generation. Selected countries highlighted.</div></div></div><div id="c-windsolar" class="chart"></div></div>
     </div>
     <div class="grid g2" style="margin-top:12px">
+      <div class="card"><div class="card-h"><div><h3>Largest solar plants</h3><div class="sub">Top 15 utility-scale plants in the filter (MWp). Click for details and the panel supplier.</div></div></div><div id="c-solplants" class="chart tall"></div></div>
+      <div class="card"><div class="card-h"><div><h3>Solar panel suppliers</h3><div class="sub">GW of large plants by panel maker, selected period. Grey = not announced.</div></div></div><div id="c-solbrand" class="chart tall"></div></div>
+    </div>
+    <div class="grid" style="margin-top:12px">
       <div class="card"><div class="card-h"><div><h3>Poland: PV and onshore wind by voivodeship</h3><div class="sub">Installed MW (2026 estimates). Click a bar for details.</div></div><span class="seg" id="seg-voiv"><button data-v="pv" class="on">Sort by PV</button><button data-v="wind">Sort by wind</button></span></div><div id="c-voiv" class="chart tall"></div></div>
-      <div class="card"><div class="card-h"><div><h3>Poland: average output path</h3><div class="sub">Estimated average output (MW) in 2026, 2028 and at full build-out.</div></div></div><div id="c-voivavg" class="chart tall"></div></div>
     </div>
   </section>
 
@@ -256,10 +261,10 @@
     </div>
     <div class="grid g2" style="margin-top:12px">
       <div class="card"><div class="card-h"><div><h3>Farm size over time</h3><div class="sub">Filled = operating in 2025, ring = pipeline. Bubble size = turbine count where known.</div></div></div><div id="c-farmscatter" class="chart"></div></div>
-      <div class="card"><div class="card-h"><div><h3>Wind capacity factor</h3><div class="sub">Onshore + offshore combined, 2025.</div></div></div><div id="c-windcf" class="chart"></div></div>
+      <div class="card"><div class="card-h"><div><h3>Wind capacity factor</h3><div class="sub">Onshore + offshore combined, 2025.</div></div></div><div id="c-windcf" class="chart rows"></div></div>
     </div>
     </div>
-    <div class="grid g2" data-wt="on"><div class="card"><div class="card-h"><div><h3>Wind capacity factor</h3><div class="sub">Onshore + offshore combined, 2025 (the statistics do not split the two).</div></div></div><div id="c-windcf2" class="chart"></div></div></div>
+    <div class="grid g2" data-wt="on"><div class="card"><div class="card-h"><div><h3>Wind capacity factor</h3><div class="sub">Onshore + offshore combined, 2025 (the statistics do not split the two).</div></div></div><div id="c-windcf2" class="chart rows"></div></div></div>
     <p class="scope" data-wt="on all" style="margin-top:12px;max-width:110ch">Onshore capacity is estimated as national wind capacity (Ember, 2025) minus the offshore farms operating on the map, so it is approximate. The dataset has no onshore pipeline or yearly onshore additions, so future years show offshore additions only; Poland is the exception for regional onshore detail.</p>
   </section>
 
@@ -276,7 +281,7 @@
       </div>
       <div class="card" id="card-stoutlook" style="margin-bottom:12px"><div class="card-h"><div><h3>What analysts expect: grid-scale batteries today vs. around 2030</h3><div class="sub">Third-party forecasts for whole national markets, not the named sites on the map. The map covers only 34 sites of 200 MW and up, so the real build-out is much larger than the table above. Hover for source and definition.</div></div></div><div id="c-stoutlook" class="chart" style="height:250px"></div></div>
       <div class="grid g3">
-        <div class="card"><div class="card-h"><div><h3>Fleet by country</h3><div class="sub">Selected year, GW. Light = national fleet end of 2025, solid = large sites since.</div></div></div><div id="c-bess" class="chart"></div></div>
+        <div class="card"><div class="card-h"><div><h3>Fleet by country</h3><div class="sub">Selected year, GW. Light = national fleet end of 2025, solid = large sites since.</div></div></div><div id="c-bess" class="chart rows"></div></div>
         <div class="card"><div class="card-h"><div><h3>Largest battery projects</h3><div class="sub">Top 12 in the filter. Click for details.</div></div></div><div id="c-sttop" class="chart"></div></div>
         <div class="card"><div class="card-h"><div><h3>Power vs. energy</h3><div class="sub">Dotted lines show 1, 2 and 4 hour systems. Click a dot for details.</div></div></div><div id="c-bessscatter" class="chart"></div></div>
       </div>
@@ -289,14 +294,14 @@
     </div>
     <div data-st="psh">
       <div class="grid g2">
-        <div class="card"><div class="card-h"><div><h3>Pumped storage and large hydro by country</h3><div class="sub">GW of plants on the map (large plants only).</div></div></div><div id="c-pshcountry" class="chart"></div></div>
+        <div class="card"><div class="card-h"><div><h3>Pumped storage and large hydro by country</h3><div class="sub">GW of plants on the map (large plants only).</div></div></div><div id="c-pshcountry" class="chart rows"></div></div>
         <div class="card"><div class="card-h"><div><h3>Largest pumped-storage plants</h3><div class="sub">Click for details.</div></div></div><div id="c-pshtop" class="chart"></div></div>
       </div>
     </div>
     <div data-st="cmp">
       <div class="grid g2">
-        <div class="card"><div class="card-h"><div><h3>Batteries and pumped hydro by country</h3><div class="sub" id="st-cmp-sub"></div></div></div><div id="c-stcmp" class="chart"></div></div>
-        <div class="card"><div class="card-h"><div><h3>Battery share of fast storage</h3><div class="sub">Batteries as a share of batteries plus pumped hydro (GW).</div></div></div><div id="c-stshare" class="chart"></div></div>
+        <div class="card"><div class="card-h"><div><h3>Batteries and pumped hydro by country</h3><div class="sub" id="st-cmp-sub"></div></div></div><div id="c-stcmp" class="chart rows"></div></div>
+        <div class="card"><div class="card-h"><div><h3>Battery share of fast storage</h3><div class="sub">Batteries as a share of batteries plus pumped hydro (GW).</div></div></div><div id="c-stshare" class="chart rows"></div></div>
       </div>
     </div>
     <p class="scope" style="margin-top:12px;max-width:110ch" id="st-note"></p>
@@ -309,7 +314,7 @@
     <div class="card" style="margin-bottom:12px"><div class="card-h"><div><h3>Generation added and closed, year by year</h3><div class="sub">TWh per year. Solid bars above zero are new generation, hatched bars below zero are coal and nuclear that close. The diamond is the net result. Click a year to select it.</div></div></div><div id="c-olflow" class="chart tall"></div></div>
     <div class="grid g2" style="margin-bottom:12px">
       <div class="card"><div class="card-h"><div><h3>Capacity share vs. generation share</h3><div class="sub">Of everything added in the period: share of the GW and share of the TWh. Solar is a big slice of the GW and a small slice of the TWh.</div></div></div><div id="c-olshare" class="chart"></div></div>
-      <div class="card"><div class="card-h"><div><h3>By country</h3><div class="sub">TWh per year added and closed in the period. Selected countries highlighted.</div></div></div><div id="c-olcountry" class="chart" style="height:380px"></div></div>
+      <div class="card"><div class="card-h"><div><h3>By country</h3><div class="sub">TWh per year added and closed in the period. Selected countries highlighted.</div></div></div><div id="c-olcountry" class="chart rows"></div></div>
     </div>
     <div class="grid g2" style="margin-bottom:12px">
       <div class="card"><div class="card-h"><div><h3>What the electricity mix looks like</h3><div class="sub">National generation by source after each year's changes. Demand growth, imports and exports are not modelled.</div></div></div><div id="c-olmix" class="chart"></div></div>
@@ -360,7 +365,8 @@ if (!PAL[theme]) theme = 'dark';
 let C = PAL[theme];
 document.documentElement.dataset.theme = theme;
 
-const CN = { PL: 'Poland', DE: 'Germany', UK: 'United Kingdom', NL: 'Netherlands', BE: 'Belgium', DK: 'Denmark', NO: 'Norway', SE: 'Sweden', FI: 'Finland', BALT: 'Baltics' };
+const CN = { PL: 'Poland', DE: 'Germany', UK: 'United Kingdom', NL: 'Netherlands', BE: 'Belgium', DK: 'Denmark', NO: 'Norway', SE: 'Sweden', FI: 'Finland', BALT: 'Baltics',
+  FR: 'France', ES: 'Spain', PT: 'Portugal', IT: 'Italy', AT: 'Austria', HU: 'Hungary', RO: 'Romania', CZ: 'Czechia', BG: 'Bulgaria', GR: 'Greece', SK: 'Slovakia', HR: 'Croatia' };
 const CODES = Object.keys(CN);
 const TYPES = {
   offshore: { label: 'Offshore wind', key: 'wind' },
@@ -369,6 +375,7 @@ const TYPES = {
   gas:      { label: 'Gas', key: 'gas' },
   coal:     { label: 'Coal', key: 'coal' },
   hydro:    { label: 'Hydro / PSH', key: 'hydro' },
+  solar:    { label: 'Large solar', key: 'solar' },
   hvdc:     { label: 'HVDC line', key: 'hvdc' }
 };
 const tc = t => C[TYPES[t].key];
@@ -384,7 +391,7 @@ const SRC = [
   { id: 'other',   label: 'Other',   keys: ['otherFossil', 'otherRen'], ck: 'other' }
 ];
 const SOLAR = SRC[5];
-const GROUPS = { all: Object.keys(TYPES), ren: ['offshore', 'hydro'], conv: ['gas', 'coal', 'nuclear'] };
+const GROUPS = { all: Object.keys(TYPES), ren: ['offshore', 'hydro', 'solar'], conv: ['gas', 'coal', 'nuclear'] };
 const GROUP_SRC = { all: null, ren: ['hydro', 'wind', 'solar', 'bio'], conv: ['coal', 'gas', 'nuclear'] };
 function currentGroup() {
   for (const g of ['ren', 'conv']) { const l = GROUPS[g]; if (state.types.size === l.length && l.every(t => state.types.has(t))) return g; }
@@ -395,7 +402,7 @@ const srcList = () => { const g = GROUP_SRC[currentGroup()]; return g ? SRC.filt
 const Y0 = 2025, Y1 = 2036;
 // National battery fleet, all sizes, approx. 2026 status in GW (trade-press / market-tracker figures, sources differ).
 // Germany includes home batteries. Norway: no data collected. Large map sites that are already operating are part of these totals.
-const BESS_BASE = { PL: 0.9, DE: 17.9, UK: 8.5, NL: 1.4, BE: 0.55, DK: 0.1, NO: null, SE: 0.75, FI: 1.0, BALT: 0.7 };
+const BESS_BASE = { PL: 0.3, DE: 17.9, UK: 8.5, NL: 1.4, BE: 0.55, DK: 0.1, NO: null, SE: 0.75, FI: 1.0, BALT: 0.7 };
 const BESS_BASE_YEAR = 2026;
 // National fleet at the end of 2025 (est.): the ~2026 figure minus the large map sites commissioned in 2026
 const bessSites = c => OBJ.filter(o => o.country === c && o.type === 'bess');
@@ -433,10 +440,10 @@ function push(arr, type) {
     if (t === 'hvdc') mw = num(x.power) || 0;
     OBJ.push({ id: x.id, name: x.name, country: x.country || 'PL', type: t, typeLabel: TYPES[t].label, mw: Math.round(mw || 0), mwh: t === 'bess' ? num(x.capacity) : null,
       year: x.horizonYear, investor: x.investor || 'n/a', status: x.start || '', fuel: x.fuel || '', desc: x.desc || '', power: x.power || '',
-      turbines: x.turbineCount || null, brand: x.turbineBrand || null, bbrand: x.batteryBrand || null, bnote: x.batteryNote || null, bbuild: x.batteryBuilder || null, cluster: x.cluster || null, capacity: x.capacity || '' });
+      turbines: x.turbineCount || null, brand: x.turbineBrand || null, bbrand: x.batteryBrand || null, bnote: x.batteryNote || null, mbrand: x.moduleBrand || null, mnote: x.moduleNote || null, sbuild: x.builder || null, bbuild: x.batteryBuilder || null, cluster: x.cluster || null, capacity: x.capacity || '' });
   });
 }
-push(OFFSHORE_FARMS, 'offshore'); push(BESS_NUCLEAR_ITEMS); push(GAS_PLANTS, 'gas'); push(COAL_PLANTS, 'coal'); push(HYDRO_PLANTS, 'hydro'); push(HVDC_CORRIDORS, 'hvdc');
+push(OFFSHORE_FARMS, 'offshore'); push(BESS_NUCLEAR_ITEMS); push(GAS_PLANTS, 'gas'); push(COAL_PLANTS, 'coal'); push(HYDRO_PLANTS, 'hydro'); push(typeof SOLAR_PLANTS !== 'undefined' ? SOLAR_PLANTS : [], 'solar'); push(HVDC_CORRIDORS, 'hvdc');
 OBJ.forEach(o => { o.year = Math.max(Y0, Math.min(Y1, o.year)); });
 
 // ---------------------------------------------------------------- state & helpers
@@ -458,7 +465,7 @@ function set(id, opt) {
   chart(id).setOption(Object.assign({ backgroundColor: 'transparent', textStyle: { color: C.ink2, fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif', fontSize: 12 }, animationDuration: 400 }, opt), true);
 }
 const ax = (extra) => Object.assign({ axisLine: { show: false }, axisTick: { show: false }, axisLabel: { color: C.ink2, fontSize: 11.5 }, splitLine: { lineStyle: { color: C.grid } }, nameTextStyle: { color: C.ink2 } }, extra || {});
-const catAx = (data, extra) => Object.assign({ type: 'category', data, axisLine: { lineStyle: { color: C.axis } }, axisTick: { show: false }, axisLabel: { color: C.ink2, fontSize: 11.5 }, splitLine: { show: false } }, extra || {});
+const catAx = (data, extra) => Object.assign({ type: 'category', data, axisLine: { lineStyle: { color: C.axis } }, axisTick: { show: false }, axisLabel: { color: C.ink2, fontSize: 11.5, interval: 0 }, splitLine: { show: false } }, extra || {});
 const valAx = (extra) => Object.assign({ type: 'value' }, ax(extra));
 const legend = (extra) => Object.assign({ top: 0, left: 0, icon: 'roundRect', itemWidth: 10, itemHeight: 10, itemGap: 14, textStyle: { color: C.ink2, fontSize: 12 }, type: 'scroll' }, extra || {});
 const seg = (color) => ({ itemStyle: { color, borderColor: C.surface, borderWidth: 1.5 }, emphasis: { focus: 'series' } });
@@ -509,7 +516,7 @@ function syncFilterUi() {
   document.querySelectorAll('#mode-seg button').forEach(b => b.classList.toggle('on', b.dataset.m === state.mode));
   $('map-link').href = mapHref();
   // keep the URL shareable / reload-safe
-  try { const q = new URLSearchParams(); q.set('year', state.year); q.set('mode', state.mode); if (state.mode === 'new' && state.from) q.set('from', state.from); if (!allC()) q.set('country', selCountries().join(',')); if (state.types.size < 7) q.set('types', [...state.types].join(',')); history.replaceState(null, '', '?' + q.toString() + '#' + activeTab); } catch (e) {}
+  try { const q = new URLSearchParams(); q.set('year', state.year); q.set('mode', state.mode); if (state.mode === 'new' && state.from) q.set('from', state.from); if (!allC()) q.set('country', selCountries().join(',')); if (state.types.size < Object.keys(TYPES).length) q.set('types', [...state.types].join(',')); history.replaceState(null, '', '?' + q.toString() + '#' + activeTab); } catch (e) {}
 }
 function segBind(id, key) {
   document.querySelectorAll('#' + id + ' button').forEach(b => {
@@ -547,7 +554,7 @@ function kpis() {
 
 // ---------------------------------------------------------------- build-out
 function pipeline() {
-  const years = []; for (let y = Y0; y <= Y1; y++) years.push(y);
+  const years = []; for (let y = state.pipe === 'cum' ? Y0 : Y0 + 1; y <= Y1; y++) years.push(y);
   const pool = OBJ.filter(o => state.countries.has(o.country) && state.types.has(o.type) && o.type !== 'hvdc');
   const types = Object.keys(TYPES).filter(t => t !== 'hvdc' && state.types.has(t));
   const cumulative = state.pipe === 'cum';
@@ -702,6 +709,23 @@ function solar() {
   });
   chart('c-solar').off('click').on('click', p => { const r = ord[p.dataIndex]; if (r) isolate(r.c); });
 
+  { // large solar plants
+    const sp = selected().filter(o => o.type === 'solar');
+    const top = sp.slice().sort((a, b) => b.mw - a.mw).slice(0, 15);
+    set('c-solplants', {
+      tooltip: itemTip(p => top[p.dataIndex].name, p => `${cname(top[p.dataIndex].country)} · ${top[p.dataIndex].year}<br/><b>${fmt(p.value)} MWp</b>${top[p.dataIndex].mbrand ? '<br/>Panels: ' + top[p.dataIndex].mbrand : ''}`),
+      grid: { left: 190, right: 130, top: 6, bottom: 6 }, xAxis: valAx({ show: false }), yAxis: catAx(top.map(o => o.name.replace(/ \([A-Z]{2,4}\)/, '')), { inverse: true, axisLine: { show: false } }),
+      series: [{ type: 'bar', barMaxWidth: 14, data: top.map(o => ({ value: o.mw, id: o.id, itemStyle: { color: C.solar, borderRadius: [0, 4, 4, 0] } })), label: endLabel(p => fmt(p.value) + ' MWp · ' + top[p.dataIndex].year) }]
+    });
+    chart('c-solplants').off('click').on('click', p => { if (p.data && p.data.id) openObj(p.data.id); });
+    const by = {}; sp.forEach(o => { let k = (o.mbrand || 'Not announced').replace(/ \(.*\)$/, ''); if (/not (announced|named|confirmed|found|disclosed)|unknown|^n\/a/i.test(k)) k = 'Not announced'; if (k.length > 26) k = k.slice(0, 24) + '…'; by[k] = (by[k] || 0) + gw(o.mw); });
+    const bl = Object.entries(by).sort((a, b) => (a[0] === 'Not announced') - (b[0] === 'Not announced') || b[1] - a[1]).slice(0, 14);
+    set('c-solbrand', {
+      tooltip: axTip({ valueFormatter: v => fmt(v, 2) + ' GW' }),
+      grid: { left: 130, right: 60, top: 6, bottom: 6 }, xAxis: valAx({ show: false }), yAxis: catAx(bl.map(x => x[0]), { inverse: true, axisLine: { show: false } }),
+      series: [{ type: 'bar', barMaxWidth: 16, data: bl.map(x => ({ value: +x[1].toFixed(2), itemStyle: { color: x[0] === 'Not announced' ? C.other : C.solar, borderRadius: [0, 4, 4, 0] } })), label: endLabel(p => fmt(p.value, 1) + ' GW') }]
+    });
+  }
   const pts = CODES.map(c => ({ c, w: agg([c], ['wind'], 'cap') || 0, s: agg([c], ['solar'], 'cap') || 0, g: domTotal([c], 'gen') }));
   set('c-windsolar', {
     tooltip: itemTip(p => p.data.c, p => `Wind <b>${fmt(p.value[0], 1)} GW</b> · Solar <b>${fmt(p.value[1], 1)} GW</b>`),
@@ -723,14 +747,6 @@ function solar() {
   });
   chart('c-voiv').off('click').on('click', p => { const v = vs[p.dataIndex]; if (v) openVoiv(v); });
 
-  const va = vs.slice().sort((a, b) => b.avg[2] - a.avg[2]);
-  set('c-voivavg', {
-    tooltip: axTip({ valueFormatter: v => fmt(v) + ' MW' }),
-    legend: legend(), grid: { left: 140, right: 14, top: 36, bottom: 8 },
-    xAxis: valAx(), yAxis: catAx(va.map(v => v.name), { inverse: true, axisLine: { show: false } }),
-    series: [['2026', 0], ['2028', 1], ['Full build-out', 2]].map(([n, i]) => ({ name: n, type: 'bar', barMaxWidth: 8, itemStyle: { color: C.ord[i], borderRadius: [0, 3, 3, 0] }, data: va.map(v => v.avg[i]) }))
-  });
-  chart('c-voivavg').off('click').on('click', p => { const v = va[p.dataIndex]; if (v) openVoiv(v); });
 }
 
 // ---------------------------------------------------------------- wind
@@ -1081,14 +1097,14 @@ function openObj(id) {
   $('d-title').textContent = o.name;
   const total = OBJ.filter(x => x.country === o.country && x.type === o.type && x.type !== 'hvdc').reduce((a, x) => a + x.mw, 0);
   const sp = [['Power', o.power || fmt(o.mw) + ' MW'], ['Capacity / config', o.capacity], ['Fuel / type', o.fuel], ['Investor / operator', o.investor], ['Start', o.status], ['Timeline year', o.year],
-    ['Turbines', o.turbines ? o.turbines + ' × ' + (o.brand || '') : o.brand], ...(o.type === 'bess' ? [['Battery supplier', (o.bbrand || 'n/a (not announced)') + (o.bnote ? ' · ' + o.bnote : '')], ['Builder / EPC contractor', o.bbuild || 'n/a (not announced)']] : []), ['Cluster', o.cluster], ['Share of national ' + TYPES[o.type].label.toLowerCase(), o.type !== 'hvdc' && total ? fmt(o.mw / total * 100, 1) + ' % (all years)' : null]].filter(x => x[1]);
+    ['Turbines', o.turbines ? o.turbines + ' × ' + (o.brand || '') : o.brand], ...(o.type === 'bess' ? [['Battery supplier', (o.bbrand || 'n/a (not announced)') + (o.bnote ? ' · ' + o.bnote : '')], ['Builder / EPC contractor', o.bbuild || 'n/a (not announced)']] : []), ...(o.type === 'solar' ? [['Panel supplier', (o.mbrand || 'n/a (not announced)') + (o.mnote ? ' · ' + o.mnote : '')], ['Builder / EPC contractor', o.sbuild || 'n/a (not announced)']] : []), ['Cluster', o.cluster], ['Share of national ' + TYPES[o.type].label.toLowerCase(), o.type !== 'hvdc' && total ? fmt(o.mw / total * 100, 1) + ' % (all years)' : null]].filter(x => x[1]);
   $('d-body').innerHTML = `<div class="spec">${sp.map(([l, v]) => `<div><b>${l}</b>${v}</div>`).join('')}</div><p>${o.desc}</p><p><a class="btn solid" href="${mapHref({ focus: o.id })}">Show on the map →</a></p>`;
   $('drawer').classList.add('open');
 }
 function openVoiv(v) {
   $('d-tag').innerHTML = 'Poland · voivodeship';
   $('d-title').textContent = v.name;
-  $('d-body').innerHTML = `<div class="spec"><div><b>Onshore wind</b>${fmt(v.wind)} MW</div><div><b>Solar PV</b>${fmt(v.pv)} MW</div><div><b>Avg output 2026</b>${fmt(v.avg[0])} MW</div><div><b>Avg output 2028</b>${fmt(v.avg[1])} MW</div><div><b>Full build-out</b>${fmt(v.avg[2])} MW</div><div><b>PV : wind</b>${fmt(v.pv / v.wind, 2)}</div></div><p>${v.desc}</p><p><a class="btn solid" href="${mapHref({ country: 'PL' })}">Show Poland on the map →</a></p>`;
+  $('d-body').innerHTML = `<div class="spec"><div><b>Onshore wind</b>${fmt(v.wind)} MW</div><div><b>Solar PV</b>${fmt(v.pv)} MW</div><div><b>PV : wind</b>${fmt(v.pv / v.wind, 2)}</div></div><p>${v.desc}</p><p><a class="btn solid" href="${mapHref({ country: 'PL' })}">Show Poland on the map →</a></p>`;
   $('drawer').classList.add('open');
 }
 
@@ -1129,6 +1145,17 @@ const OL_GAS_CF = .40, OL_NUC_CF = .85;
 const OL_COAL = { DE: y => y <= 2030 ? 2 : 2.75, PL: y => y <= 2030 ? 1 : 1.8, NL: y => y === 2029 ? 9 : 0, DK: y => y === 2028 ? 9 : 0, FI: y => y === 2029 ? 9 : 0 };   // 9 = "all that is left"
 const OL_NUC = { BE: { 2035: 2.08 }, UK: { 2028: 2.33, 2030: 2.4 } };
 const OL_NUC_RET_CF = { UK: .70 };
+// countries added later bring their own parameters (data.js: COUNTRY_PARAMS)
+const OL_COAL_TXT = {}, OL_NUC_TXT = {};
+(typeof COUNTRY_PARAMS !== 'undefined' ? Object.entries(COUNTRY_PARAMS) : []).forEach(([c, p]) => {
+  if (p.bessBaseGW2026 !== undefined) BESS_BASE[c] = p.bessBaseGW2026;
+  OL_PV[c] = p.pvAddGW; OL_ON[c] = p.onshoreAddGW; OL_CF_OFF[c] = p.cfOffshore || .42; OL_CF_ON[c] = p.cfOnshore || .28;
+  const cc = p.coalClosuresGW || {}, nn = p.nuclearClosuresGW || {};
+  if (Object.keys(cc).length) OL_COAL[c] = y => +cc[y] || 0;
+  if (Object.keys(nn).length) OL_NUC[c] = Object.fromEntries(Object.entries(nn).map(([y, v]) => [+y, +v]));
+  const txt = o => Object.keys(o).length ? Object.entries(o).sort().map(([y, v]) => fmt(+v, 1) + ' GW in ' + y).join(', ') : null;
+  OL_COAL_TXT[c] = txt(cc); OL_NUC_TXT[c] = txt(nn);
+});
 const OL_YEARS = []; for (let y = Y0 + 1; y <= Y1; y++) OL_YEARS.push(y);
 const OL_TECH = [
   { id: 'off', label: 'Offshore wind', src: 'wind' }, { id: 'on', label: 'Onshore wind', src: 'wind' }, { id: 'sol', label: 'Solar', src: 'solar' },
@@ -1150,11 +1177,13 @@ function olModel() {
     m[c] = {};
     OL_YEARS.forEach(y => {
       const e = { a: {}, r: {} }, k = y <= 2030 ? 0 : 1;
-      const mapAdd = (type) => gw(OBJ.filter(o => o.country === c && o.type === type && o.year === y && o.year > Y0).reduce((a, o) => a + o.mw, 0));
+      // projects whose own start text puts them after 2036 (e.g. EPR2 reactors, first unit 2038) are kept on the map at 2036 but left out of the model
+      const late = o => { const ys = (o.status.match(/20\d\d/g) || []).map(Number); return ys.length && Math.min(...ys) > Y1; };
+      const mapAdd = (type) => gw(OBJ.filter(o => o.country === c && o.type === type && o.year === y && o.year > Y0 && !late(o)).reduce((a, o) => a + o.mw, 0));
       const put = (side, id, g, cf) => { e[side][id] = [olNum(g), olNum(g * cf * 8.76)]; };
-      put('a', 'off', mapAdd('offshore'), OL_CF_OFF[c]);
-      put('a', 'on', OL_ON[c][k] * pace, OL_CF_ON[c]);
-      put('a', 'sol', OL_PV[c][k] * pace, solCF);
+      put('a', 'off', mapAdd('offshore'), OL_CF_OFF[c] || .42);
+      put('a', 'on', (OL_ON[c] || [0, 0])[k] * pace, OL_CF_ON[c] || .28);
+      put('a', 'sol', (OL_PV[c] || [0, 0])[k] * pace, solCF);
       put('a', 'gas', mapAdd('gas'), OL_GAS_CF);
       put('a', 'nuc', mapAdd('nuclear'), OL_NUC_CF);
       // closures
@@ -1263,15 +1292,15 @@ function outlook() {
     const st = S.data[c] || {}, cap = st.coal && st.coal.cap, gn = st.coal && st.coal.gen;
     if (!cap) return;
     const cf = Math.min(.7, Math.max(.2, gn / cap / 8.76)), t = cf * 8.76, solCF = st.solar && st.solar.cap ? st.solar.gen / st.solar.cap / 8.76 : .1;
-    rb += `<tr style="opacity:${dimOp(c) < 1 ? .45 : 1}"><td>${cname(c)}</td><td class="c">${fmt(cf * 100, 0)} %</td><td class="c">${fmt(t, 1)}</td><td class="c" style="font-weight:600">${fmt(cf / solCF, 1)}</td><td class="c">${fmt(cf / OL_CF_ON[c], 1)}</td><td class="c">${fmt(cf / OL_CF_OFF[c], 1)}</td></tr>`;
+    rb += `<tr style="opacity:${dimOp(c) < 1 ? .45 : 1}"><td>${cname(c)}</td><td class="c">${fmt(cf * 100, 0)} %</td><td class="c">${fmt(t, 1)}</td><td class="c" style="font-weight:600">${fmt(cf / solCF, 1)}</td><td class="c">${fmt(cf / (OL_CF_ON[c] || .28), 1)}</td><td class="c">${fmt(cf / (OL_CF_OFF[c] || .42), 1)}</td></tr>`;
   });
   $('ol-ratio').innerHTML = `<thead><tr><th>Country</th>${th('Coal runs')}${th('TWh per GW')}${th('Solar GW')}${th('Onshore GW')}${th('Offshore GW')}</tr></thead><tbody>${rb}</tbody>`;
   // 7. assumptions
   $('ol-assume').innerHTML = `<thead><tr><th>Country</th>${th('Solar GW/yr 2026–30')}${th('2031–36')}${th('Onshore GW/yr 2026–30')}${th('2031–36')}${th('Solar CF')}${th('Onshore CF')}${th('Offshore CF')}${th('Coal closing')}${th('Nuclear closing')}</tr></thead><tbody>${CODES.map(c => {
     const st = S.data[c] || {}, sc = st.solar && st.solar.cap ? st.solar.gen / st.solar.cap / 8.76 : .1, pc = +state.pace || 1;
-    const cl = { PL: '1 GW/yr to 2030, then 1.8 GW/yr', DE: '2 GW/yr to 2030, then 2.75 GW/yr (exit 2038)', NL: 'all in 2029', DK: 'all in 2028', FI: 'all in 2029', UK: 'already closed', BE: 'already closed', NO: 'none', SE: 'none', BALT: 'none in the statistics' }[c];
-    const nu = { BE: '2.1 GW in 2035', UK: '2.3 GW in 2028, 2.4 GW in 2030', DE: 'already closed', NL: 'Borssele stays', SE: 'none', FI: 'none', PL: 'none', DK: 'none', NO: 'none', BALT: 'none' }[c];
-    return `<tr><td>${cname(c)}</td><td class="c">${fmt(OL_PV[c][0] * pc, 1)}</td><td class="c">${fmt(OL_PV[c][1] * pc, 1)}</td><td class="c">${fmt(OL_ON[c][0] * pc, 1)}</td><td class="c">${fmt(OL_ON[c][1] * pc, 1)}</td><td class="c">${fmt(sc * 100, 0)} %</td><td class="c">${fmt(OL_CF_ON[c] * 100, 0)} %</td><td class="c">${fmt(OL_CF_OFF[c] * 100, 0)} %</td><td style="white-space:normal;min-width:190px">${cl}</td><td style="white-space:normal;min-width:150px">${nu}</td></tr>`;
+    const cl = { PL: '1 GW/yr to 2030, then 1.8 GW/yr', DE: '2 GW/yr to 2030, then 2.75 GW/yr (exit 2038)', NL: 'all in 2029', DK: 'all in 2028', FI: 'all in 2029', UK: 'already closed', BE: 'already closed', NO: 'none', SE: 'none', BALT: 'none in the statistics' }[c] || OL_COAL_TXT[c] || 'none';
+    const nu = { BE: '2.1 GW in 2035', UK: '2.3 GW in 2028, 2.4 GW in 2030', DE: 'already closed', NL: 'Borssele stays', SE: 'none', FI: 'none', PL: 'none', DK: 'none', NO: 'none', BALT: 'none' }[c] || OL_NUC_TXT[c] || 'none';
+    return `<tr><td>${cname(c)}</td><td class="c">${fmt((OL_PV[c] || [0, 0])[0] * pc, 1)}</td><td class="c">${fmt((OL_PV[c] || [0, 0])[1] * pc, 1)}</td><td class="c">${fmt((OL_ON[c] || [0, 0])[0] * pc, 1)}</td><td class="c">${fmt((OL_ON[c] || [0, 0])[1] * pc, 1)}</td><td class="c">${fmt(sc * 100, 0)} %</td><td class="c">${fmt((OL_CF_ON[c] || .28) * 100, 0)} %</td><td class="c">${fmt((OL_CF_OFF[c] || .42) * 100, 0)} %</td><td style="white-space:normal;min-width:190px">${cl}</td><td style="white-space:normal;min-width:150px">${nu}</td></tr>`;
   }).join('')}</tbody>`;
   $('ol-note').innerHTML = 'How this is calculated: <b>generation = GW × capacity factor × 8.76</b>. Offshore wind, new gas and new nuclear use the projects and years on the map. The map has no onshore wind or solar pipeline and no closures, so those are scenario assumptions (trend continuing, not official targets): yearly onshore and solar additions per country and the closure schedules in the table below. Solar capacity factors are each country\'s 2025 statistics (generation ÷ capacity), which are low because the statistics count capacity before curtailment. Coal closures remove the plant\'s 2025 generation per GW. Not modelled: demand growth, imports and exports, curtailment, biomass, hydro changes, repowering of old wind turbines, home and large batteries (they move electricity in time, they do not generate it). New gas runs at 40 % and nuclear at 85 %.';
 }
@@ -1293,7 +1322,7 @@ function applyFilterVisibility() {
   document.querySelectorAll('[data-f]').forEach(el => { el.hidden = !f.includes(el.dataset.f); });
   const parts = [];
   parts.push(allC() ? 'All countries' : selCountries().map(cname).join(', '));
-  if (f.includes('t') && state.types.size < 7) parts.push([...state.types].map(t => TYPES[t].label).join(', '));
+  if (f.includes('t') && state.types.size < Object.keys(TYPES).length) parts.push([...state.types].map(t => TYPES[t].label).join(', '));
   else if (f.includes('e') && currentGroup() !== 'all' && currentGroup() !== 'custom') parts.push(currentGroup() === 'ren' ? 'renewable only' : 'conventional only');
   if (f.includes('y')) parts.push(periodText());
   if (f.includes('s')) parts.push('statistics year ' + S.year);
@@ -1302,7 +1331,7 @@ function applyFilterVisibility() {
 const gwf = (mw, d = 1) => fmt(gw(mw), d);
 function insights(t) {
   const cs = selCountries(), L = [];
-  const names = allC() ? 'all ten countries' : cs.map(cname).join(', ');
+  const names = allC() ? (CODES.length + ' countries') : cs.map(cname).join(', ');
   const b = x => `<b>${x}</b>`;
   const gen = domTotal(cs, 'gen'), ren = agg(cs, RENEW, 'gen') || 0;
   if (t === 'overview') {
@@ -1402,7 +1431,7 @@ function renderStory() {
   if (t === 'overview') {
     let closed = false; try { closed = localStorage.getItem('dash-about') === 'closed'; } catch (e) {}
     h += `<details class="about" id="about" ${closed ? '' : 'open'}><summary>New here? How to read this dashboard <span>click to hide</span></summary><div class="steps">
-      <div><b>1. What it covers</b>Ten countries around the Baltic and North Sea: Poland, Germany, UK, Netherlands, Belgium, Denmark, Norway, Sweden, Finland and the Baltics. Two kinds of data: <i>projects</i> (large offshore wind farms, gas, coal, nuclear, hydro and battery sites, built or planned 2025–2036) and <i>national statistics</i> for 2025.</div>
+      <div><b>1. What it covers</b>22 European countries: the Baltic and North Sea region (Poland, Germany, UK, Netherlands, Belgium, Denmark, Norway, Sweden, Finland, the Baltics) plus France, Spain, Portugal, Italy, Austria, Hungary, Romania, Czechia, Bulgaria, Greece, Slovakia and Croatia. Two kinds of data: <i>projects</i> (large offshore wind farms, large solar plants, gas, coal, nuclear, hydro and battery sites, built or planned 2025–2036) and <i>national statistics</i> for 2025.</div>
       <div><b>2. How to use it</b>The bar at the top sets the countries, the year and, where it matters, the technology. Each page shows only the filters that change it. Hover a chart for details, click a bar or block to dig deeper, and use "Map" to see the same view geographically.</div>
       <div><b>3. Follow the story</b>Start here for the big picture, then move left to right: Explorer (what exactly), Generation mix (what we use today), Solar, Wind and Storage (the transition), All objects (the data). The Next button at the bottom of each page takes you along.</div></div></details>`;
   }
