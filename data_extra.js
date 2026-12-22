@@ -1,5 +1,299 @@
-// Generated: 12 additional countries (FR ES PT IT AT HU RO CZ BG GR SK HR) and large solar plants for all 22 countries.
-// Loaded after data.js; appends to its arrays.
+// Generated: countries added after the first ten, large solar plants, corrections and national statistics.
+// Loaded after data.js; appends to and corrects its arrays.
+const DATA_REMOVE = new Set(["uk-gas-killingholme", "uk-gas-thor-teesside"]);
+const DATA_FIXES = {
+ "uk-gas-sutton-bridge": {
+  "investor": "Calon Energy",
+  "start": "Operating (returned to service Dec 2023 after mothballing; current status not re-confirmed)",
+  "desc": "800 MW CCGT in Lincolnshire near The Wash, dormant from 2020 and reported back in service in December 2023."
+ },
+ "uk-gas-south-humber": {
+  "investor": "EP UK Investments (TotalEnergies / EPH joint venture)"
+ },
+ "uk-gas-langage": {
+  "investor": "EP UK Investments (TotalEnergies / EPH joint venture)"
+ },
+ "uk-gas-spalding": {
+  "investor": "InterGen"
+ },
+ "uk-gas-coryton": {
+  "investor": "InterGen"
+ },
+ "uk-gas-rocksavage": {
+  "investor": "InterGen"
+ },
+ "uk-gas-marchwood": {
+  "investor": "Marchwood Power (SSE / Munich Re)"
+ },
+ "uk-gas-medway": {
+  "investor": "SSE Thermal"
+ },
+ "uk-gas-rye-house": {
+  "investor": "VPI (Vitol)"
+ },
+ "uk-gas-west-burton-b": {
+  "investor": "TotalEnergies (West Burton Energy)"
+ },
+ "nl-gas-magnum": {
+  "investor": "RWE"
+ },
+ "nl-gas-sloe": {
+  "investor": "EP NL (TotalEnergies / EPH joint venture)"
+ },
+ "nl-gas-rijnmond": {
+  "investor": "EP NL (TotalEnergies / EPH joint venture)"
+ },
+ "be-gas-flemalle": {
+  "name": "Flémalle CCGT (BE)",
+  "investor": "ENGIE",
+  "start": "2026 (operating; inaugurated Sept 2026)"
+ },
+ "be-gas-zandvliet": {
+  "investor": "Zandvliet Power (ENGIE / BASF Antwerpen)"
+ },
+ "be-gas-t-power": {
+  "investor": "T-Power (Tessenderlo Group)"
+ },
+ "de-gas-franken1": {
+  "investor": "Uniper"
+ },
+ "se-gas-malmo": {
+  "start": "Reserve (restored Mar 2025 for Svenska kraftnät, 2025–2030)"
+ },
+ "fi-coal-meri-pori": {
+  "investor": "Fortum",
+  "start": "Strategic reserve to 31 Dec 2026; closes 1 Mar 2027",
+  "desc": "Finland's last coal-fired condensing plant; returns to the market for Jan–Feb 2027 before permanent closure."
+ },
+ "de-coal-janschwalde": {
+  "powerMw": 1500,
+  "power": "1,500 MW",
+  "start": "Operating (units B–D, closure by end 2028; unit A in phased decommissioning since end 2025)"
+ },
+ "de-coal-weisweiler": {
+  "powerMw": 1200,
+  "power": "1,200 MW",
+  "start": "Operating (units G & H; closure 2028–2029)"
+ },
+ "de-coal-mannheim": {
+  "start": "Operating (unit 9, 911 MW; units 6–8 in grid reserve)"
+ },
+ "de-coal-heilbronn": {
+  "start": "Grid reserve (unit 7 since Mar 2026; units 5–6 earlier)",
+  "desc": "EnBW hard-coal units no longer in the market but held in the grid reserve; a gas-fired replacement is being built on site."
+ },
+ "de-coal-altbach": {
+  "start": "Operating; coal to be replaced by H2-ready gas plant (approx. 2026–2027)"
+ },
+ "de-coal-karlsruhe": {
+  "powerMw": 1351,
+  "power": "1,351 MW",
+  "start": "Unit 8 operating; unit 7 in grid reserve since 2024"
+ },
+ "de-coal-wilhelmshaven": {
+  "name": "Wilhelmshaven Onyx Power Station (DE)",
+  "investor": "Onyx Power",
+  "powerMw": 731,
+  "power": "731 MW",
+  "start": "2015 (market/reserve status not verified)",
+  "desc": "Onyx Power hard-coal unit in the Port of Wilhelmshaven; the neighbouring Uniper coal unit closed in 2021."
+ },
+ "de-coal-rostock": {
+  "investor": "KNG (EnBW / RheinEnergie)",
+  "powerMw": 514,
+  "power": "514 MW"
+ },
+ "de-coal-schkopau": {
+  "investor": "Saale Energie (EPH)"
+ },
+ "dk-coal-nordjylland": {
+  "start": "Operating (coal exit planned by end 2028)"
+ },
+ "de-hydro-goldisthal": {
+  "investor": "Vattenfall"
+ },
+ "de-hydro-markersbach": {
+  "investor": "Vattenfall"
+ },
+ "se-hydro-harspranget": {
+  "investor": "Vattenfall"
+ },
+ "uk-ej-hinkley": {
+  "reactors": 2,
+  "reactorType": "EPR",
+  "vendor": "Framatome",
+  "nucStatus": "construction",
+  "onlineYear": 2030,
+  "closureYear": null,
+  "closureNote": "New build; no closure",
+  "closures": [],
+  "horizonYear": 2030,
+  "start": "First unit 2030 (EDF schedule; under construction)"
+ },
+ "uk-ej-sizewell-b": {
+  "reactors": 1,
+  "reactorType": "PWR",
+  "vendor": "Westinghouse",
+  "nucStatus": "operating",
+  "onlineYear": 1995,
+  "closureYear": 2055,
+  "closureNote": "Extended to 2055; Heads of Terms on CfD July 2026, contract not yet final",
+  "closures": [],
+  "start": "1995 (operating; life extension to 2055 agreed July 2026)"
+ },
+ "uk-ej-sizewell-c": {
+  "reactors": 2,
+  "reactorType": "EPR",
+  "vendor": "Framatome",
+  "nucStatus": "construction",
+  "onlineYear": 2035,
+  "closureYear": null,
+  "closureNote": "New build",
+  "closures": []
+ },
+ "uk-ej-heysham": {
+  "reactors": 4,
+  "reactorType": "AGR",
+  "vendor": "NNC (UK)",
+  "nucStatus": "operating",
+  "onlineYear": 1983,
+  "closureYear": 2030,
+  "closureNote": "Both stations forecast to March 2030 (Heysham 1 extended July 2026; subject to graphite inspections)",
+  "closures": [
+   {
+    "year": 2030,
+    "gw": 2.4
+   }
+  ],
+  "start": "Operating (forecast closure March 2030)"
+ },
+ "uk-ej-hartlepool": {
+  "reactors": 2,
+  "reactorType": "AGR",
+  "vendor": "NNC (UK)",
+  "nucStatus": "operating",
+  "onlineYear": 1983,
+  "closureYear": 2030,
+  "closureNote": "Extended to March 2030 (July 2026)",
+  "closures": [
+   {
+    "year": 2030,
+    "gw": 1.21
+   }
+  ],
+  "start": "Operating (from 1983; forecast closure March 2030)"
+ },
+ "uk-ej-torness": {
+  "reactors": 2,
+  "reactorType": "AGR",
+  "vendor": "NNC (UK)",
+  "nucStatus": "operating",
+  "onlineYear": 1988,
+  "closureYear": 2030,
+  "closureNote": "Forecast March 2030",
+  "closures": [
+   {
+    "year": 2030,
+    "gw": 1.205
+   }
+  ],
+  "start": "Operating (forecast closure March 2030)"
+ },
+ "nl-ej-borssele": {
+  "reactors": 1,
+  "reactorType": "PWR",
+  "vendor": "Siemens/KWU",
+  "nucStatus": "operating",
+  "onlineYear": 1973,
+  "closureYear": null,
+  "closureNote": "Senate passed law amendment Sep 2026 lifting the 2033 end date; new ANVS licence still required",
+  "closures": [],
+  "start": "1973 (operating; operation beyond 2033 enabled by law, licence pending)"
+ },
+ "be-ej-doel": {
+  "reactors": 1,
+  "reactorType": "PWR",
+  "vendor": "ACECOWEN",
+  "nucStatus": "operating",
+  "onlineYear": 1985,
+  "closureYear": 2035,
+  "closureNote": "Extended to 2035. State takeover of ENGIE fleet not signed; deadline moved to 30 June 2027",
+  "closures": [
+   {
+    "year": 2035,
+    "gw": 1.039
+   }
+  ]
+ },
+ "be-ej-tihange": {
+  "reactors": 1,
+  "reactorType": "PWR",
+  "vendor": "ACECOWEN",
+  "nucStatus": "operating",
+  "onlineYear": 1985,
+  "closureYear": 2035,
+  "closureNote": "Extended to 2035; state takeover talks run to 30 June 2027",
+  "closures": [
+   {
+    "year": 2035,
+    "gw": 1.038
+   }
+  ]
+ },
+ "se-ej-forsmark": {
+  "reactors": 3,
+  "reactorType": "BWR",
+  "vendor": "ASEA-Atom",
+  "nucStatus": "operating",
+  "onlineYear": 1980,
+  "closureYear": null,
+  "closureNote": "Owner aims for 80 years of operation (2060s)",
+  "closures": []
+ },
+ "se-ej-ringhals": {
+  "reactors": 2,
+  "reactorType": "PWR",
+  "vendor": "Westinghouse",
+  "nucStatus": "operating",
+  "onlineYear": 1981,
+  "closureYear": null,
+  "closureNote": "Owner aims for 80 years of operation",
+  "closures": []
+ },
+ "se-ej-oskarshamn": {
+  "reactors": 1,
+  "reactorType": "BWR",
+  "vendor": "ASEA-Atom",
+  "nucStatus": "operating",
+  "onlineYear": 1985,
+  "closureYear": null,
+  "closureNote": "Longer operation under study",
+  "closures": []
+ },
+ "fi-ej-olkiluoto": {
+  "reactors": 3,
+  "reactorType": "BWR (OL1-2) + EPR (OL3)",
+  "vendor": "ASEA-Atom / Areva",
+  "nucStatus": "operating",
+  "onlineYear": 1978,
+  "closureYear": null,
+  "closureNote": "OL1/OL2 licences to end-2038",
+  "closures": []
+ },
+ "fi-ej-loviisa": {
+  "reactors": 2,
+  "reactorType": "VVER-440",
+  "vendor": "Rosatom",
+  "nucStatus": "operating",
+  "onlineYear": 1977,
+  "closureYear": 2050,
+  "closureNote": "Licensed to end-2050",
+  "closures": []
+ }
+};
+[OFFSHORE_FARMS, BESS_NUCLEAR_ITEMS, GAS_PLANTS, COAL_PLANTS, HYDRO_PLANTS, HVDC_CORRIDORS].forEach(a => {
+  for (let i = a.length - 1; i >= 0; i--) { if (DATA_REMOVE.has(a[i].id)) a.splice(i, 1); else if (DATA_FIXES[a[i].id]) Object.assign(a[i], DATA_FIXES[a[i].id]); }
+});
 OFFSHORE_FARMS.push(...[
  {
   "id": "es-gran-canaria-este",
@@ -1258,6 +1552,265 @@ OFFSHORE_FARMS.push(...[
   "horizonYear": 2034,
   "investor": "not awarded (state auction under Law 121/2024)",
   "desc": "Phase-1 perimeter of about 600 MW; location schematic."
+ },
+ {
+  "id": "ie-arklow-bank-1",
+  "cluster": "ie-east",
+  "name": "Arklow Bank phase 1 (IE)",
+  "country": "IE",
+  "powerGw": 0.025,
+  "power": "0.025 GW",
+  "turbineCount": 7,
+  "turbineBrand": "GE 3.6 MW",
+  "coords": [
+   [
+    52.81,
+    -5.965
+   ],
+   [
+    52.81,
+    -5.935
+   ],
+   [
+    52.77,
+    -5.935
+   ],
+   [
+    52.77,
+    -5.965
+   ]
+  ],
+  "cableTarget": [
+   52.797,
+   -6.15
+  ],
+  "cableLabel": "Arklow (IE)",
+  "investor": "GE / Airtricity (SSE) legacy project",
+  "start": "2004 (operating)",
+  "horizonYear": 2025,
+  "desc": "Ireland's only operating offshore wind farm."
+ },
+ {
+  "id": "ie-oriel",
+  "cluster": "ie-east",
+  "name": "Oriel (IE)",
+  "country": "IE",
+  "powerGw": 0.375,
+  "power": "0.375 GW",
+  "turbineCount": 25,
+  "turbineBrand": "n/a (no turbine supplier announced)",
+  "coords": [
+   [
+    53.91,
+    -6.13
+   ],
+   [
+    53.91,
+    -6.01
+   ],
+   [
+    53.83,
+    -6.01
+   ],
+   [
+    53.83,
+    -6.13
+   ]
+  ],
+  "cableTarget": [
+   53.86,
+   -6.36
+  ],
+  "cableLabel": "Dunany / Louth grid (EirGrid, IE)",
+  "investor": "ESB / JERA Nex bp (Parkwind)",
+  "start": "2031 (planned; consent pending, approximate)",
+  "horizonYear": 2031,
+  "desc": "ORESS 1 project off Co Louth. An Coimisiun Pleanala paused the application in Oct 2026 pending further information due 14 Jan 2027."
+ },
+ {
+  "id": "ie-nisa",
+  "cluster": "ie-east",
+  "name": "North Irish Sea Array (NISA) (IE)",
+  "country": "IE",
+  "powerGw": 0.5,
+  "power": "0.5 GW",
+  "turbineCount": null,
+  "turbineBrand": "n/a (no turbine supplier announced)",
+  "coords": [
+   [
+    53.7,
+    -5.98
+   ],
+   [
+    53.7,
+    -5.86
+   ],
+   [
+    53.6,
+    -5.86
+   ],
+   [
+    53.6,
+    -5.98
+   ]
+  ],
+  "cableTarget": [
+   53.4,
+   -6.18
+  ],
+  "cableLabel": "Belcamp, north Dublin (IE)",
+  "investor": "Statkraft (and partners)",
+  "start": "2032 (planned; approximate)",
+  "horizonYear": 2032,
+  "desc": "ORESS 1 winner off Dublin/Meath/Louth; planning application filed, no decision found as of Dec 2026. Capacity is the auction figure."
+ },
+ {
+  "id": "ie-dublin-array",
+  "cluster": "ie-east",
+  "name": "Dublin Array (IE)",
+  "country": "IE",
+  "powerGw": 0.824,
+  "power": "0.824 GW",
+  "turbineCount": null,
+  "turbineBrand": "n/a (no turbine supplier announced)",
+  "coords": [
+   [
+    53.31,
+    -5.97
+   ],
+   [
+    53.31,
+    -5.87
+   ],
+   [
+    53.19,
+    -5.87
+   ],
+   [
+    53.19,
+    -5.97
+   ]
+  ],
+  "cableTarget": [
+   53.27,
+   -6.19
+  ],
+  "cableLabel": "Carrickmines, Dublin (IE)",
+  "investor": "RWE / Saorgus Energy",
+  "start": "2032 (planned; approximate)",
+  "horizonYear": 2032,
+  "desc": "ORESS 1 project on the Kish and Bray banks; planning decision pending."
+ },
+ {
+  "id": "ie-codling",
+  "cluster": "ie-east",
+  "name": "Codling Wind Park (IE)",
+  "country": "IE",
+  "powerGw": 1.3,
+  "power": "1.3 GW",
+  "turbineCount": null,
+  "turbineBrand": "n/a (no turbine supplier announced)",
+  "coords": [
+   [
+    53.14,
+    -5.89
+   ],
+   [
+    53.14,
+    -5.75
+   ],
+   [
+    53.0,
+    -5.75
+   ],
+   [
+    53.0,
+    -5.89
+   ]
+  ],
+  "cableTarget": [
+   53.34,
+   -6.18
+  ],
+  "cableLabel": "Poolbeg, Dublin (IE)",
+  "investor": "EDF power solutions / Fred. Olsen Seawind",
+  "start": "2032 (planned; approximate)",
+  "horizonYear": 2032,
+  "desc": "Largest ORESS 1 project (about 60-75 turbines, COWI foundation design); planning decision pending."
+ },
+ {
+  "id": "ie-arklow-bank-2",
+  "cluster": "ie-east",
+  "name": "Arklow Bank 2 (IE)",
+  "country": "IE",
+  "powerGw": 0.8,
+  "power": "0.8 GW",
+  "turbineCount": null,
+  "turbineBrand": "n/a (no turbine supplier announced)",
+  "coords": [
+   [
+    52.9,
+    -5.96
+   ],
+   [
+    52.9,
+    -5.88
+   ],
+   [
+    52.74,
+    -5.88
+   ],
+   [
+    52.74,
+    -5.96
+   ]
+  ],
+  "cableTarget": [
+   52.8,
+   -6.15
+  ],
+  "cableLabel": "Arklow (IE)",
+  "investor": "SSE Renewables",
+  "start": "2033 (planned; approximate)",
+  "horizonYear": 2033,
+  "desc": "Phase 1 project off Co Wicklow without an auction contract; 2026 status could not be confirmed in searches."
+ },
+ {
+  "id": "ie-tonn-nua",
+  "cluster": "ie-south",
+  "name": "Tonn Nua (IE)",
+  "country": "IE",
+  "powerGw": 0.9,
+  "power": "0.9 GW",
+  "turbineCount": null,
+  "turbineBrand": "n/a (no turbine supplier announced)",
+  "coords": [
+   [
+    52.02,
+    -7.22
+   ],
+   [
+    52.02,
+    -6.98
+   ],
+   [
+    51.88,
+    -6.98
+   ],
+   [
+    51.88,
+    -7.22
+   ]
+  ],
+  "cableTarget": [
+   52.1,
+   -7.3
+  ],
+  "cableLabel": "South coast grid, Waterford (IE, approximate)",
+  "investor": "ESB / Orsted",
+  "start": "2034 (planned; approximate)",
+  "horizonYear": 2034,
+  "desc": "Won the ORESS Tonn Nua auction off Co Waterford; site outline and landing point are approximate."
  }
 ]);
 BESS_NUCLEAR_ITEMS.push(...[
@@ -1842,6 +2395,706 @@ BESS_NUCLEAR_ITEMS.push(...[
   "batteryBuilder": "n/a"
  },
  {
+  "id": "rs-bess-eps-hyundai",
+  "country": "RS",
+  "name": "EPS solar-park batteries (Hyundai/UGTR) (RS)",
+  "power": "200 MW",
+  "powerMw": 200,
+  "investor": "EPS (built by Hyundai Engineering - UGT Renewables)",
+  "start": "2028 (contract deadline June 2028; pre-construction)",
+  "horizonYear": 2028,
+  "coords": [
+   44.05,
+   22.4
+  ],
+  "desc": "Storage co-located with the 1 GW state solar programme; one aggregated entry, marker at the largest site (Negotin/Zajecar).",
+  "type": "bess",
+  "capacity": "400 MWh",
+  "batteryBrand": null,
+  "batteryNote": "Battery maker not announced; 2-hour systems spread over the six solar sites",
+  "batteryBuilder": "Hyundai Engineering / UGT Renewables"
+ },
+ {
+  "id": "rs-bess-kraljevo",
+  "country": "RS",
+  "name": "Kraljevo BESS (Green BESS KV) (RS)",
+  "power": "100 MW",
+  "powerMw": 100,
+  "investor": "Green BESS KV",
+  "start": "2028 (planned; approximate)",
+  "horizonYear": 2028,
+  "coords": [
+   43.73,
+   20.75
+  ],
+  "desc": "Standalone battery near the Kraljevo 3 substation; a later report gives 400 MWh with an adjoining data centre.",
+  "type": "bess",
+  "capacity": "200 MWh",
+  "batteryBrand": null,
+  "batteryNote": "Supplier and EPC not found",
+  "batteryBuilder": null
+ },
+ {
+  "id": "rs-bess-sremska-mitrovica",
+  "country": "RS",
+  "name": "Sremska Mitrovica standalone BESS (RS)",
+  "power": "50 MW",
+  "powerMw": 50,
+  "investor": "Private investor (not named)",
+  "start": "2028 (planned; approximate)",
+  "horizonYear": 2028,
+  "coords": [
+   44.98,
+   19.61
+  ],
+  "desc": "Standalone storage complex whose plan has been adopted; implementation expected within two years.",
+  "type": "bess",
+  "capacity": "120 MWh",
+  "batteryBrand": null,
+  "batteryNote": "Supplier and EPC not found",
+  "batteryBuilder": null
+ },
+ {
+  "id": "ba-bess-gorazde",
+  "country": "BA",
+  "name": "Gorazde BESS (MO Kontakt) (BA)",
+  "power": "51 MW",
+  "powerMw": 51,
+  "investor": "MO Kontakt",
+  "start": "2029 (early proposal; approximate)",
+  "horizonYear": 2029,
+  "coords": [
+   43.67,
+   18.98
+  ],
+  "desc": "Proposed 51.2 MW four-hour battery, not yet financed.",
+  "type": "bess",
+  "capacity": "208 MWh",
+  "batteryBrand": null,
+  "batteryNote": "Supplier not selected",
+  "batteryBuilder": null
+ },
+ {
+  "id": "ba-bess-bileca-1",
+  "country": "BA",
+  "name": "Bileca 1 solar-plus-storage battery (BA)",
+  "power": "120 MW",
+  "powerMw": 120,
+  "investor": "Solar Agroland (reported developer)",
+  "start": "2030 (concession stage; approximate)",
+  "horizonYear": 2030,
+  "coords": [
+   42.87,
+   18.43
+  ],
+  "desc": "Battery part of the proposed 270 MW Bileca 1 solar project; permitting is pending and locals oppose it.",
+  "type": "bess",
+  "capacity": "360 MWh",
+  "batteryBrand": null,
+  "batteryNote": "Supplier not announced",
+  "batteryBuilder": null
+ },
+ {
+  "id": "me-bess-bogetici",
+  "country": "ME",
+  "name": "Bogetici BESS (ME)",
+  "power": "65 MW",
+  "powerMw": 65,
+  "investor": "Nu Energy and Investment",
+  "start": "2028 (planned; EBRD due diligence)",
+  "horizonYear": 2028,
+  "coords": [
+   42.7,
+   19.01
+  ],
+  "desc": "Battery paired with the 65.6 MWp Bogetici solar plant near Niksic (coordinates approximate).",
+  "type": "bess",
+  "capacity": "130 MWh",
+  "batteryBrand": null,
+  "batteryNote": "26 containers of 5 MWh, supplier not named; Sineng inverters on the solar side",
+  "batteryBuilder": null
+ },
+ {
+  "id": "mk-bess-oslomej-renalfa",
+  "country": "MK",
+  "name": "Oslomej BESS (Renalfa) (MK)",
+  "power": "50 MW",
+  "powerMw": 50,
+  "investor": "Renalfa IPP (later ESM)",
+  "start": "2026 (operating, opened December 2026)",
+  "horizonYear": 2026,
+  "coords": [
+   41.58,
+   21.0
+  ],
+  "desc": "Four-hour battery co-located with Renalfa's solar plant on the former Oslomej lignite mine.",
+  "type": "bess",
+  "capacity": "200 MWh",
+  "batteryBrand": "Hithium",
+  "batteryNote": "HiTHIUM equipment; EPC Solarpro",
+  "batteryBuilder": "Solarpro"
+ },
+ {
+  "id": "mk-bess-oslomej-fortis",
+  "country": "MK",
+  "name": "Oslomej BESS (Fortis Energy) (MK)",
+  "power": "62 MW",
+  "powerMw": 62,
+  "investor": "Fortis Energy",
+  "start": "2026 (installation; full commissioning not confirmed)",
+  "horizonYear": 2026,
+  "coords": [
+   41.57,
+   21.02
+  ],
+  "desc": "Retrofit battery at Fortis Energy's 80 MWp Oslomej solar plant, running behind the original 2025 target.",
+  "type": "bess",
+  "capacity": "104 MWh",
+  "batteryBrand": "Pomega",
+  "batteryNote": "Pomega (Kontrolmatik group) supplies and installs, USD 19.65 million",
+  "batteryBuilder": "Pomega Energy Storage Technologies"
+ },
+ {
+  "id": "mk-bess-novaci",
+  "country": "MK",
+  "name": "Novaci BESS (MEY Energy) (MK)",
+  "power": "30 MW",
+  "powerMw": 30,
+  "investor": "MEY Energy",
+  "start": "2026 (operating)",
+  "horizonYear": 2026,
+  "coords": [
+   41.04,
+   21.47
+  ],
+  "desc": "Battery at the 55 MWp Novaci solar plant near Bitola.",
+  "type": "bess",
+  "capacity": "60 MWh",
+  "batteryBrand": "Cubenergy",
+  "batteryNote": "Cubenergy technology partner; YESS Power turnkey integration",
+  "batteryBuilder": "YESS Power"
+ },
+ {
+  "id": "mk-bess-bitola-esm",
+  "country": "MK",
+  "name": "Bitola BESS (ESM) (MK)",
+  "power": "100 MW",
+  "powerMw": 100,
+  "investor": "ESM",
+  "start": "2028 (planned; approximate)",
+  "horizonYear": 2028,
+  "coords": [
+   41.05,
+   21.48
+  ],
+  "desc": "State utility's standalone four-hour battery intended to support the replacement of coal at Bitola.",
+  "type": "bess",
+  "capacity": "400 MWh",
+  "batteryBrand": null,
+  "batteryNote": "Supplier not selected; EBRD, KfW and WBIF financing under preparation",
+  "batteryBuilder": null
+ },
+ {
+  "id": "al-bess-blue-1",
+  "country": "AL",
+  "name": "Project Blue BESS phase 1 (AL)",
+  "power": "65 MW",
+  "powerMw": 65,
+  "investor": "Matrix Konstruksion / Blessed Investment",
+  "start": "2027 (contracted October 2026; approximate)",
+  "horizonYear": 2027,
+  "coords": [
+   40.75,
+   19.55
+  ],
+  "desc": "Storage added to the 185 MWp Project Blue solar park near Fier; MW rating not published, 65 MW assumes two hours.",
+  "type": "bess",
+  "capacity": "130 MWh",
+  "batteryBrand": "Sungrow",
+  "batteryNote": "26 PowerTitan 2.0 units and 13 MV stations (Sungrow)",
+  "batteryBuilder": null
+ },
+ {
+  "id": "al-bess-blue-2",
+  "country": "AL",
+  "name": "Project Blue BESS phase 2 (AL)",
+  "power": "80 MW",
+  "powerMw": 80,
+  "investor": "Matrix Konstruksion / Blessed Investment",
+  "start": "2028 (planned; approximate)",
+  "horizonYear": 2028,
+  "coords": [
+   40.74,
+   19.57
+  ],
+  "desc": "Second-phase battery; EBRD documents describe a 60 MW system with about 160 MWp of solar.",
+  "type": "bess",
+  "capacity": "180 MWh",
+  "batteryBrand": null,
+  "batteryNote": "Supplier not announced for this phase",
+  "batteryBuilder": null
+ },
+ {
+  "id": "xk-bess-escorp-istog",
+  "country": "XK",
+  "name": "ESCorp BESS Istog (MCC Compact) (XK)",
+  "power": "125 MW",
+  "powerMw": 125,
+  "investor": "Energy Storage Corporation (ESCorp)",
+  "start": "2028 (tendering; may slip)",
+  "horizonYear": 2028,
+  "coords": [
+   42.78,
+   20.49
+  ],
+  "desc": "US-funded MCC Compact battery to be owned by the public storage company.",
+  "type": "bess",
+  "capacity": "250 MWh",
+  "batteryBrand": null,
+  "batteryNote": "Design-build tender; two US bidders reported, no award found",
+  "batteryBuilder": null
+ },
+ {
+  "id": "xk-bess-kostt-sojeva",
+  "country": "XK",
+  "name": "KOSTT BESS Sojeve (MCC Compact) (XK)",
+  "power": "45 MW",
+  "powerMw": 45,
+  "investor": "KOSTT",
+  "start": "2028 (tendering; some sources say 2029)",
+  "horizonYear": 2028,
+  "coords": [
+   42.4,
+   21.13
+  ],
+  "desc": "Frequency-reserve battery for the transmission operator near Ferizaj.",
+  "type": "bess",
+  "capacity": "90 MWh",
+  "batteryBrand": null,
+  "batteryNote": "Same MCC design-build tender; no award found",
+  "batteryBuilder": null
+ },
+ {
+  "id": "md-bess-radeni",
+  "country": "MD",
+  "name": "Rădeni BESS (MD)",
+  "power": "30 MW",
+  "powerMw": 30,
+  "investor": "GS Blue Electric with Lumina Noastră and Kaliope Energy",
+  "start": "2026 (operating, April 2026)",
+  "horizonYear": 2026,
+  "coords": [
+   47.27,
+   28.47
+  ],
+  "desc": "Moldova's largest battery (60 MWh) next to the 50 MW Rădeni solar park. The 30 MW rating is an estimate (2 h assumed, no MW figure found); location approximate.",
+  "type": "bess",
+  "capacity": "60 MWh",
+  "batteryBrand": "Huawei",
+  "batteryNote": "Huawei storage (reported LFP) and inverters; EPC: Zaw Energy; local Huawei partner reported as Solaren / Solar Energy (sources differ); financed by maib",
+  "batteryBuilder": "Zaw Energy"
+ },
+ {
+  "id": "md-bess-balti-cet-nord",
+  "country": "MD",
+  "name": "Bălți CET-Nord BESS (MD)",
+  "power": "70 MW",
+  "powerMw": 70,
+  "investor": "CET-Nord (state-owned) with a private partner",
+  "start": "2027 (planned; approximate)",
+  "horizonYear": 2027,
+  "coords": [
+   47.76,
+   27.93
+  ],
+  "desc": "Battery at the Bălți CHP plant. A separate USAID-backed 75 MW tender (2025) for the same site has an unclear status; location approximate.",
+  "type": "bess",
+  "capacity": "capacity not announced",
+  "batteryBrand": null,
+  "batteryNote": "Partner tender May 2026. VIM Energy Systems (Sweden) signed a ~EUR 17 million Bălți storage contract with Esco-Voltaj for CET-Nord in Aug 2026, but its link to this 70 MW project is unconfirmed",
+  "batteryBuilder": null
+ },
+ {
+  "id": "cy-bess-tsoc-grid",
+  "country": "CY",
+  "name": "TSO Cyprus batteries (Athalassa, Larnaca, Paphos) (CY)",
+  "power": "120 MW",
+  "powerMw": 120,
+  "investor": "Cyprus Transmission System Operator",
+  "start": "2027 (under construction)",
+  "horizonYear": 2027,
+  "coords": [
+   35.13,
+   33.4
+  ],
+  "desc": "Three TSO-operated batteries at substations in Athalassa (Nicosia), Larnaca and Paphos; marker at the Athalassa site. One source says 125 MW.",
+  "type": "bess",
+  "capacity": "400 MWh",
+  "batteryBrand": null,
+  "batteryNote": "Contract signed June 2026 with CyTA (about EUR 50 million); battery delivery expected January 2027; cell and system maker not found",
+  "batteryBuilder": "CyTA (Cyprus Telecommunications Authority)"
+ },
+ {
+  "id": "cy-bess-eac-dhekelia",
+  "country": "CY",
+  "name": "EAC Dhekelia BESS (CY)",
+  "power": "80 MW",
+  "powerMw": 80,
+  "investor": "Electricity Authority of Cyprus (EAC)",
+  "start": "2027 (under construction; about Sept 2027)",
+  "horizonYear": 2027,
+  "coords": [
+   34.98,
+   33.75
+  ],
+  "desc": "Battery at the Dhekelia power station.",
+  "type": "bess",
+  "capacity": "160 MWh",
+  "batteryBrand": null,
+  "batteryNote": "Supply and installation contract about EUR 33.7 million, reported awarded to CyTA (Feb 2026); battery maker not found",
+  "batteryBuilder": "CyTA"
+ },
+ {
+  "id": "cy-bess-eac-vasilikos",
+  "country": "CY",
+  "name": "EAC Vasilikos BESS (CY)",
+  "power": "250 MW",
+  "powerMw": 250,
+  "investor": "Electricity Authority of Cyprus (EAC)",
+  "start": "2028 (planned; works May 2027 - Oct 2028)",
+  "horizonYear": 2028,
+  "coords": [
+   34.73,
+   33.32
+  ],
+  "desc": "Large battery at the Vasilikos power station, still in licensing. An older EAC figure gives 500 MWh.",
+  "type": "bess",
+  "capacity": "640 MWh",
+  "batteryBrand": null,
+  "batteryNote": "Budget EUR 118.5 million; supplier not yet selected or not announced",
+  "batteryBuilder": null
+ },
+ {
+  "id": "cy-bess-eac-moni",
+  "country": "CY",
+  "name": "EAC Moni BESS (CY)",
+  "power": "100 MW",
+  "powerMw": 100,
+  "investor": "Electricity Authority of Cyprus (EAC)",
+  "start": "2028 (planned; approximate)",
+  "horizonYear": 2028,
+  "coords": [
+   34.71,
+   33.19
+  ],
+  "desc": "Planned two-hour battery at the Moni power station site.",
+  "type": "bess",
+  "capacity": "200 MWh",
+  "batteryBrand": null,
+  "batteryNote": "Regulator construction permit reported; tender under way, no supplier",
+  "batteryBuilder": null
+ },
+ {
+  "id": "cy-bess-akaki",
+  "country": "CY",
+  "name": "Akaki solar-plus-storage BESS (CY)",
+  "power": "41 MW",
+  "powerMw": 41,
+  "investor": "AGM Lightpower / AGM Solar Power",
+  "start": "2028 (planned; approximate)",
+  "horizonYear": 2028,
+  "coords": [
+   35.13,
+   33.13
+  ],
+  "desc": "Battery of the proposed Akaki solar park in Nicosia district; no construction progress confirmed since 2024.",
+  "type": "bess",
+  "capacity": "82 MWh",
+  "batteryBrand": "Huawei",
+  "batteryNote": "Proposed design uses Huawei LUNA2000 units (2023 environmental filing)",
+  "batteryBuilder": null
+ },
+ {
+  "id": "cy-bess-totalenergies-limassol",
+  "country": "CY",
+  "name": "TotalEnergies Limassol storage (CY)",
+  "power": "100 MW",
+  "powerMw": 100,
+  "investor": "TotalEnergies / Universal Green Energies",
+  "start": "2028 (planned; approximate)",
+  "horizonYear": 2028,
+  "coords": [
+   34.81,
+   33.24
+  ],
+  "desc": "Storage planned with the 100 MW solar park at Vasa Kellakiou, Asgata and Sanida; status after 2025 approval is unconfirmed.",
+  "type": "bess",
+  "capacity": "200 MWh",
+  "batteryBrand": null,
+  "batteryNote": "Storage size from a single outlet; supplier not found",
+  "batteryBuilder": null
+ },
+ {
+  "id": "mt-bess-delimara",
+  "country": "MT",
+  "name": "Delimara BESS (MT)",
+  "power": "32 MW",
+  "powerMw": 32,
+  "investor": "Interconnect Malta (Government of Malta, EU co-funded)",
+  "start": "2027 (planned; approximate)",
+  "horizonYear": 2027,
+  "coords": [
+   35.833,
+   14.555
+  ],
+  "desc": "Grid battery at Delimara power station (minimum 32 MW / 64 MWh). Status is uncertain: the BESS was withdrawn from a 2026 environmental permit variation, to be handled later.",
+  "type": "bess",
+  "capacity": "64 MWh",
+  "batteryBrand": null,
+  "batteryNote": "Design-and-build tender CT3026/2024 (with 8 MW Marsa unit, about EUR 47 million); main contract reported awarded pending appeal (June 2025); winner not found",
+  "batteryBuilder": null
+ },
+ {
+  "id": "ie-bess-aghada",
+  "type": "bess",
+  "country": "IE",
+  "name": "Aghada 2 BESS (IE)",
+  "power": "150 MW",
+  "powerMw": 150,
+  "capacity": "300 MWh (2 h, approximate)",
+  "investor": "ESB",
+  "start": "2024 (operating)",
+  "horizonYear": 2025,
+  "coords": [
+   51.835,
+   -8.235
+  ],
+  "batteryBrand": null,
+  "batteryNote": "Supplier of the 150 MW unit not found; a separate 19 MW unit dates from 2022.",
+  "batteryBuilder": null,
+  "desc": "ESB's largest battery, at Aghada power station in Cork Harbour."
+ },
+ {
+  "id": "ie-bess-poolbeg",
+  "type": "bess",
+  "country": "IE",
+  "name": "Poolbeg BESS (IE)",
+  "power": "75 MW",
+  "powerMw": 75,
+  "capacity": "150 MWh (2 h, approximate)",
+  "investor": "ESB (with Fluence project portfolio)",
+  "start": "2023 (operating)",
+  "horizonYear": 2025,
+  "coords": [
+   53.341,
+   -6.19
+  ],
+  "batteryBrand": "Fluence",
+  "batteryNote": "Fluence was announced in 2021 as supplier for ESB's Poolbeg and South Wall batteries. Some sources give 73 MW.",
+  "batteryBuilder": null,
+  "desc": "Fast-response battery at Poolbeg, Dublin."
+ },
+ {
+  "id": "ie-bess-lumcloon",
+  "type": "bess",
+  "country": "IE",
+  "name": "Lumcloon BESS (IE)",
+  "power": "100 MW",
+  "powerMw": 100,
+  "capacity": "not published",
+  "investor": "VPI (majority owner); developed by Lumcloon Energy with Hanwha Energy",
+  "start": "2021 (operating)",
+  "horizonYear": 2025,
+  "coords": [
+   53.27,
+   -7.74
+  ],
+  "batteryBrand": "LS Electric (LSIS)",
+  "batteryNote": "LS Electric (formerly LSIS) was Hanwha/Lumcloon's technology partner; cell maker not found.",
+  "batteryBuilder": "Duggan Brothers (civil works); LS Electric / Hanwha (technology partners)",
+  "desc": "One of two 100 MW fast-response batteries in Co Offaly."
+ },
+ {
+  "id": "ie-bess-shannonbridge",
+  "type": "bess",
+  "country": "IE",
+  "name": "Shannonbridge BESS (IE)",
+  "power": "100 MW",
+  "powerMw": 100,
+  "capacity": "not published",
+  "investor": "VPI (majority owner); developed by Lumcloon Energy with Hanwha Energy",
+  "start": "2021 (operating)",
+  "horizonYear": 2025,
+  "coords": [
+   53.279,
+   -8.05
+  ],
+  "batteryBrand": "LS Electric (LSIS)",
+  "batteryNote": "LS Electric (formerly LSIS) was Hanwha/Lumcloon's technology partner; cell maker not found.",
+  "batteryBuilder": "Duggan Brothers (civil works); LS Electric / Hanwha (technology partners)",
+  "desc": "One of two 100 MW fast-response batteries in Co Offaly. A separate synchronous condenser and battery project (Siemens Energy) followed at Shannonbridge."
+ },
+ {
+  "id": "ie-bess-mullafarry",
+  "type": "bess",
+  "country": "IE",
+  "name": "Mullafarry BESS (IE)",
+  "power": "80 MW",
+  "powerMw": 80,
+  "capacity": "320 MWh",
+  "investor": "SSE Renewables",
+  "start": "2028 (consented Aug 2026; no final investment decision)",
+  "horizonYear": 2028,
+  "coords": [
+   54.21,
+   -9.25
+  ],
+  "batteryBrand": null,
+  "batteryNote": "Supplier not selected.",
+  "batteryBuilder": null,
+  "desc": "Revised four-hour battery near Killala, Co Mayo; location approximate."
+ },
+ {
+  "id": "ie-bess-knockanure",
+  "type": "bess",
+  "country": "IE",
+  "name": "Knockanure BESS (IE)",
+  "power": "170 MW",
+  "powerMw": 170,
+  "capacity": "680 MWh",
+  "investor": "Capital Dynamics",
+  "start": "2029 (ready-to-build, bought 2026; date approximate)",
+  "horizonYear": 2029,
+  "coords": [
+   52.48,
+   -9.37
+  ],
+  "batteryBrand": null,
+  "batteryNote": "No supplier or EPC announced.",
+  "batteryBuilder": null,
+  "desc": "Four-hour project in Co Kerry acquired by Capital Dynamics in August 2026."
+ },
+ {
+  "id": "ch-bess-gurtnellen",
+  "type": "bess",
+  "country": "CH",
+  "name": "Plattischachen Gurtnellen BESS (CH)",
+  "power": "58.4 MW",
+  "powerMw": 58.4,
+  "capacity": "100 MWh (Axpo part; total not confirmed)",
+  "investor": "Axpo (50 MW) and EnergieUri (8.4 MW)",
+  "start": "2026 (operating; inaugurated Sep 2026)",
+  "horizonYear": 2026,
+  "coords": [
+   46.74,
+   8.63
+  ],
+  "batteryBrand": "Fluence",
+  "batteryNote": "Fluence supplied the battery systems.",
+  "batteryBuilder": null,
+  "desc": "Largest operating Swiss battery as of late 2026; the energieUri share is given as 8.4 or 8.6 MW and total MWh is approximate."
+ },
+ {
+  "id": "ch-bess-niedergoesgen",
+  "type": "bess",
+  "country": "CH",
+  "name": "Alpiq Niedergosgen BESS (CH)",
+  "power": "300 MW",
+  "powerMw": 300,
+  "capacity": "1,200 MWh",
+  "investor": "Alpiq",
+  "start": "2029 (planned; permit application filed Nov 2026)",
+  "horizonYear": 2029,
+  "coords": [
+   47.37,
+   7.99
+  ],
+  "batteryBrand": null,
+  "batteryNote": "288 battery containers; supplier not announced.",
+  "batteryBuilder": null,
+  "desc": "Four-hour battery next to Gosgen with Swissgrid connection capacity reserved."
+ },
+ {
+  "id": "ch-bess-muehleberg",
+  "type": "bess",
+  "country": "CH",
+  "name": "BKW Muhleberg BESS (CH)",
+  "power": "400 MW",
+  "powerMw": 400,
+  "capacity": "800 MWh",
+  "investor": "BKW",
+  "start": "2030 (planned; early 2030)",
+  "horizonYear": 2030,
+  "coords": [
+   46.969,
+   7.269
+  ],
+  "batteryBrand": null,
+  "batteryNote": "Supplier not announced. An earlier smaller 60-100 MW variant was also floated.",
+  "batteryBuilder": null,
+  "desc": "Grid battery at the site of the closed Muhleberg nuclear plant."
+ },
+ {
+  "id": "ch-bess-laufenburg",
+  "type": "bess",
+  "country": "CH",
+  "name": "FlexBase Laufenburg redox-flow battery (CH)",
+  "power": "800 MW",
+  "powerMw": 800,
+  "capacity": "1,600 MWh (phase 1)",
+  "investor": "FlexBase Group",
+  "start": "2029 (under construction; 2028-2029 reported)",
+  "horizonYear": 2029,
+  "coords": [
+   47.56,
+   8.06
+  ],
+  "batteryBrand": "Invinity",
+  "batteryNote": "Vanadium redox flow batteries from Invinity (about 1.5 GWh); sources differ on MW/GWh totals.",
+  "batteryBuilder": "Equans (named on project); Invinity has appointed an EPC partner",
+  "desc": "Very large flow battery and data-centre project started in 2025; delivery risk is considerable."
+ },
+ {
+  "id": "si-bess-talum-3",
+  "type": "bess",
+  "country": "SI",
+  "name": "NGEN Talum 3 Kidricevo BESS (SI)",
+  "power": "70 MW",
+  "powerMw": 70,
+  "capacity": "140 MWh",
+  "investor": "NGEN (EBRD-financed)",
+  "start": "2026 (commissioning planned June 2026; not confirmed)",
+  "horizonYear": 2026,
+  "coords": [
+   46.39,
+   15.79
+  ],
+  "batteryBrand": "Tesla",
+  "batteryNote": "EBRD summary says the portfolio uses Tesla Megapack units; not stated specifically for Talum 3.",
+  "batteryBuilder": "NGEN",
+  "desc": "Battery at the Talum aluminium complex; completion could not be confirmed."
+ },
+ {
+  "id": "si-bess-sostanj",
+  "type": "bess",
+  "country": "SI",
+  "name": "HSE Sostanj HB4 BESS (SI)",
+  "power": "100 MW",
+  "powerMw": 100,
+  "capacity": "200 MWh",
+  "investor": "HSE",
+  "start": "2029 (planned; approximate)",
+  "horizonYear": 2029,
+  "coords": [
+   46.372,
+   15.053
+  ],
+  "batteryBrand": null,
+  "batteryNote": "Supplier not selected.",
+  "batteryBuilder": null,
+  "desc": "Planned battery reusing the Sostanj coal plant grid connection."
+ },
+ {
   "id": "es-bess-grenergy-oviedo",
   "type": "bess",
   "name": "Grenergy Oviedo BESS (ES)",
@@ -1956,6 +3209,19 @@ BESS_NUCLEAR_ITEMS.push(...[
    -5.7
   ],
   "desc": "Two PWR units (about 1,049 + 1,044 MW) on the Tagus in Caceres. Government approved a limited extension to June 2030 after a favourable CSN report; the 2035 fleet-wide phase-out is formally unchanged.",
+  "reactors": 2,
+  "reactorType": "PWR",
+  "vendor": "Westinghouse",
+  "nucStatus": "operating",
+  "onlineYear": 1981,
+  "closureYear": 2030,
+  "closureNote": "Both units to 8 June 2030",
+  "closures": [
+   {
+    "year": 2030,
+    "gw": 2.093
+   }
+  ],
   "country": "ES"
  },
  {
@@ -1973,6 +3239,23 @@ BESS_NUCLEAR_ITEMS.push(...[
    0.57
   ],
   "desc": "Two PWR units in Tarragona on the Ebro; closure dates follow the 2019 phase-out protocol, with owners signalling interest in longer operation.",
+  "reactors": 2,
+  "reactorType": "PWR",
+  "vendor": "Westinghouse",
+  "nucStatus": "operating",
+  "onlineYear": 1983,
+  "closureYear": 2032,
+  "closureNote": "Protocol: Ascó I 2030, Ascó II 2032",
+  "closures": [
+   {
+    "year": 2030,
+    "gw": 1.03
+   },
+   {
+    "year": 2032,
+    "gw": 1.03
+   }
+  ],
   "country": "ES"
  },
  {
@@ -1990,6 +3273,19 @@ BESS_NUCLEAR_ITEMS.push(...[
    -1.05
   ],
   "desc": "Spain's only BWR; closure under the protocol is 2030 with extension requests possible.",
+  "reactors": 1,
+  "reactorType": "BWR",
+  "vendor": "General Electric",
+  "nucStatus": "operating",
+  "onlineYear": 1984,
+  "closureYear": 2030,
+  "closureNote": "Protocol 2030; no extension request found",
+  "closures": [
+   {
+    "year": 2030,
+    "gw": 1.09
+   }
+  ],
   "country": "ES"
  },
  {
@@ -2007,6 +3303,19 @@ BESS_NUCLEAR_ITEMS.push(...[
    0.87
   ],
   "desc": "PWR unit in Tarragona; scheduled for 2035 shutdown in the phase-out protocol.",
+  "reactors": 1,
+  "reactorType": "PWR",
+  "vendor": "Westinghouse",
+  "nucStatus": "operating",
+  "onlineYear": 1987,
+  "closureYear": 2035,
+  "closureNote": "Protocol 2035",
+  "closures": [
+   {
+    "year": 2035,
+    "gw": 1.09
+   }
+  ],
   "country": "ES"
  },
  {
@@ -2024,6 +3333,19 @@ BESS_NUCLEAR_ITEMS.push(...[
    -2.62
   ],
   "desc": "Single PWR in Guadalajara; scheduled to close in 2035 under the current protocol.",
+  "reactors": 1,
+  "reactorType": "PWR",
+  "vendor": "Siemens/KWU",
+  "nucStatus": "operating",
+  "onlineYear": 1988,
+  "closureYear": 2035,
+  "closureNote": "Protocol 2035",
+  "closures": [
+   {
+    "year": 2035,
+    "gw": 1.07
+   }
+  ],
   "country": "ES"
  },
  {
@@ -2041,7 +3363,15 @@ BESS_NUCLEAR_ITEMS.push(...[
    51.015,
    2.136
   ],
-  "desc": "EDF nuclear site with 6 x 900 MW PWR; part of the fleet of 56 older reactors on 18 sites (net MW approximate)."
+  "desc": "EDF nuclear site with 6 x 900 MW PWR; part of the fleet of 56 older reactors on 18 sites (net MW approximate).",
+  "reactors": 6,
+  "reactorType": "PWR",
+  "vendor": "Framatome",
+  "nucStatus": "operating",
+  "onlineYear": 1980,
+  "closureYear": null,
+  "closureNote": "No scheduled closure",
+  "closures": []
  },
  {
   "id": "fr-nuclear-paluel",
@@ -2058,7 +3388,15 @@ BESS_NUCLEAR_ITEMS.push(...[
    49.858,
    0.636
   ],
-  "desc": "EDF nuclear site with 4 x 1300 MW PWR; part of the fleet of 56 older reactors on 18 sites (net MW approximate)."
+  "desc": "EDF nuclear site with 4 x 1300 MW PWR; part of the fleet of 56 older reactors on 18 sites (net MW approximate).",
+  "reactors": 4,
+  "reactorType": "PWR",
+  "vendor": "Framatome",
+  "nucStatus": "operating",
+  "onlineYear": 1984,
+  "closureYear": null,
+  "closureNote": "No scheduled closure",
+  "closures": []
  },
  {
   "id": "fr-nuclear-cattenom",
@@ -2075,7 +3413,15 @@ BESS_NUCLEAR_ITEMS.push(...[
    49.407,
    6.218
   ],
-  "desc": "EDF nuclear site with 4 x 1300 MW PWR; part of the fleet of 56 older reactors on 18 sites (net MW approximate)."
+  "desc": "EDF nuclear site with 4 x 1300 MW PWR; part of the fleet of 56 older reactors on 18 sites (net MW approximate).",
+  "reactors": 4,
+  "reactorType": "PWR",
+  "vendor": "Framatome",
+  "nucStatus": "operating",
+  "onlineYear": 1986,
+  "closureYear": null,
+  "closureNote": "No scheduled closure",
+  "closures": []
  },
  {
   "id": "fr-nuclear-saint-alban",
@@ -2092,7 +3438,15 @@ BESS_NUCLEAR_ITEMS.push(...[
    45.404,
    4.755
   ],
-  "desc": "EDF nuclear site with 2 x 1300 MW PWR; part of the fleet of 56 older reactors on 18 sites (net MW approximate)."
+  "desc": "EDF nuclear site with 2 x 1300 MW PWR; part of the fleet of 56 older reactors on 18 sites (net MW approximate).",
+  "reactors": 2,
+  "reactorType": "PWR",
+  "vendor": "Framatome",
+  "nucStatus": "operating",
+  "onlineYear": 1985,
+  "closureYear": null,
+  "closureNote": "No scheduled closure",
+  "closures": []
  },
  {
   "id": "fr-nuclear-flamanville",
@@ -2109,7 +3463,15 @@ BESS_NUCLEAR_ITEMS.push(...[
    49.536,
    -1.882
   ],
-  "desc": "EDF nuclear site with 2 x 1330 MW PWR; part of the fleet of 56 older reactors on 18 sites (net MW approximate)."
+  "desc": "EDF nuclear site with 2 x 1330 MW PWR; part of the fleet of 56 older reactors on 18 sites (net MW approximate).",
+  "reactors": 2,
+  "reactorType": "PWR",
+  "vendor": "Framatome",
+  "nucStatus": "operating",
+  "onlineYear": 1985,
+  "closureYear": null,
+  "closureNote": "No scheduled closure",
+  "closures": []
  },
  {
   "id": "fr-nuclear-penly",
@@ -2126,7 +3488,15 @@ BESS_NUCLEAR_ITEMS.push(...[
    49.976,
    1.211
   ],
-  "desc": "EDF nuclear site with 2 x 1330 MW PWR; part of the fleet of 56 older reactors on 18 sites (net MW approximate)."
+  "desc": "EDF nuclear site with 2 x 1330 MW PWR; part of the fleet of 56 older reactors on 18 sites (net MW approximate).",
+  "reactors": 2,
+  "reactorType": "PWR",
+  "vendor": "Framatome",
+  "nucStatus": "operating",
+  "onlineYear": 1990,
+  "closureYear": null,
+  "closureNote": "No scheduled closure",
+  "closures": []
  },
  {
   "id": "fr-nuclear-belleville",
@@ -2143,7 +3513,15 @@ BESS_NUCLEAR_ITEMS.push(...[
    47.51,
    2.875
   ],
-  "desc": "EDF nuclear site with 2 x 1310 MW PWR; part of the fleet of 56 older reactors on 18 sites (net MW approximate)."
+  "desc": "EDF nuclear site with 2 x 1310 MW PWR; part of the fleet of 56 older reactors on 18 sites (net MW approximate).",
+  "reactors": 2,
+  "reactorType": "PWR",
+  "vendor": "Framatome",
+  "nucStatus": "operating",
+  "onlineYear": 1987,
+  "closureYear": null,
+  "closureNote": "No scheduled closure",
+  "closures": []
  },
  {
   "id": "fr-nuclear-golfech",
@@ -2160,7 +3538,15 @@ BESS_NUCLEAR_ITEMS.push(...[
    44.107,
    0.846
   ],
-  "desc": "EDF nuclear site with 2 x 1310 MW PWR; part of the fleet of 56 older reactors on 18 sites (net MW approximate)."
+  "desc": "EDF nuclear site with 2 x 1310 MW PWR; part of the fleet of 56 older reactors on 18 sites (net MW approximate).",
+  "reactors": 2,
+  "reactorType": "PWR",
+  "vendor": "Framatome",
+  "nucStatus": "operating",
+  "onlineYear": 1990,
+  "closureYear": null,
+  "closureNote": "No scheduled closure",
+  "closures": []
  },
  {
   "id": "fr-nuclear-nogent",
@@ -2177,7 +3563,15 @@ BESS_NUCLEAR_ITEMS.push(...[
    48.515,
    3.518
   ],
-  "desc": "EDF nuclear site with 2 x 1310 MW PWR; part of the fleet of 56 older reactors on 18 sites (net MW approximate)."
+  "desc": "EDF nuclear site with 2 x 1310 MW PWR; part of the fleet of 56 older reactors on 18 sites (net MW approximate).",
+  "reactors": 2,
+  "reactorType": "PWR",
+  "vendor": "Framatome",
+  "nucStatus": "operating",
+  "onlineYear": 1987,
+  "closureYear": null,
+  "closureNote": "No scheduled closure",
+  "closures": []
  },
  {
   "id": "fr-nuclear-chooz",
@@ -2194,7 +3588,15 @@ BESS_NUCLEAR_ITEMS.push(...[
    50.09,
    4.79
   ],
-  "desc": "EDF nuclear site with 2 x 1500 MW N4 PWR; part of the fleet of 56 older reactors on 18 sites (net MW approximate)."
+  "desc": "EDF nuclear site with 2 x 1500 MW N4 PWR; part of the fleet of 56 older reactors on 18 sites (net MW approximate).",
+  "reactors": 2,
+  "reactorType": "PWR",
+  "vendor": "Framatome",
+  "nucStatus": "operating",
+  "onlineYear": 1996,
+  "closureYear": null,
+  "closureNote": "No scheduled closure",
+  "closures": []
  },
  {
   "id": "fr-nuclear-civaux",
@@ -2211,7 +3613,15 @@ BESS_NUCLEAR_ITEMS.push(...[
    46.457,
    0.652
   ],
-  "desc": "EDF nuclear site with 2 x 1500 MW N4 PWR; part of the fleet of 56 older reactors on 18 sites (net MW approximate)."
+  "desc": "EDF nuclear site with 2 x 1500 MW N4 PWR; part of the fleet of 56 older reactors on 18 sites (net MW approximate).",
+  "reactors": 2,
+  "reactorType": "PWR",
+  "vendor": "Framatome",
+  "nucStatus": "operating",
+  "onlineYear": 1997,
+  "closureYear": null,
+  "closureNote": "No scheduled closure",
+  "closures": []
  },
  {
   "id": "fr-nuclear-blayais",
@@ -2228,7 +3638,15 @@ BESS_NUCLEAR_ITEMS.push(...[
    45.256,
    -0.693
   ],
-  "desc": "EDF nuclear site with 4 x 910 MW PWR; part of the fleet of 56 older reactors on 18 sites (net MW approximate)."
+  "desc": "EDF nuclear site with 4 x 910 MW PWR; part of the fleet of 56 older reactors on 18 sites (net MW approximate).",
+  "reactors": 4,
+  "reactorType": "PWR",
+  "vendor": "Framatome",
+  "nucStatus": "operating",
+  "onlineYear": 1981,
+  "closureYear": null,
+  "closureNote": "No scheduled closure",
+  "closures": []
  },
  {
   "id": "fr-nuclear-bugey",
@@ -2245,7 +3663,15 @@ BESS_NUCLEAR_ITEMS.push(...[
    45.798,
    5.27
   ],
-  "desc": "EDF nuclear site with 4 x ~900 MW PWR (units 2-5); part of the fleet of 56 older reactors on 18 sites (net MW approximate)."
+  "desc": "EDF nuclear site with 4 x ~900 MW PWR (units 2-5); part of the fleet of 56 older reactors on 18 sites (net MW approximate).",
+  "reactors": 4,
+  "reactorType": "PWR",
+  "vendor": "Framatome",
+  "nucStatus": "operating",
+  "onlineYear": 1978,
+  "closureYear": null,
+  "closureNote": "No scheduled closure",
+  "closures": []
  },
  {
   "id": "fr-nuclear-chinon",
@@ -2262,7 +3688,15 @@ BESS_NUCLEAR_ITEMS.push(...[
    47.231,
    0.169
   ],
-  "desc": "EDF nuclear site with 4 x 905 MW PWR; part of the fleet of 56 older reactors on 18 sites (net MW approximate)."
+  "desc": "EDF nuclear site with 4 x 905 MW PWR; part of the fleet of 56 older reactors on 18 sites (net MW approximate).",
+  "reactors": 4,
+  "reactorType": "PWR",
+  "vendor": "Framatome",
+  "nucStatus": "operating",
+  "onlineYear": 1982,
+  "closureYear": null,
+  "closureNote": "No scheduled closure",
+  "closures": []
  },
  {
   "id": "fr-nuclear-cruas",
@@ -2279,7 +3713,15 @@ BESS_NUCLEAR_ITEMS.push(...[
    44.633,
    4.756
   ],
-  "desc": "EDF nuclear site with 4 x 915 MW PWR; part of the fleet of 56 older reactors on 18 sites (net MW approximate)."
+  "desc": "EDF nuclear site with 4 x 915 MW PWR; part of the fleet of 56 older reactors on 18 sites (net MW approximate).",
+  "reactors": 4,
+  "reactorType": "PWR",
+  "vendor": "Framatome",
+  "nucStatus": "operating",
+  "onlineYear": 1983,
+  "closureYear": null,
+  "closureNote": "No scheduled closure",
+  "closures": []
  },
  {
   "id": "fr-nuclear-dampierre",
@@ -2296,7 +3738,15 @@ BESS_NUCLEAR_ITEMS.push(...[
    47.733,
    2.518
   ],
-  "desc": "EDF nuclear site with 4 x 890 MW PWR; part of the fleet of 56 older reactors on 18 sites (net MW approximate)."
+  "desc": "EDF nuclear site with 4 x 890 MW PWR; part of the fleet of 56 older reactors on 18 sites (net MW approximate).",
+  "reactors": 4,
+  "reactorType": "PWR",
+  "vendor": "Framatome",
+  "nucStatus": "operating",
+  "onlineYear": 1980,
+  "closureYear": null,
+  "closureNote": "No scheduled closure",
+  "closures": []
  },
  {
   "id": "fr-nuclear-saint-laurent",
@@ -2313,7 +3763,15 @@ BESS_NUCLEAR_ITEMS.push(...[
    47.72,
    1.579
   ],
-  "desc": "EDF nuclear site with 2 x 915 MW PWR; part of the fleet of 56 older reactors on 18 sites (net MW approximate)."
+  "desc": "EDF nuclear site with 2 x 915 MW PWR; part of the fleet of 56 older reactors on 18 sites (net MW approximate).",
+  "reactors": 2,
+  "reactorType": "PWR",
+  "vendor": "Framatome",
+  "nucStatus": "operating",
+  "onlineYear": 1981,
+  "closureYear": null,
+  "closureNote": "No scheduled closure",
+  "closures": []
  },
  {
   "id": "fr-nuclear-tricastin",
@@ -2330,7 +3788,15 @@ BESS_NUCLEAR_ITEMS.push(...[
    44.33,
    4.732
   ],
-  "desc": "EDF nuclear site with 4 x 915 MW PWR; part of the fleet of 56 older reactors on 18 sites (net MW approximate)."
+  "desc": "EDF nuclear site with 4 x 915 MW PWR; part of the fleet of 56 older reactors on 18 sites (net MW approximate).",
+  "reactors": 4,
+  "reactorType": "PWR",
+  "vendor": "Framatome",
+  "nucStatus": "operating",
+  "onlineYear": 1980,
+  "closureYear": null,
+  "closureNote": "No scheduled closure",
+  "closures": []
  },
  {
   "id": "fr-nuclear-flamanville-3",
@@ -2347,7 +3813,15 @@ BESS_NUCLEAR_ITEMS.push(...[
    49.536,
    -1.882
   ],
-  "desc": "First EPR in France after a long delay; fully operating since late 2025 (57th reactor)."
+  "desc": "First EPR in France after a long delay; fully operating since late 2025 (57th reactor).",
+  "reactors": 1,
+  "reactorType": "EPR",
+  "vendor": "Framatome",
+  "nucStatus": "operating",
+  "onlineYear": 2024,
+  "closureYear": null,
+  "closureNote": "No scheduled closure",
+  "closures": []
  },
  {
   "id": "fr-nuclear-penly-epr2",
@@ -2358,13 +3832,21 @@ BESS_NUCLEAR_ITEMS.push(...[
   "powerMw": 3340,
   "capacity": "2 x EPR2",
   "investor": "EDF",
-  "start": "First unit 2038 (FID Dec 2026, subject to EU state-aid approval; first concrete 2029)",
+  "start": "First unit 2038 (EDF FID 10 Dec 2026; EU state-aid approval pending)",
   "horizonYear": 2036,
   "coords": [
    49.98,
    1.215
   ],
-  "desc": "First pair of the six-reactor EPR2 programme (Penly, Gravelines, Bugey); horizonYear capped at 2036 though first unit is officially 2038."
+  "desc": "First pair of the six-reactor EPR2 programme (Penly, Gravelines, Bugey); horizonYear capped at 2036 though first unit is officially 2038.",
+  "reactors": 2,
+  "reactorType": "EPR2",
+  "vendor": "Framatome",
+  "nucStatus": "planned",
+  "onlineYear": 2038,
+  "closureYear": null,
+  "closureNote": "New build",
+  "closures": []
  },
  {
   "id": "fr-nuclear-gravelines-epr2",
@@ -2375,13 +3857,21 @@ BESS_NUCLEAR_ITEMS.push(...[
   "powerMw": 3340,
   "capacity": "2 x EPR2",
   "investor": "EDF",
-  "start": "~2040 or later (FID Dec 2026 for phase 1)",
+  "start": "~2040 (approx.; FID 10 Dec 2026)",
   "horizonYear": 2036,
   "coords": [
    51.02,
    2.14
   ],
-  "desc": "Second EPR2 pair; commissioning after Penly at 12-18 month intervals per EDF; date approximate."
+  "desc": "Second EPR2 pair; commissioning after Penly at 12-18 month intervals per EDF; date approximate.",
+  "reactors": 2,
+  "reactorType": "EPR2",
+  "vendor": "Framatome",
+  "nucStatus": "planned",
+  "onlineYear": 2040,
+  "closureYear": null,
+  "closureNote": "New build",
+  "closures": []
  },
  {
   "id": "fr-nuclear-bugey-epr2",
@@ -2392,13 +3882,21 @@ BESS_NUCLEAR_ITEMS.push(...[
   "powerMw": 3340,
   "capacity": "2 x EPR2",
   "investor": "EDF",
-  "start": "~2040 or later (FID Dec 2026 for phase 1)",
+  "start": "~2042 (approx.; FID 10 Dec 2026)",
   "horizonYear": 2036,
   "coords": [
    45.8,
    5.27
   ],
-  "desc": "Third EPR2 pair; phase 2 (Chinon, Nogent, Creys-Mepieu, Blayais) targets FID around 2030."
+  "desc": "Third EPR2 pair; phase 2 (Chinon, Nogent, Creys-Mepieu, Blayais) targets FID around 2030.",
+  "reactors": 2,
+  "reactorType": "EPR2",
+  "vendor": "Framatome",
+  "nucStatus": "planned",
+  "onlineYear": 2042,
+  "closureYear": null,
+  "closureNote": "New build",
+  "closures": []
  },
  {
   "id": "bg-nuclear-kozloduy-5-6",
@@ -2415,7 +3913,15 @@ BESS_NUCLEAR_ITEMS.push(...[
    43.746,
    23.771
   ],
-  "desc": "Bulgaria's only nuclear plant; about a third of national electricity. Exact licence end dates were not verified in my searches (older sources: 2037 and 2039 after extension)."
+  "desc": "Bulgaria's only nuclear plant; about a third of national electricity. Exact licence end dates were not verified in my searches (older sources: 2037 and 2039 after extension).",
+  "reactors": 2,
+  "reactorType": "VVER-1000",
+  "vendor": "Rosatom",
+  "nucStatus": "operating",
+  "onlineYear": 1987,
+  "closureYear": null,
+  "closureNote": "Licences renewable in 10-year steps; no closure date set",
+  "closures": []
  },
  {
   "id": "bg-nuclear-kozloduy-7-8",
@@ -2432,13 +3938,21 @@ BESS_NUCLEAR_ITEMS.push(...[
    43.742,
    23.775
   ],
-  "desc": "Westinghouse AP1000 with Hyundai E&C as engineering partner (ESC+ contract 11 Dec 2026); EPC contract still unsigned and start of construction now around 2031. Horizon capped at 2036 for the model but real COD is 2038-39."
+  "desc": "Westinghouse AP1000 with Hyundai E&C as engineering partner (ESC+ contract 11 Dec 2026); EPC contract still unsigned and start of construction now around 2031. Horizon capped at 2036 for the model but real COD is 2038-39.",
+  "reactors": 2,
+  "reactorType": "AP1000",
+  "vendor": "Westinghouse",
+  "nucStatus": "planned",
+  "onlineYear": 2038,
+  "closureYear": null,
+  "closureNote": "New build",
+  "closures": []
  },
  {
   "id": "hr-nuclear-krsko",
   "type": "nuclear",
-  "country": "HR",
-  "name": "Krško NPP, Croatian 50% share (HR/SI)",
+  "country": "SI",
+  "name": "Krško (SI, half owned by HR)",
   "power": "696 MW net (348 MW Croatian share)",
   "powerMw": 696,
   "capacity": "1 PWR (Westinghouse), 50% HEP / 50% GEN energija",
@@ -2449,7 +3963,15 @@ BESS_NUCLEAR_ITEMS.push(...[
    45.938,
    15.516
   ],
-  "desc": "Located in Slovenia; Croatia receives half of output by contract. Slovenia's JEK2 (second unit) is at planning stage with FID not before 2028-29, and Croatia is not a partner."
+  "desc": "Located in Slovenia; Croatia receives half of output by contract. Slovenia's JEK2 (second unit) is at planning stage with FID not before 2028-29, and Croatia is not a partner.",
+  "reactors": 1,
+  "reactorType": "PWR",
+  "vendor": "Westinghouse",
+  "nucStatus": "operating",
+  "onlineYear": 1981,
+  "closureYear": 2043,
+  "closureNote": "Operation to 2043",
+  "closures": []
  },
  {
   "id": "hu-nuclear-paks-1",
@@ -2466,7 +3988,15 @@ BESS_NUCLEAR_ITEMS.push(...[
    46.573,
    18.854
   ],
-  "desc": "Provides roughly half of Hungarian electricity; about 16 TWh a year. New government has ordered a review of the extension and Paks II contracts."
+  "desc": "Provides roughly half of Hungarian electricity; about 16 TWh a year. New government has ordered a review of the extension and Paks II contracts.",
+  "reactors": 4,
+  "reactorType": "VVER-440",
+  "vendor": "Rosatom",
+  "nucStatus": "operating",
+  "onlineYear": 1982,
+  "closureYear": 2057,
+  "closureNote": "Extended to 2052-2057",
+  "closures": []
  },
  {
   "id": "hu-nuclear-paks-2",
@@ -2483,7 +4013,15 @@ BESS_NUCLEAR_ITEMS.push(...[
    46.572,
    18.858
   ],
-  "desc": "Rosatom-built units 5-6; first concrete Feb 2026. The Magyar government is auditing the project (result expected after end 2026), so the schedule is uncertain."
+  "desc": "Rosatom-built units 5-6; first concrete Feb 2026. The Magyar government is auditing the project (result expected after end 2026), so the schedule is uncertain.",
+  "reactors": 2,
+  "reactorType": "VVER-1200",
+  "vendor": "Rosatom",
+  "nucStatus": "construction",
+  "onlineYear": 2034,
+  "closureYear": null,
+  "closureNote": "Government audit; schedule uncertain",
+  "closures": []
  },
  {
   "id": "ro-nuclear-cernavoda-1-2",
@@ -2494,13 +4032,21 @@ BESS_NUCLEAR_ITEMS.push(...[
   "powerMw": 1300,
   "capacity": "2 CANDU-6 reactors",
   "investor": "Nuclearelectrica (SNN)",
-  "start": "Operating since 1996 and 2007; Unit 1 refurbishment planned from ~2027, Unit 1 was also offline Jul-Oct 2026",
+  "start": "Operating since 1996 and 2007; Unit 1 refurbishment planned 2027-2029",
   "horizonYear": 2025,
   "coords": [
    44.32,
    28.06
   ],
-  "desc": "Provide about 18-20% of Romanian electricity (~11 TWh). Unit 1 life-extension refurbishment will take it out for roughly 2-3 years later this decade (timing not final)."
+  "desc": "Provide about 18-20% of Romanian electricity (~11 TWh). Unit 1 life-extension refurbishment will take it out for roughly 2-3 years later this decade (timing not final).",
+  "reactors": 2,
+  "reactorType": "CANDU",
+  "vendor": "AECL",
+  "nucStatus": "operating",
+  "onlineYear": 1996,
+  "closureYear": null,
+  "closureNote": "Unit 1 refurbishment outage about 2027-2029 (temporary)",
+  "closures": []
  },
  {
   "id": "ro-nuclear-cernavoda-3",
@@ -2517,7 +4063,15 @@ BESS_NUCLEAR_ITEMS.push(...[
    44.325,
    28.06
   ],
-  "desc": "Completion of Cold-Standby unit, ~EUR 7bn for units 3-4 with US, Canadian and Italian financing. WNO calls 2030 very unlikely; we use 2032."
+  "desc": "Completion of Cold-Standby unit, ~EUR 7bn for units 3-4 with US, Canadian and Italian financing. WNO calls 2030 very unlikely; we use 2032.",
+  "reactors": 1,
+  "reactorType": "CANDU",
+  "vendor": "AECL / Candu",
+  "nucStatus": "planned",
+  "onlineYear": 2032,
+  "closureYear": null,
+  "closureNote": "Official 2030-31 seen as very unlikely",
+  "closures": []
  },
  {
   "id": "ro-nuclear-cernavoda-4",
@@ -2534,7 +4088,15 @@ BESS_NUCLEAR_ITEMS.push(...[
    44.322,
    28.065
   ],
-  "desc": "Second completion unit, about one year after Unit 3 per plan."
+  "desc": "Second completion unit, about one year after Unit 3 per plan.",
+  "reactors": 1,
+  "reactorType": "CANDU",
+  "vendor": "AECL / Candu",
+  "nucStatus": "planned",
+  "onlineYear": 2033,
+  "closureYear": null,
+  "closureNote": "Official 2030-31 seen as very unlikely",
+  "closures": []
  },
  {
   "id": "ro-nuclear-doicesti-smr",
@@ -2551,7 +4113,15 @@ BESS_NUCLEAR_ITEMS.push(...[
    44.98,
    25.42
   ],
-  "desc": "First-of-a-kind SMR plant on the former Doicesti coal site; a conditional investment decision and first-of-a-kind technology make timing uncertain."
+  "desc": "SMR project on the former Doicesti coal site with a conditional investment decision for NuScale. December 2026 reports say Romania is restarting the technology search, so vendor and timing are uncertain.",
+  "reactors": 6,
+  "reactorType": "SMR NuScale VOYGR",
+  "vendor": "NuScale",
+  "nucStatus": "proposed",
+  "onlineYear": 2034,
+  "closureYear": null,
+  "closureNote": "Dec 2026 headlines: Romania to restart technology search; project in doubt",
+  "closures": []
  },
  {
   "id": "cz-nuclear-dukovany",
@@ -2568,7 +4138,15 @@ BESS_NUCLEAR_ITEMS.push(...[
    49.085,
    16.15
   ],
-  "desc": "About 15 TWh a year; to be replaced by new Dukovany II units."
+  "desc": "About 15 TWh a year; to be replaced by new Dukovany II units.",
+  "reactors": 4,
+  "reactorType": "VVER-440",
+  "vendor": "Rosatom",
+  "nucStatus": "operating",
+  "onlineYear": 1985,
+  "closureYear": 2047,
+  "closureNote": "Operation planned to about 2045-2047",
+  "closures": []
  },
  {
   "id": "cz-nuclear-temelin",
@@ -2585,7 +4163,15 @@ BESS_NUCLEAR_ITEMS.push(...[
    49.18,
    14.37
   ],
-  "desc": "Largest Czech power plant, ~15-16 TWh a year."
+  "desc": "Largest Czech power plant, ~15-16 TWh a year.",
+  "reactors": 2,
+  "reactorType": "VVER-1000",
+  "vendor": "Rosatom",
+  "nucStatus": "operating",
+  "onlineYear": 2000,
+  "closureYear": null,
+  "closureNote": "Planned into the 2060s",
+  "closures": []
  },
  {
   "id": "cz-nuclear-dukovany-2",
@@ -2602,7 +4188,15 @@ BESS_NUCLEAR_ITEMS.push(...[
    49.087,
    16.14
   ],
-  "desc": "About USD 18bn; KHNP ended talks with Daewoo E&C/Doosan in Oct 2026 and seeks a new construction contractor. Schedule risk is high."
+  "desc": "About USD 18bn; KHNP ended talks with Daewoo E&C/Doosan in Oct 2026 and seeks a new construction contractor. Schedule risk is high.",
+  "reactors": 2,
+  "reactorType": "APR1000",
+  "vendor": "KHNP",
+  "nucStatus": "planned",
+  "onlineYear": 2036,
+  "closureYear": null,
+  "closureNote": "New build",
+  "closures": []
  },
  {
   "id": "cz-nuclear-temelin-smr",
@@ -2613,13 +4207,21 @@ BESS_NUCLEAR_ITEMS.push(...[
   "powerMw": 470,
   "capacity": "First Rolls-Royce SMR unit (up to 3 GW programme)",
   "investor": "CEZ with Rolls-Royce SMR",
-  "start": "Planned; first unit late 2030s (approximate)",
-  "horizonYear": 2036,
+  "start": "Mid-2030s (planned)",
+  "horizonYear": 2035,
   "coords": [
    49.182,
    14.38
   ],
-  "desc": "CEZ plans SMRs at Temelin and other coal sites; the first unit date is indicative only and no construction decision yet."
+  "desc": "CEZ plans SMRs at Temelin and other coal sites; the first unit date is indicative only and no construction decision yet.",
+  "reactors": 1,
+  "reactorType": "SMR Rolls-Royce",
+  "vendor": "Rolls-Royce SMR",
+  "nucStatus": "planned",
+  "onlineYear": 2035,
+  "closureYear": null,
+  "closureNote": "Early works contract April 2026; no FID",
+  "closures": []
  },
  {
   "id": "cz-nuclear-temelin-3-4",
@@ -2636,7 +4238,15 @@ BESS_NUCLEAR_ITEMS.push(...[
    49.178,
    14.365
   ],
-  "desc": "KHNP said it would build two more units at Temelin if Prague decides within five years; no government decision exists, so treat as speculative."
+  "desc": "KHNP said it would build two more units at Temelin if Prague decides within five years; no government decision exists, so treat as speculative.",
+  "reactors": 2,
+  "reactorType": "PWR (option)",
+  "vendor": null,
+  "nucStatus": "proposed",
+  "onlineYear": 2040,
+  "closureYear": null,
+  "closureNote": "Option only",
+  "closures": []
  },
  {
   "id": "sk-nuclear-bohunice-v2",
@@ -2653,7 +4263,15 @@ BESS_NUCLEAR_ITEMS.push(...[
    48.495,
    17.68
   ],
-  "desc": "Roughly 8 TWh a year; V1 was shut down in 2006-2008."
+  "desc": "Roughly 8 TWh a year; V1 was shut down in 2006-2008.",
+  "reactors": 2,
+  "reactorType": "VVER-440",
+  "vendor": "Rosatom",
+  "nucStatus": "operating",
+  "onlineYear": 1984,
+  "closureYear": 2047,
+  "closureNote": "Extended to about 2045-2047",
+  "closures": []
  },
  {
   "id": "sk-nuclear-mochovce-1-3",
@@ -2670,7 +4288,15 @@ BESS_NUCLEAR_ITEMS.push(...[
    48.264,
    18.456
   ],
-  "desc": "Together with Bohunice supply about 60% of Slovak electricity."
+  "desc": "Together with Bohunice supply about 60% of Slovak electricity.",
+  "reactors": 3,
+  "reactorType": "VVER-440",
+  "vendor": "Rosatom",
+  "nucStatus": "operating",
+  "onlineYear": 1998,
+  "closureYear": null,
+  "closureNote": "No date set",
+  "closures": []
  },
  {
   "id": "sk-nuclear-mochovce-4",
@@ -2687,7 +4313,15 @@ BESS_NUCLEAR_ITEMS.push(...[
    48.266,
    18.458
   ],
-  "desc": "Last Mochovce unit; power ascension in progress, sources differ on the exact commercial-operation date."
+  "desc": "Last Mochovce unit; power ascension in progress, sources differ on the exact commercial-operation date.",
+  "reactors": 1,
+  "reactorType": "VVER-440",
+  "vendor": "Rosatom",
+  "nucStatus": "operating",
+  "onlineYear": 2026,
+  "closureYear": null,
+  "closureNote": "Newly commissioned",
+  "closures": []
  },
  {
   "id": "sk-nuclear-bohunice-new",
@@ -2704,7 +4338,434 @@ BESS_NUCLEAR_ITEMS.push(...[
    48.49,
    17.675
   ],
-  "desc": "Intergovernmental agreement with the US signed Jan 2026; Westinghouse prepares front-end engineering; no construction decision yet."
+  "desc": "Intergovernmental agreement with the US signed Jan 2026; Westinghouse prepares front-end engineering; no construction decision yet.",
+  "reactors": 1,
+  "reactorType": "AP1000",
+  "vendor": "Westinghouse",
+  "nucStatus": "proposed",
+  "onlineYear": 2040,
+  "closureYear": null,
+  "closureNote": "No construction decision",
+  "closures": []
+ },
+ {
+  "id": "ch-nuclear-beznau",
+  "type": "nuclear",
+  "country": "CH",
+  "name": "Beznau 1 and 2 (CH)",
+  "power": "730 MW (2x PWR)",
+  "powerMw": 730,
+  "capacity": "2 PWR reactors",
+  "investor": "Axpo",
+  "start": "Operating (1969/1971); closure unit 2 in 2032, unit 1 in 2033",
+  "horizonYear": 2025,
+  "coords": [
+   47.552,
+   8.228
+  ],
+  "desc": "Among the world's oldest operating reactors; Axpo's announced 2032/2033 closure dates were not re-checked in this round. Summer 2026 heat forced outages."
+ },
+ {
+  "id": "ch-nuclear-goesgen",
+  "type": "nuclear",
+  "country": "CH",
+  "name": "Gosgen (CH)",
+  "power": "1,010 MW (PWR)",
+  "powerMw": 1010,
+  "capacity": "1 PWR reactor",
+  "investor": "Kernkraftwerk Gosgen-Daniken (Alpiq, Axpo and others)",
+  "start": "Operating (1979); no fixed closure date",
+  "horizonYear": 2025,
+  "coords": [
+   47.366,
+   7.967
+  ],
+  "desc": "Restart approved March 2026 after a roughly ten-month outage; 80-year operation is being assessed as feasible."
+ },
+ {
+  "id": "ch-nuclear-leibstadt",
+  "type": "nuclear",
+  "country": "CH",
+  "name": "Leibstadt (CH)",
+  "power": "1,230 MW (BWR)",
+  "powerMw": 1230,
+  "capacity": "1 BWR reactor",
+  "investor": "Kernkraftwerk Leibstadt AG (Axpo, Alpiq, BKW and others)",
+  "start": "Operating (1984); no fixed closure date",
+  "horizonYear": 2025,
+  "coords": [
+   47.601,
+   8.185
+  ],
+  "desc": "Largest Swiss reactor. Parliament voted in June 2026 to lift the new-build ban, but no new reactor project exists."
+ },
+ {
+  "id": "si-nuclear-jek2",
+  "type": "nuclear",
+  "country": "SI",
+  "name": "JEK2 (SI)",
+  "power": "about 1,000-1,650 MW (1 reactor, not chosen)",
+  "powerMw": 1200,
+  "capacity": "1 reactor (AP1000 or EPR/EPR1200)",
+  "investor": "GEN Energija (state)",
+  "start": "2040s (planned; FID expected about 2028-2029)",
+  "horizonYear": 2036,
+  "coords": [
+   45.94,
+   15.52
+  ],
+  "desc": "Second Krsko unit; vendor and size not chosen (MW is a placeholder) and the referendum timetable is uncertain after the 2026 government change.",
+  "onlineYear": 2040
+ },
+ {
+  "id": "pl-nuclear-lubiatowo",
+  "country": "PL",
+  "name": "Lubiatowo-Kopalino (PL)",
+  "type": "nuclear",
+  "power": "3,750 MW",
+  "powerMw": 3750,
+  "capacity": "3 AP1000 reactors",
+  "investor": "Polskie Elektrownie Jądrowe (PEJ)",
+  "start": "First unit 2036; licence application March 2026",
+  "horizonYear": 2036,
+  "coords": [
+   54.79,
+   17.84
+  ],
+  "desc": "Poland's first large nuclear plant, on the Baltic coast in Pomerania; units 2-3 follow in 2037-38.",
+  "reactors": 3,
+  "reactorType": "AP1000",
+  "vendor": "Westinghouse",
+  "nucStatus": "planned",
+  "onlineYear": 2036,
+  "closureYear": null,
+  "closureNote": "New build",
+  "closures": []
+ },
+ {
+  "id": "pl-nuclear-wloclawek-smr",
+  "country": "PL",
+  "name": "Włocławek SMR (PL)",
+  "type": "nuclear",
+  "power": "300 MW",
+  "powerMw": 300,
+  "capacity": "First BWRX-300 (up to 6 units, 1.8 GW)",
+  "investor": "OSGE (Orlen / Synthos)",
+  "start": "Developer target 2032; mid-2030s more likely",
+  "horizonYear": 2034,
+  "coords": [
+   52.66,
+   19.05
+  ],
+  "desc": "Priority site for Poland's first SMR.",
+  "reactors": 1,
+  "reactorType": "SMR BWRX-300",
+  "vendor": "GE Hitachi",
+  "nucStatus": "planned",
+  "onlineYear": 2034,
+  "closureYear": null,
+  "closureNote": "New build",
+  "closures": []
+ },
+ {
+  "id": "nl-nuclear-terneuzen",
+  "country": "NL",
+  "name": "Terneuzen new build (NL)",
+  "type": "nuclear",
+  "power": "3,000 MW",
+  "powerMw": 3000,
+  "capacity": "2 large reactors (capacity indicative)",
+  "investor": "NEO NL (state)",
+  "start": "After 2035 (no firm date)",
+  "horizonYear": 2036,
+  "coords": [
+   51.33,
+   3.83
+  ],
+  "desc": "Cabinet's preferred site (December 2026) for two large reactors; technology not selected and capacity shown is indicative.",
+  "reactors": 2,
+  "reactorType": "PWR",
+  "vendor": null,
+  "nucStatus": "planned",
+  "onlineYear": 2038,
+  "closureYear": null,
+  "closureNote": "New build",
+  "closures": []
+ },
+ {
+  "id": "uk-nuclear-wylfa-smr",
+  "country": "UK",
+  "name": "Wylfa SMR (UK)",
+  "type": "nuclear",
+  "power": "1,410 MW",
+  "powerMw": 1410,
+  "capacity": "3 Rolls-Royce SMR units",
+  "investor": "Great British Energy - Nuclear",
+  "start": "Mid-2030s; FID expected 2029",
+  "horizonYear": 2035,
+  "coords": [
+   53.416,
+   -4.483
+  ],
+  "desc": "First UK SMR fleet on Anglesey, expandable to eight units.",
+  "reactors": 3,
+  "reactorType": "SMR Rolls-Royce",
+  "vendor": "Rolls-Royce SMR",
+  "nucStatus": "planned",
+  "onlineYear": 2035,
+  "closureYear": null,
+  "closureNote": "New build",
+  "closures": []
+ },
+ {
+  "id": "uk-nuclear-hartlepool-xe100",
+  "country": "UK",
+  "name": "Hartlepool Xe-100 (UK)",
+  "type": "nuclear",
+  "power": "960 MW",
+  "powerMw": 960,
+  "capacity": "12 Xe-100 high-temperature reactors",
+  "investor": "Centrica / X-energy",
+  "start": "Mid-2030s (proposed)",
+  "horizonYear": 2035,
+  "coords": [
+   54.64,
+   -1.19
+  ],
+  "desc": "Advanced reactor proposal accepted into the UK Advanced Nuclear Pipeline; licensing and planning still needed.",
+  "reactors": 12,
+  "reactorType": "SMR Xe-100",
+  "vendor": "X-energy",
+  "nucStatus": "proposed",
+  "onlineYear": 2035,
+  "closureYear": null,
+  "closureNote": "New build",
+  "closures": []
+ },
+ {
+  "id": "se-nuclear-varo-smr",
+  "country": "SE",
+  "name": "Värö Peninsula SMR (SE)",
+  "type": "nuclear",
+  "power": "1,500 MW",
+  "powerMw": 1500,
+  "capacity": "3 Rolls-Royce SMR units",
+  "investor": "Videberg Kraft (Vattenfall / Industrikraft)",
+  "start": "Mid-2030s at the earliest",
+  "horizonYear": 2035,
+  "coords": [
+   57.275,
+   12.13
+  ],
+  "desc": "New SMRs next to Ringhals; Rolls-Royce selected June 2026.",
+  "reactors": 3,
+  "reactorType": "SMR Rolls-Royce",
+  "vendor": "Rolls-Royce SMR",
+  "nucStatus": "planned",
+  "onlineYear": 2035,
+  "closureYear": null,
+  "closureNote": "New build",
+  "closures": []
+ },
+ {
+  "id": "se-nuclear-valdemarsvik",
+  "country": "SE",
+  "name": "Valdemarsvik SMR campus (SE)",
+  "type": "nuclear",
+  "power": "1,200 MW",
+  "powerMw": 1200,
+  "capacity": "1,200-1,600 MW SMR campus",
+  "investor": "Kärnfull Next (Studsvik)",
+  "start": "Early 2030s (developer target)",
+  "horizonYear": 2033,
+  "coords": [
+   58.2,
+   16.6
+  ],
+  "desc": "Proposed SMR campus; application filed March 2026. Coordinates approximate.",
+  "reactors": null,
+  "reactorType": "SMR",
+  "vendor": null,
+  "nucStatus": "proposed",
+  "onlineYear": 2033,
+  "closureYear": null,
+  "closureNote": "New build",
+  "closures": []
+ },
+ {
+  "id": "se-nuclear-studsvik",
+  "country": "SE",
+  "name": "Studsvik Nyköping SMR (SE)",
+  "type": "nuclear",
+  "power": "600 MW",
+  "powerMw": 600,
+  "capacity": "600-1,400 MW SMR",
+  "investor": "Studsvik",
+  "start": "Date not announced (approx. mid-2030s)",
+  "horizonYear": 2036,
+  "coords": [
+   58.77,
+   17.38
+  ],
+  "desc": "State-aid application for SMRs at Studsvik; Studsvik will choose between its two projects.",
+  "reactors": null,
+  "reactorType": "SMR",
+  "vendor": null,
+  "nucStatus": "proposed",
+  "onlineYear": 2036,
+  "closureYear": null,
+  "closureNote": "New build",
+  "closures": []
+ },
+ {
+  "id": "se-nuclear-norrsundet",
+  "country": "SE",
+  "name": "Norrsundet SMR (SE)",
+  "type": "nuclear",
+  "power": "330 MW",
+  "powerMw": 330,
+  "capacity": "6 SEALER 55 MW reactors",
+  "investor": "Blykalla",
+  "start": "Date not announced (approx. mid-2030s)",
+  "horizonYear": 2036,
+  "coords": [
+   60.93,
+   17.14
+  ],
+  "desc": "Lead-cooled SMR plant proposal near Gävle; state-financing application filed.",
+  "reactors": 6,
+  "reactorType": "SMR SEALER (lead-cooled)",
+  "vendor": "Blykalla",
+  "nucStatus": "proposed",
+  "onlineYear": 2036,
+  "closureYear": null,
+  "closureNote": "New build",
+  "closures": []
+ },
+ {
+  "id": "ee-nuclear-fermi",
+  "country": "BALT",
+  "name": "Fermi Energia SMR (EE)",
+  "type": "nuclear",
+  "power": "600 MW",
+  "powerMw": 600,
+  "capacity": "2 BWRX-300 units",
+  "investor": "Fermi Energia",
+  "start": "First unit end-2035 (target)",
+  "horizonYear": 2035,
+  "coords": [
+   59.45,
+   26.9
+  ],
+  "desc": "Site not yet final (planning process narrowing sites in north-east Estonia); coordinates approximate.",
+  "reactors": 2,
+  "reactorType": "SMR BWRX-300",
+  "vendor": "GE Hitachi",
+  "nucStatus": "proposed",
+  "onlineYear": 2035,
+  "closureYear": null,
+  "closureNote": "New build",
+  "closures": []
+ },
+ {
+  "id": "cz-nuclear-tusimice",
+  "country": "CZ",
+  "name": "Tušimice SMR (CZ)",
+  "type": "nuclear",
+  "power": "470 MW",
+  "powerMw": 470,
+  "capacity": "Rolls-Royce SMR (first unit shown)",
+  "investor": "ČEZ",
+  "start": "Mid/late 2030s (approximate)",
+  "horizonYear": 2036,
+  "coords": [
+   50.38,
+   13.33
+  ],
+  "desc": "Site added in 2026 for preparatory work on Rolls-Royce SMRs; no investment decision.",
+  "reactors": 1,
+  "reactorType": "SMR Rolls-Royce",
+  "vendor": "Rolls-Royce SMR",
+  "nucStatus": "proposed",
+  "onlineYear": 2036,
+  "closureYear": null,
+  "closureNote": "New build",
+  "closures": []
+ },
+ {
+  "id": "cz-nuclear-detmarovice",
+  "country": "CZ",
+  "name": "Dětmarovice SMR (CZ)",
+  "type": "nuclear",
+  "power": "470 MW",
+  "powerMw": 470,
+  "capacity": "Rolls-Royce SMR (first unit shown)",
+  "investor": "ČEZ",
+  "start": "Mid/late 2030s (approximate)",
+  "horizonYear": 2036,
+  "coords": [
+   49.92,
+   18.47
+  ],
+  "desc": "Site added in 2026 for preparatory work on Rolls-Royce SMRs; no investment decision.",
+  "reactors": 1,
+  "reactorType": "SMR Rolls-Royce",
+  "vendor": "Rolls-Royce SMR",
+  "nucStatus": "proposed",
+  "onlineYear": 2036,
+  "closureYear": null,
+  "closureNote": "New build",
+  "closures": []
+ },
+ {
+  "id": "no-nuclear-aure-heim",
+  "country": "NO",
+  "name": "Aure-Heim SMR (NO)",
+  "type": "nuclear",
+  "power": "1,500 MW",
+  "powerMw": 1500,
+  "capacity": "SMR plant up to 1,500 MW",
+  "investor": "Norsk Kjernekraft",
+  "start": "No firm date (mid-2030s or later)",
+  "horizonYear": 2036,
+  "coords": [
+   63.35,
+   8.65
+  ],
+  "desc": "Impact assessment programme approved for Taftøy industrial park. Coordinates approximate.",
+  "reactors": null,
+  "reactorType": "SMR",
+  "vendor": null,
+  "nucStatus": "proposed",
+  "onlineYear": 2036,
+  "closureYear": null,
+  "closureNote": "New build",
+  "closures": []
+ },
+ {
+  "id": "no-nuclear-halden",
+  "country": "NO",
+  "name": "Halden SMR (NO)",
+  "type": "nuclear",
+  "power": "1,200 MW",
+  "powerMw": 1200,
+  "capacity": "SMR plant, about 1,200 MW studied",
+  "investor": "Halden Kjernekraft",
+  "start": "No firm date",
+  "horizonYear": 2036,
+  "coords": [
+   59.14,
+   11.55
+  ],
+  "desc": "Proposed SMR site near Femsjøen; early study stage.",
+  "reactors": null,
+  "reactorType": "SMR",
+  "vendor": null,
+  "nucStatus": "proposed",
+  "onlineYear": 2036,
+  "closureYear": null,
+  "closureNote": "New build",
+  "closures": []
  }
 ]);
 GAS_PLANTS.push(...[
@@ -3103,8 +5164,8 @@ GAS_PLANTS.push(...[
   "start": "Operating (2023)",
   "horizonYear": 2025,
   "coords": [
-   38.4,
-   23.07
+   38.36,
+   22.68
   ],
   "desc": "Largest CCGT in Greece (Viotia); supplies the Metlen aluminium complex plus grid."
  },
@@ -3167,8 +5228,8 @@ GAS_PLANTS.push(...[
   "start": "Operating (2010)",
   "horizonYear": 2025,
   "coords": [
-   38.25,
-   23.17
+   38.24,
+   22.95
   ],
   "desc": "Boeotia CCGT, capacity from memory not re-verified."
  },
@@ -3439,8 +5500,8 @@ GAS_PLANTS.push(...[
   "start": "2026-2027 (83% built Jun 2026; first 575 MW turbine tested Oct 2026; 1 GW by end-2026 targeted)",
   "horizonYear": 2027,
   "coords": [
-   45.93,
-   22.99
+   45.915,
+   22.826
   ],
   "desc": "Romania's largest new power project; sources vary on completion date."
  },
@@ -3471,8 +5532,8 @@ GAS_PLANTS.push(...[
   "start": "2029 (delayed; recovery plan deadline)",
   "horizonYear": 2029,
   "coords": [
-   44.33,
-   23.89
+   44.389,
+   23.718
   ],
   "desc": "Planned replacement of the closed lignite plant; progress has lagged."
  },
@@ -3571,6 +5632,390 @@ GAS_PLANTS.push(...[
    17.78
   ],
   "desc": "Large Slovak gas plant used for ancillary services; Leclanche batteries were added."
+ },
+ {
+  "id": "rs-gas-pancevo",
+  "country": "RS",
+  "name": "Pancevo CCGT-CHP (RS)",
+  "power": "200 MW",
+  "powerMw": 200,
+  "investor": "NIS / Gazprom Energoholding",
+  "start": "2022 (operating)",
+  "horizonYear": 2025,
+  "coords": [
+   44.86,
+   20.69
+  ],
+  "desc": "Combined heat and power unit at the Pancevo refinery.",
+  "fuel": "Natural gas (CCGT)"
+ },
+ {
+  "id": "rs-gas-novi-sad",
+  "country": "RS",
+  "name": "TE-TO Novi Sad (RS)",
+  "power": "245 MW",
+  "powerMw": 245,
+  "investor": "EPS",
+  "start": "1980s (operating)",
+  "horizonYear": 2025,
+  "coords": [
+   45.28,
+   19.87
+  ],
+  "desc": "Older gas and oil CHP plant used mainly in the heating season; capacity approximate.",
+  "fuel": "Natural gas (CHP)"
+ },
+ {
+  "id": "rs-gas-nis",
+  "country": "RS",
+  "name": "Nis CCGT (SOCAR) (RS)",
+  "power": "500 MW",
+  "powerMw": 500,
+  "investor": "EPS / Srbijagas / SOCAR",
+  "start": "2030 (planned; construction from 2027)",
+  "horizonYear": 2030,
+  "coords": [
+   43.33,
+   21.86
+  ],
+  "desc": "About 500 MW combined heat and power plant under a shareholder agreement signed in 2026.",
+  "fuel": "Natural gas (CCGT)"
+ },
+ {
+  "id": "mk-gas-te-to-skopje",
+  "country": "MK",
+  "name": "TE-TO Skopje (MK)",
+  "power": "230 MW",
+  "powerMw": 230,
+  "investor": "TE-TO AD Skopje",
+  "start": "2011 (operating)",
+  "horizonYear": 2025,
+  "coords": [
+   42.0,
+   21.47
+  ],
+  "desc": "The country's main gas-fired CHP plant; capacity approximate.",
+  "fuel": "Natural gas (CCGT)"
+ },
+ {
+  "id": "md-gas-cuciurgan",
+  "country": "MD",
+  "name": "Cuciurgan power station (MGRES) (MD)",
+  "power": "2,520 MW",
+  "powerMw": 2520,
+  "investor": "Inter RAO (Russia)",
+  "start": "1964-1980s (operating, far below capacity)",
+  "horizonYear": 2025,
+  "coords": [
+   46.63,
+   29.94
+  ],
+  "desc": "Multi-fuel (gas, coal, fuel oil) steam and CCGT units at Dnestrovsc in Transnistria; Russian gas was cut in 2025 and the plant has switched to coal at times. Only a small part of capacity is in use.",
+  "fuel": "Natural gas (CCGT)"
+ },
+ {
+  "id": "md-gas-chp2-chisinau",
+  "country": "MD",
+  "name": "Chișinău CHP-2 (MD)",
+  "power": "240 MW",
+  "powerMw": 240,
+  "investor": "Termoelectrica (state-owned)",
+  "start": "1976-1980 (operating)",
+  "horizonYear": 2025,
+  "coords": [
+   47.03,
+   28.91
+  ],
+  "desc": "Main combined heat and power plant of Chișinău. Capacity and coordinates are approximate and not re-verified in this research.",
+  "fuel": "Natural gas (CHP)"
+ },
+ {
+  "id": "cy-gas-vasilikos",
+  "country": "CY",
+  "name": "Vasilikos power station (CY)",
+  "power": "868 MW",
+  "powerMw": 868,
+  "investor": "Electricity Authority of Cyprus (EAC)",
+  "start": "2000 onwards (operating; gas conversion awaits LNG, about 2030)",
+  "horizonYear": 2025,
+  "coords": [
+   34.73,
+   33.32
+  ],
+  "desc": "Cyprus's main power station (steam units and combined cycles), burning fuel oil and gas oil until the Vasilikos LNG terminal is finished. Sources give 868 MW to about 990 MW.",
+  "fuel": "Oil"
+ },
+ {
+  "id": "cy-gas-dhekelia",
+  "country": "CY",
+  "name": "Dhekelia power station (CY)",
+  "power": "460 MW",
+  "powerMw": 460,
+  "investor": "Electricity Authority of Cyprus (EAC)",
+  "start": "1982 onwards (operating; retirement committed by end 2029)",
+  "horizonYear": 2025,
+  "coords": [
+   34.98,
+   33.75
+  ],
+  "desc": "Old heavy-fuel-oil steam units and engines; replacement depends on gas supply. Capacity not re-verified.",
+  "fuel": "Oil"
+ },
+ {
+  "id": "cy-gas-moni",
+  "country": "CY",
+  "name": "Moni power station (CY)",
+  "power": "150 MW",
+  "powerMw": 150,
+  "investor": "Electricity Authority of Cyprus (EAC)",
+  "start": "1992-1995 gas turbines (operating, reserve)",
+  "horizonYear": 2025,
+  "coords": [
+   34.71,
+   33.19
+  ],
+  "desc": "Reserve open-cycle gas turbines; the old steam units are retired. Capacity approximate and not re-verified.",
+  "fuel": "Gas oil"
+ },
+ {
+  "id": "mt-gas-delimara-d4",
+  "country": "MT",
+  "name": "Delimara D4 CCGT (MT)",
+  "power": "205 MW",
+  "powerMw": 205,
+  "investor": "ElectroGas Malta",
+  "start": "2017 (operating)",
+  "horizonYear": 2025,
+  "coords": [
+   35.833,
+   14.556
+  ],
+  "desc": "LNG-fed combined cycle with three Siemens gas turbines and one steam turbine (sources give 205-215 MW).",
+  "fuel": "Natural gas (CCGT)"
+ },
+ {
+  "id": "mt-gas-delimara-d3",
+  "country": "MT",
+  "name": "Delimara D3 (MT)",
+  "power": "153 MW",
+  "powerMw": 153,
+  "investor": "D3 Power Generation (Shanghai Electric / Enemalta)",
+  "start": "2012, converted to gas 2017 (operating)",
+  "horizonYear": 2025,
+  "coords": [
+   35.834,
+   14.555
+  ],
+  "desc": "Eight Wärtsilä 18V46 engines converted from heavy fuel oil to gas.",
+  "fuel": "Natural gas"
+ },
+ {
+  "id": "mt-gas-delimara-standby",
+  "country": "MT",
+  "name": "Delimara standby gas turbines (MT)",
+  "power": "180 MW",
+  "powerMw": 180,
+  "investor": "Enemalta",
+  "start": "1990s (operating, standby)",
+  "horizonYear": 2025,
+  "coords": [
+   35.832,
+   14.557
+  ],
+  "desc": "Gas-oil fired standby plants at Delimara, combined nominal 180 MW.",
+  "fuel": "Gas oil"
+ },
+ {
+  "id": "ie-gas-aghada",
+  "country": "IE",
+  "name": "Aghada (IE)",
+  "fuel": "Natural gas (CCGT/OCGT)",
+  "power": "960 MW",
+  "powerMw": 960,
+  "investor": "ESB",
+  "start": "Operating",
+  "horizonYear": 2025,
+  "coords": [
+   51.835,
+   -8.235
+  ],
+  "desc": "Cork Harbour gas station; capacity is approximate and includes peaking units."
+ },
+ {
+  "id": "ie-gas-huntstown",
+  "country": "IE",
+  "name": "Huntstown (IE)",
+  "fuel": "Natural gas (CCGT)",
+  "power": "750 MW",
+  "powerMw": 750,
+  "investor": "Energia Group",
+  "start": "Operating (2002/2007)",
+  "horizonYear": 2025,
+  "coords": [
+   53.41,
+   -6.33
+  ],
+  "desc": "Two CCGT units in north-west Dublin; approximate capacity."
+ },
+ {
+  "id": "ie-gas-great-island",
+  "country": "IE",
+  "name": "Great Island (IE)",
+  "fuel": "Natural gas (CCGT)",
+  "power": "464 MW",
+  "powerMw": 464,
+  "investor": "SSE",
+  "start": "Operating (2015)",
+  "horizonYear": 2025,
+  "coords": [
+   52.28,
+   -6.99
+  ],
+  "desc": "CCGT in Co Wexford."
+ },
+ {
+  "id": "ie-gas-poolbeg",
+  "country": "IE",
+  "name": "Poolbeg CCGT (IE)",
+  "fuel": "Natural gas (CCGT)",
+  "power": "463 MW",
+  "powerMw": 463,
+  "investor": "ESB",
+  "start": "Operating",
+  "horizonYear": 2025,
+  "coords": [
+   53.341,
+   -6.19
+  ],
+  "desc": "Dublin port CCGT; approximate capacity."
+ },
+ {
+  "id": "ie-gas-whitegate",
+  "country": "IE",
+  "name": "Whitegate (IE)",
+  "fuel": "Natural gas (CCGT)",
+  "power": "445 MW",
+  "powerMw": 445,
+  "investor": "Bord Gais Energy (Centrica)",
+  "start": "Operating (2010)",
+  "horizonYear": 2025,
+  "coords": [
+   51.815,
+   -8.23
+  ],
+  "desc": "CCGT in Co Cork."
+ },
+ {
+  "id": "ie-gas-dublin-bay",
+  "country": "IE",
+  "name": "Dublin Bay (IE)",
+  "fuel": "Natural gas (CCGT)",
+  "power": "415 MW",
+  "powerMw": 415,
+  "investor": "ESB",
+  "start": "Operating (2002)",
+  "horizonYear": 2025,
+  "coords": [
+   53.343,
+   -6.195
+  ],
+  "desc": "CCGT at Ringsend; approximate capacity."
+ },
+ {
+  "id": "ie-gas-tynagh",
+  "country": "IE",
+  "name": "Tynagh (IE)",
+  "fuel": "Natural gas (CCGT)",
+  "power": "400 MW",
+  "powerMw": 400,
+  "investor": "Tynagh Energy",
+  "start": "Operating (2006)",
+  "horizonYear": 2025,
+  "coords": [
+   53.15,
+   -8.37
+  ],
+  "desc": "CCGT in Co Galway."
+ },
+ {
+  "id": "ie-gas-bge-galway",
+  "country": "IE",
+  "name": "Bord Gais Galway OCGT (IE)",
+  "fuel": "Natural gas (OCGT)",
+  "power": "334 MW",
+  "powerMw": 334,
+  "investor": "Bord Gais Energy",
+  "start": "2029 (planned; capacity contract won 2025)",
+  "horizonYear": 2029,
+  "coords": [
+   53.28,
+   -8.93
+  ],
+  "desc": "New peaker; exact site not confirmed, coordinates are approximate (Galway)."
+ },
+ {
+  "id": "ie-gas-castlelost",
+  "country": "IE",
+  "name": "Castlelost (IE)",
+  "fuel": "Natural gas (OCGT)",
+  "power": "275 MW",
+  "powerMw": 275,
+  "investor": "Lumcloon Energy",
+  "start": "Recently connected",
+  "horizonYear": 2025,
+  "coords": [
+   53.43,
+   -7.2
+  ],
+  "desc": "New gas-fired capacity in the Irish midlands; commissioning year and exact position approximate."
+ },
+ {
+  "id": "ch-gas-birr",
+  "country": "CH",
+  "name": "Birr reserve power plant (CH)",
+  "fuel": "Gas turbine (reserve)",
+  "power": "250 MW",
+  "powerMw": 250,
+  "investor": "Ansaldo Energia test facility (federal reserve)",
+  "start": "2027 (reserve from Feb 2027)",
+  "horizonYear": 2027,
+  "coords": [
+   47.436,
+   8.208
+  ],
+  "desc": "Interim federal winter reserve, not a market plant."
+ },
+ {
+  "id": "ch-gas-sisslerfeld-2",
+  "country": "CH",
+  "name": "Sisslerfeld 2 reserve plant (CH)",
+  "fuel": "Gas turbine (reserve, CO2-neutral fuel)",
+  "power": "180 MW",
+  "powerMw": 180,
+  "investor": "Sidewinder",
+  "start": "2030 (planned; earliest)",
+  "horizonYear": 2030,
+  "coords": [
+   47.55,
+   7.98
+  ],
+  "desc": "One of five new reserve plants awarded in 2025."
+ },
+ {
+  "id": "si-gas-brestanica",
+  "country": "SI",
+  "name": "Brestanica (SI)",
+  "fuel": "Natural gas / gas oil (OCGT)",
+  "power": "406 MW",
+  "powerMw": 406,
+  "investor": "GEN Energija group (TEB)",
+  "start": "Operating",
+  "horizonYear": 2025,
+  "coords": [
+   45.99,
+   15.47
+  ],
+  "desc": "Seven gas turbines used for balancing and strategic reserve; 406 MW from an older source."
  },
  {
   "id": "fr-gas-dk6",
@@ -3889,8 +6334,8 @@ COAL_PLANTS.push(...[
   "start": "Operating (state-owned; govt confirmed May 2026 it runs with mines to 2038)",
   "horizonYear": 2025,
   "coords": [
-   42.27,
-   25.95
+   42.254,
+   26.135
   ],
   "desc": "Eight units of 165-232 MW; Bulgaria's main baseload lignite plant, losses of EUR 52M in 2024. Sources give 1,465-1,620 MW."
  },
@@ -3905,8 +6350,8 @@ COAL_PLANTS.push(...[
   "start": "Operating 2 of 4 units (units 1-2 retired Feb 2024); exit ~2027-2030",
   "horizonYear": 2025,
   "coords": [
-   42.3,
-   25.87
+   42.145,
+   26.003
   ],
   "desc": "ContourGlobal 4x227 MW; units 1-2 did not restart after Feb 2024 when the NEK contract expired; units 3-4 later restarted. 202 MW BESS now on site."
  },
@@ -4033,8 +6478,8 @@ COAL_PLANTS.push(...[
   "start": "Closed 1 Jan 2026 (announced Oct 2025)",
   "horizonYear": 2025,
   "coords": [
-   44.33,
-   23.89
+   44.386,
+   23.722
   ],
   "desc": "Closure announced by the energy minister; gas replacement planned."
  },
@@ -4133,6 +6578,262 @@ COAL_PLANTS.push(...[
    15.85
   ],
   "desc": "Gas conversion of the CHP; first CCGT unit due end 2027, one boiler stops per unit."
+ },
+ {
+  "id": "rs-coal-tent-a",
+  "country": "RS",
+  "name": "Nikola Tesla A (RS)",
+  "power": "1,745 MW",
+  "powerMw": 1745,
+  "investor": "EPS",
+  "start": "Operating (no firm closure date)",
+  "horizonYear": 2025,
+  "coords": [
+   44.67,
+   20.16
+  ],
+  "desc": "Six-unit lignite plant at Obrenovac, Serbia's largest; capacity approximate.",
+  "fuel": "Lignite"
+ },
+ {
+  "id": "rs-coal-tent-b",
+  "country": "RS",
+  "name": "Nikola Tesla B (RS)",
+  "power": "1,300 MW",
+  "powerMw": 1300,
+  "investor": "EPS",
+  "start": "Operating (no firm closure date)",
+  "horizonYear": 2025,
+  "coords": [
+   44.64,
+   20.03
+  ],
+  "desc": "Two large lignite units west of Obrenovac.",
+  "fuel": "Lignite"
+ },
+ {
+  "id": "rs-coal-kostolac-b",
+  "country": "RS",
+  "name": "Kostolac B (incl. B3) (RS)",
+  "power": "1,050 MW",
+  "powerMw": 1050,
+  "investor": "EPS",
+  "start": "Operating (B3 added 2024-25)",
+  "horizonYear": 2025,
+  "coords": [
+   44.73,
+   21.2
+  ],
+  "desc": "Two older 350 MW-class units plus the new 350 MW B3 built by China's CMEC.",
+  "fuel": "Lignite"
+ },
+ {
+  "id": "rs-coal-kostolac-a",
+  "country": "RS",
+  "name": "Kostolac A (RS)",
+  "power": "310 MW",
+  "powerMw": 310,
+  "investor": "EPS",
+  "start": "Operating (retirement expected around 2030; uncertain)",
+  "horizonYear": 2025,
+  "coords": [
+   44.73,
+   21.17
+  ],
+  "desc": "Two old units supplying power and district heat.",
+  "fuel": "Lignite"
+ },
+ {
+  "id": "rs-coal-kolubara-a",
+  "country": "RS",
+  "name": "Kolubara A (RS)",
+  "power": "270 MW",
+  "powerMw": 270,
+  "investor": "EPS",
+  "start": "Operating (past legal opt-out deadline)",
+  "horizonYear": 2025,
+  "coords": [
+   44.49,
+   20.29
+  ],
+  "desc": "Very old plant still running beyond its emissions-law lifetime limit.",
+  "fuel": "Lignite"
+ },
+ {
+  "id": "ba-coal-tuzla",
+  "country": "BA",
+  "name": "Tuzla TPP (BA)",
+  "power": "715 MW",
+  "powerMw": 715,
+  "investor": "Elektroprivreda BiH",
+  "start": "Operating (units 3-4 overdue for closure)",
+  "horizonYear": 2025,
+  "coords": [
+   44.52,
+   18.61
+  ],
+  "desc": "Federation's largest coal plant; no formal closure date, available capacity below nameplate.",
+  "fuel": "Lignite"
+ },
+ {
+  "id": "ba-coal-kakanj",
+  "country": "BA",
+  "name": "Kakanj TPP (BA)",
+  "power": "450 MW",
+  "powerMw": 450,
+  "investor": "Elektroprivreda BiH",
+  "start": "Operating (unit 5 past deadline)",
+  "horizonYear": 2025,
+  "coords": [
+   44.09,
+   18.11
+  ],
+  "desc": "Brown coal and lignite plant also supplying heat.",
+  "fuel": "Lignite"
+ },
+ {
+  "id": "ba-coal-ugljevik",
+  "country": "BA",
+  "name": "Ugljevik TPP (BA)",
+  "power": "300 MW",
+  "powerMw": 300,
+  "investor": "ERS",
+  "start": "Operating",
+  "horizonYear": 2025,
+  "coords": [
+   44.68,
+   18.96
+  ],
+  "desc": "Single-unit brown coal plant in Republika Srpska.",
+  "fuel": "Lignite"
+ },
+ {
+  "id": "ba-coal-gacko",
+  "country": "BA",
+  "name": "Gacko TPP (BA)",
+  "power": "300 MW",
+  "powerMw": 300,
+  "investor": "ERS",
+  "start": "Operating",
+  "horizonYear": 2025,
+  "coords": [
+   43.17,
+   18.51
+  ],
+  "desc": "Single-unit lignite plant in eastern Herzegovina.",
+  "fuel": "Lignite"
+ },
+ {
+  "id": "ba-coal-stanari",
+  "country": "BA",
+  "name": "Stanari TPP (BA)",
+  "power": "300 MW",
+  "powerMw": 300,
+  "investor": "EFT Group",
+  "start": "2016 (operating)",
+  "horizonYear": 2025,
+  "coords": [
+   44.75,
+   17.83
+  ],
+  "desc": "Newest coal unit in the country, built by Dongfang Electric.",
+  "fuel": "Lignite"
+ },
+ {
+  "id": "me-coal-pljevlja",
+  "country": "ME",
+  "name": "Pljevlja TPP (ME)",
+  "power": "225 MW",
+  "powerMw": 225,
+  "investor": "EPCG",
+  "start": "Operating (retrofit 2025-26; no closure date)",
+  "horizonYear": 2025,
+  "coords": [
+   43.34,
+   19.33
+  ],
+  "desc": "Montenegro's only thermal plant, being ecologically reconstructed after a long 2025 outage.",
+  "fuel": "Lignite"
+ },
+ {
+  "id": "mk-coal-bitola",
+  "country": "MK",
+  "name": "REK Bitola (MK)",
+  "power": "699 MW",
+  "powerMw": 699,
+  "investor": "ESM",
+  "start": "Operating (phase-out 2030-2035 under discussion)",
+  "horizonYear": 2025,
+  "coords": [
+   41.06,
+   21.49
+  ],
+  "desc": "Three units; a draft plan closes one at a time up to 2035.",
+  "fuel": "Lignite"
+ },
+ {
+  "id": "xk-coal-kosova-b",
+  "country": "XK",
+  "name": "Kosova B (XK)",
+  "power": "678 MW",
+  "powerMw": 678,
+  "investor": "KEK",
+  "start": "Operating",
+  "horizonYear": 2025,
+  "coords": [
+   42.69,
+   21.06
+  ],
+  "desc": "Two 339 MW units near Obiliq.",
+  "fuel": "Lignite"
+ },
+ {
+  "id": "xk-coal-kosova-a",
+  "country": "XK",
+  "name": "Kosova A (XK)",
+  "power": "610 MW",
+  "powerMw": 610,
+  "investor": "KEK",
+  "start": "Operating (A3 rehabilitation stalled; no exit date)",
+  "horizonYear": 2025,
+  "coords": [
+   42.68,
+   21.09
+  ],
+  "desc": "Very old units; nameplate of the remaining units is about 610 MW but available output is much lower.",
+  "fuel": "Lignite"
+ },
+ {
+  "id": "ie-coal-moneypoint",
+  "country": "IE",
+  "name": "Moneypoint (IE)",
+  "fuel": "Hard coal",
+  "power": "915 MW",
+  "powerMw": 915,
+  "investor": "ESB",
+  "start": "Coal ended June 2025; heavy-fuel-oil reserve until 2029",
+  "horizonYear": 2025,
+  "coords": [
+   52.61,
+   -9.42
+  ],
+  "desc": "Ireland's last coal plant, now out-of-market backup on oil; ESB is seeking consent for HVO-fuelled turbines of up to 350 MW each."
+ },
+ {
+  "id": "si-coal-sostanj",
+  "country": "SI",
+  "name": "Sostanj (TES) (SI)",
+  "fuel": "Lignite",
+  "power": "900 MW",
+  "powerMw": 900,
+  "investor": "HSE",
+  "start": "Operating (coal exit by 2033 at the latest)",
+  "horizonYear": 2025,
+  "coords": [
+   46.372,
+   15.053
+  ],
+  "desc": "Unit 6 (600 MW, 2015) plus older capacity (total approximate); heavy losses may force closure before 2033."
  }
 ]);
 HYDRO_PLANTS.push(...[
@@ -4775,6 +7476,662 @@ HYDRO_PLANTS.push(...[
    19.912
   ],
   "desc": "Largest Slovak pumped-storage plant, 4 x 184 MW; hybrid battery planned."
+ },
+ {
+  "id": "rs-hydro-djerdap-1",
+  "country": "RS",
+  "name": "Djerdap 1 (Iron Gate I) (RS)",
+  "power": "1,140 MW",
+  "powerMw": 1140,
+  "investor": "EPS",
+  "start": "1970s (operating, revitalised)",
+  "horizonYear": 2025,
+  "coords": [
+   44.67,
+   22.53
+  ],
+  "desc": "Serbian half of the Iron Gate I plant on the Danube; capacity approximate.",
+  "fuel": "Run-of-river"
+ },
+ {
+  "id": "rs-hydro-djerdap-2",
+  "country": "RS",
+  "name": "Djerdap 2 (RS)",
+  "power": "270 MW",
+  "powerMw": 270,
+  "investor": "EPS",
+  "start": "1985 (operating)",
+  "horizonYear": 2025,
+  "coords": [
+   44.3,
+   22.56
+  ],
+  "desc": "Serbian share of the second Danube plant.",
+  "fuel": "Run-of-river"
+ },
+ {
+  "id": "rs-hydro-bajina-basta-psh",
+  "country": "RS",
+  "name": "Bajina Basta PSH (RS)",
+  "power": "614 MW",
+  "powerMw": 614,
+  "investor": "EPS",
+  "start": "1982 (operating)",
+  "horizonYear": 2025,
+  "coords": [
+   43.95,
+   19.41
+  ],
+  "desc": "Serbia's only large pumped-storage plant, linked to the Tara mountain reservoir.",
+  "fuel": "Pumped-storage plant (PSH)"
+ },
+ {
+  "id": "rs-hydro-bajina-basta",
+  "country": "RS",
+  "name": "Bajina Basta HPP (RS)",
+  "power": "420 MW",
+  "powerMw": 420,
+  "investor": "EPS",
+  "start": "1966 (operating)",
+  "horizonYear": 2025,
+  "coords": [
+   43.97,
+   19.41
+  ],
+  "desc": "Drina river plant at Perucac.",
+  "fuel": "Hydropower plant (reservoir)"
+ },
+ {
+  "id": "rs-hydro-bistrica",
+  "country": "RS",
+  "name": "Bistrica PSH (RS)",
+  "power": "660 MW",
+  "powerMw": 660,
+  "investor": "EPS",
+  "start": "2032 (planned; approximate)",
+  "horizonYear": 2032,
+  "coords": [
+   43.47,
+   19.7
+  ],
+  "desc": "Planned pumped storage with JICA financing targeted in 2027; older plans give 628 MW.",
+  "fuel": "Pumped-storage plant (PSH)"
+ },
+ {
+  "id": "ba-hydro-capljina",
+  "country": "BA",
+  "name": "Capljina PSH (BA)",
+  "power": "440 MW",
+  "powerMw": 440,
+  "investor": "EP HZ HB",
+  "start": "1979 (operating)",
+  "horizonYear": 2025,
+  "coords": [
+   43.03,
+   17.74
+  ],
+  "desc": "Reversible plant on the Trebisnjica system.",
+  "fuel": "Pumped-storage plant (PSH)"
+ },
+ {
+  "id": "ba-hydro-visegrad",
+  "country": "BA",
+  "name": "Visegrad HPP (BA)",
+  "power": "315 MW",
+  "powerMw": 315,
+  "investor": "ERS",
+  "start": "1989 (operating)",
+  "horizonYear": 2025,
+  "coords": [
+   43.77,
+   19.29
+  ],
+  "desc": "Drina river storage plant.",
+  "fuel": "Hydropower plant (reservoir)"
+ },
+ {
+  "id": "me-hydro-piva",
+  "country": "ME",
+  "name": "Piva HPP (ME)",
+  "power": "342 MW",
+  "powerMw": 342,
+  "investor": "EPCG",
+  "start": "1976 (operating)",
+  "horizonYear": 2025,
+  "coords": [
+   43.27,
+   18.84
+  ],
+  "desc": "High arch-dam plant at Mratinje.",
+  "fuel": "Hydropower plant (reservoir)"
+ },
+ {
+  "id": "me-hydro-perucica",
+  "country": "ME",
+  "name": "Perucica HPP (ME)",
+  "power": "307 MW",
+  "powerMw": 307,
+  "investor": "EPCG",
+  "start": "1960 (operating)",
+  "horizonYear": 2025,
+  "coords": [
+   42.67,
+   19.06
+  ],
+  "desc": "Plant fed from the Niksic reservoirs.",
+  "fuel": "Hydropower plant (reservoir)"
+ },
+ {
+  "id": "me-hydro-komarnica",
+  "country": "ME",
+  "name": "Komarnica HPP (ME)",
+  "power": "172 MW",
+  "powerMw": 172,
+  "investor": "EPCG",
+  "start": "2032 (planned; uncertain)",
+  "horizonYear": 2032,
+  "coords": [
+   43.06,
+   19.05
+  ],
+  "desc": "Contested new dam project, not yet under construction.",
+  "fuel": "Hydropower plant (reservoir)"
+ },
+ {
+  "id": "mk-hydro-vrutok",
+  "country": "MK",
+  "name": "Vrutok HPP (Mavrovo) (MK)",
+  "power": "172 MW",
+  "powerMw": 172,
+  "investor": "ESM",
+  "start": "1957 (operating)",
+  "horizonYear": 2025,
+  "coords": [
+   41.77,
+   20.84
+  ],
+  "desc": "Main station of the Mavrovo system.",
+  "fuel": "Hydropower plant (reservoir)"
+ },
+ {
+  "id": "mk-hydro-tikves",
+  "country": "MK",
+  "name": "Tikves HPP (MK)",
+  "power": "116 MW",
+  "powerMw": 116,
+  "investor": "ESM",
+  "start": "1968 (operating)",
+  "horizonYear": 2025,
+  "coords": [
+   41.36,
+   21.95
+  ],
+  "desc": "Storage plant on the Crna river.",
+  "fuel": "Hydropower plant (reservoir)"
+ },
+ {
+  "id": "mk-hydro-cebren",
+  "country": "MK",
+  "name": "Cebren PSH (MK)",
+  "power": "333 MW",
+  "powerMw": 333,
+  "investor": "ESM with a partner (not finalised)",
+  "start": "2034 (planned; uncertain)",
+  "horizonYear": 2034,
+  "coords": [
+   41.13,
+   21.8
+  ],
+  "desc": "Long-discussed pumped storage on the Crna river; repeated tenders have not reached construction.",
+  "fuel": "Pumped-storage plant (PSH)"
+ },
+ {
+  "id": "al-hydro-koman",
+  "country": "AL",
+  "name": "Koman HPP (AL)",
+  "power": "600 MW",
+  "powerMw": 600,
+  "investor": "KESH",
+  "start": "1985 (operating)",
+  "horizonYear": 2025,
+  "coords": [
+   42.1,
+   19.82
+  ],
+  "desc": "Largest station of the Drin cascade.",
+  "fuel": "Hydropower plant (reservoir)"
+ },
+ {
+  "id": "al-hydro-fierza",
+  "country": "AL",
+  "name": "Fierza HPP (AL)",
+  "power": "500 MW",
+  "powerMw": 500,
+  "investor": "KESH",
+  "start": "1978 (operating)",
+  "horizonYear": 2025,
+  "coords": [
+   42.25,
+   20.04
+  ],
+  "desc": "Head reservoir of the Drin cascade.",
+  "fuel": "Hydropower plant (reservoir)"
+ },
+ {
+  "id": "al-hydro-vau-i-dejes",
+  "country": "AL",
+  "name": "Vau i Dejes HPP (AL)",
+  "power": "250 MW",
+  "powerMw": 250,
+  "investor": "KESH",
+  "start": "1970s (operating)",
+  "horizonYear": 2025,
+  "coords": [
+   42.01,
+   19.63
+  ],
+  "desc": "Lowest large station on the Drin.",
+  "fuel": "Hydropower plant (reservoir)"
+ },
+ {
+  "id": "is-hydro-fljotsdalur",
+  "country": "IS",
+  "name": "Fljótsdalur (Kárahnjúkar) (IS)",
+  "power": "690 MW",
+  "powerMw": 690,
+  "investor": "Landsvirkjun",
+  "start": "2007 (operating)",
+  "horizonYear": 2025,
+  "coords": [
+   64.96,
+   -14.98
+  ],
+  "desc": "Iceland's largest power station, fed by the Kárahnjúkar dams; mainly supplies the Alcoa aluminium smelter.",
+  "fuel": "Hydropower plant (reservoir)"
+ },
+ {
+  "id": "is-hydro-burfell",
+  "country": "IS",
+  "name": "Búrfell I and II (IS)",
+  "power": "370 MW",
+  "powerMw": 370,
+  "investor": "Landsvirkjun",
+  "start": "1969 / 2018 (operating)",
+  "horizonYear": 2025,
+  "coords": [
+   64.1,
+   -19.83
+  ],
+  "desc": "270 MW original station on the Þjórsá plus the 100 MW underground Búrfell II.",
+  "fuel": "Hydropower plant (reservoir)"
+ },
+ {
+  "id": "is-hydro-hrauneyjafoss",
+  "country": "IS",
+  "name": "Hrauneyjafoss (IS)",
+  "power": "210 MW",
+  "powerMw": 210,
+  "investor": "Landsvirkjun",
+  "start": "1981 (operating)",
+  "horizonYear": 2025,
+  "coords": [
+   64.2,
+   -19.25
+  ],
+  "desc": "Station on the Tungnaá river in the south highlands.",
+  "fuel": "Hydropower plant (reservoir)"
+ },
+ {
+  "id": "is-hydro-blanda",
+  "country": "IS",
+  "name": "Blanda (IS)",
+  "power": "150 MW",
+  "powerMw": 150,
+  "investor": "Landsvirkjun",
+  "start": "1991 (operating)",
+  "horizonYear": 2025,
+  "coords": [
+   65.4,
+   -19.72
+  ],
+  "desc": "Underground station (3 x 50 MW) in north Iceland.",
+  "fuel": "Hydropower plant (reservoir)"
+ },
+ {
+  "id": "is-hydro-sigalda",
+  "country": "IS",
+  "name": "Sigalda (IS)",
+  "power": "150 MW",
+  "powerMw": 150,
+  "investor": "Landsvirkjun",
+  "start": "1978 (operating)",
+  "horizonYear": 2025,
+  "coords": [
+   64.17,
+   -19.13
+  ],
+  "desc": "Tungnaá station; a 65 MW extension is under construction.",
+  "fuel": "Hydropower plant (reservoir)"
+ },
+ {
+  "id": "is-hydro-sigalda-expansion",
+  "country": "IS",
+  "name": "Sigalda expansion (IS)",
+  "power": "65 MW",
+  "powerMw": 65,
+  "investor": "Landsvirkjun",
+  "start": "2029 (under construction)",
+  "horizonYear": 2029,
+  "coords": [
+   64.175,
+   -19.125
+  ],
+  "desc": "New 65 MW unit taking Sigalda to 215 MW; civil works by Ístak (Aarsleff), supervision EFLA, design COWI.",
+  "fuel": "Hydropower plant (reservoir)"
+ },
+ {
+  "id": "is-hydro-sultartangi",
+  "country": "IS",
+  "name": "Sultartangi (IS)",
+  "power": "120 MW",
+  "powerMw": 120,
+  "investor": "Landsvirkjun",
+  "start": "1999 (operating)",
+  "horizonYear": 2025,
+  "coords": [
+   64.17,
+   -19.57
+  ],
+  "desc": "Station in the Þjórsá-Tungnaá cascade.",
+  "fuel": "Hydropower plant (reservoir)"
+ },
+ {
+  "id": "is-hydro-budarhals",
+  "country": "IS",
+  "name": "Búðarháls (IS)",
+  "power": "95 MW",
+  "powerMw": 95,
+  "investor": "Landsvirkjun",
+  "start": "2014 (operating)",
+  "horizonYear": 2025,
+  "coords": [
+   64.22,
+   -19.37
+  ],
+  "desc": "Run of the Tungnaá cascade station; approximate location.",
+  "fuel": "Hydropower plant (reservoir)"
+ },
+ {
+  "id": "is-hydro-hvammur",
+  "country": "IS",
+  "name": "Hvammur (Hvammsvirkjun) (IS)",
+  "power": "95 MW",
+  "powerMw": 95,
+  "investor": "Landsvirkjun",
+  "start": "2029 (under construction; approximate)",
+  "horizonYear": 2029,
+  "coords": [
+   64.07,
+   -20.14
+  ],
+  "desc": "New station on the lower Þjórsá, construction started 2026; the project has faced permit litigation, so the date is uncertain.",
+  "fuel": "Run-of-river"
+ },
+ {
+  "id": "is-hydro-hellisheidi",
+  "country": "IS",
+  "name": "Hellisheiði geothermal (IS)",
+  "power": "303 MW",
+  "powerMw": 303,
+  "investor": "Orka náttúrunnar (Reykjavík Energy)",
+  "start": "2006-2011 (operating)",
+  "horizonYear": 2025,
+  "coords": [
+   64.037,
+   -21.401
+  ],
+  "desc": "Largest Icelandic geothermal plant (303 MWe nameplate plus district heat).",
+  "fuel": "Geothermal"
+ },
+ {
+  "id": "is-hydro-reykjanes",
+  "country": "IS",
+  "name": "Reykjanes geothermal (IS)",
+  "power": "130 MW",
+  "powerMw": 130,
+  "investor": "HS Orka",
+  "start": "2006 (operating; +30 MW since)",
+  "horizonYear": 2025,
+  "coords": [
+   63.826,
+   -22.682
+  ],
+  "desc": "High-temperature geothermal plant on the Reykjanes peninsula, expanded by 30 MW.",
+  "fuel": "Geothermal"
+ },
+ {
+  "id": "is-hydro-nesjavellir",
+  "country": "IS",
+  "name": "Nesjavellir geothermal (IS)",
+  "power": "120 MW",
+  "powerMw": 120,
+  "investor": "Orka náttúrunnar (Reykjavík Energy)",
+  "start": "1998-2005 (operating)",
+  "horizonYear": 2025,
+  "coords": [
+   64.108,
+   -21.256
+  ],
+  "desc": "Geothermal CHP supplying power and hot water to Reykjavík.",
+  "fuel": "Geothermal"
+ },
+ {
+  "id": "is-hydro-theistareykir",
+  "country": "IS",
+  "name": "Þeistareykir geothermal (IS)",
+  "power": "90 MW",
+  "powerMw": 90,
+  "investor": "Landsvirkjun",
+  "start": "2017-2018 (operating)",
+  "horizonYear": 2025,
+  "coords": [
+   65.89,
+   -16.96
+  ],
+  "desc": "North Iceland geothermal station; a further 45 MW unit is being studied.",
+  "fuel": "Geothermal"
+ },
+ {
+  "id": "is-hydro-svartsengi",
+  "country": "IS",
+  "name": "Svartsengi geothermal (IS)",
+  "power": "85 MW",
+  "powerMw": 85,
+  "investor": "HS Orka",
+  "start": "1976 onwards (operating; new 55 MW unit Dec 2025)",
+  "horizonYear": 2025,
+  "coords": [
+   63.879,
+   -22.432
+  ],
+  "desc": "Geothermal CHP near Grindavík. Current electric capacity is uncertain (sources range about 63-85 MW).",
+  "fuel": "Geothermal"
+ },
+ {
+  "id": "ch-hydro-bieudron",
+  "country": "CH",
+  "name": "Bieudron (Cleuson-Dixence) (CH)",
+  "fuel": "Hydropower plant (reservoir)",
+  "power": "1,269 MW",
+  "powerMw": 1269,
+  "investor": "Grande Dixence / Alpiq",
+  "start": "Operating (1998)",
+  "horizonYear": 2025,
+  "coords": [
+   46.18,
+   7.25
+  ],
+  "desc": "High-head station fed by the Grande Dixence dam."
+ },
+ {
+  "id": "ch-hydro-linthal",
+  "country": "CH",
+  "name": "Linth-Limmern (Linthal 2015) (CH)",
+  "fuel": "Pumped-storage plant (PSH)",
+  "power": "1,000 MW",
+  "powerMw": 1000,
+  "investor": "Kraftwerke Linth-Limmern (Axpo, Canton Glarus)",
+  "start": "Operating (2016)",
+  "horizonYear": 2025,
+  "coords": [
+   46.87,
+   8.99
+  ],
+  "desc": "New pumped-storage units; the wider scheme is larger."
+ },
+ {
+  "id": "ch-hydro-nant-de-drance",
+  "country": "CH",
+  "name": "Nant de Drance (CH)",
+  "fuel": "Pumped-storage plant (PSH)",
+  "power": "900 MW",
+  "powerMw": 900,
+  "investor": "Alpiq, SBB, IWB, FMV",
+  "start": "Operating (2022)",
+  "horizonYear": 2025,
+  "coords": [
+   46.07,
+   6.93
+  ],
+  "desc": "Underground pumped storage between Emosson and Vieux Emosson."
+ },
+ {
+  "id": "ch-hydro-veytaux",
+  "country": "CH",
+  "name": "Veytaux (FMHL+) (CH)",
+  "fuel": "Pumped-storage plant (PSH)",
+  "power": "480 MW",
+  "powerMw": 480,
+  "investor": "Forces Motrices Hongrin-Leman",
+  "start": "Operating (1971; expanded 2016)",
+  "horizonYear": 2025,
+  "coords": [
+   46.4,
+   6.93
+  ],
+  "desc": "Pumped storage on Lake Geneva."
+ },
+ {
+  "id": "ch-hydro-nendaz",
+  "country": "CH",
+  "name": "Nendaz (CH)",
+  "fuel": "Hydropower plant (reservoir)",
+  "power": "390 MW",
+  "powerMw": 390,
+  "investor": "Grande Dixence SA",
+  "start": "Operating",
+  "horizonYear": 2025,
+  "coords": [
+   46.18,
+   7.31
+  ],
+  "desc": "Grande Dixence station."
+ },
+ {
+  "id": "ch-hydro-grimsel-2",
+  "country": "CH",
+  "name": "Grimsel 2 (CH)",
+  "fuel": "Pumped-storage plant (PSH)",
+  "power": "350 MW",
+  "powerMw": 350,
+  "investor": "Kraftwerke Oberhasli (BKW and others)",
+  "start": "Operating (1980)",
+  "horizonYear": 2025,
+  "coords": [
+   46.57,
+   8.33
+  ],
+  "desc": "Part of the Oberhasli complex; further upgrades (Grimsel 4) are planned."
+ },
+ {
+  "id": "ch-hydro-biasca",
+  "country": "CH",
+  "name": "Biasca (Blenio) (CH)",
+  "fuel": "Hydropower plant (reservoir)",
+  "power": "330 MW",
+  "powerMw": 330,
+  "investor": "Blenio Kraftwerke",
+  "start": "Operating",
+  "horizonYear": 2025,
+  "coords": [
+   46.35,
+   8.97
+  ],
+  "desc": "Ticino storage-hydro station."
+ },
+ {
+  "id": "ch-hydro-mapragg",
+  "country": "CH",
+  "name": "Mapragg (CH)",
+  "fuel": "Pumped-storage plant (PSH)",
+  "power": "280 MW",
+  "powerMw": 280,
+  "investor": "Kraftwerke Sarganserland",
+  "start": "Operating (1976)",
+  "horizonYear": 2025,
+  "coords": [
+   46.99,
+   9.47
+  ],
+  "desc": "Pumped storage in canton St Gallen."
+ },
+ {
+  "id": "ie-hydro-turlough-hill",
+  "country": "IE",
+  "name": "Turlough Hill (IE)",
+  "fuel": "Pumped-storage plant (PSH)",
+  "power": "292 MW",
+  "powerMw": 292,
+  "investor": "ESB",
+  "start": "Operating (1974)",
+  "horizonYear": 2025,
+  "coords": [
+   53.03,
+   -6.41
+  ],
+  "desc": "Ireland's only pumped-storage plant."
+ },
+ {
+  "id": "si-hydro-kozjak",
+  "country": "SI",
+  "name": "Kozjak pumped storage (SI)",
+  "fuel": "Pumped-storage plant (PSH)",
+  "power": "440 MW",
+  "powerMw": 440,
+  "investor": "Dravske elektrarne Maribor (HSE)",
+  "start": "2036 (long-planned; undated)",
+  "horizonYear": 2036,
+  "coords": [
+   46.6,
+   15.5
+  ],
+  "desc": "Long-planned scheme on the Drava; current status and capacity were not re-verified, location approximate."
+ },
+ {
+  "id": "lu-hydro-vianden",
+  "country": "LU",
+  "name": "Vianden (LU)",
+  "fuel": "Pumped-storage plant (PSH)",
+  "power": "1,296 MW",
+  "powerMw": 1296,
+  "investor": "Societe Electrique de l'Our (SEO)",
+  "start": "Operating (1962; 11th unit 2014)",
+  "horizonYear": 2025,
+  "coords": [
+   49.95,
+   6.175
+  ],
+  "desc": "Large pumped-storage plant connected mainly to the German grid."
  }
 ]);
 HVDC_CORRIDORS.push(...[
@@ -5430,6 +8787,365 @@ HVDC_CORRIDORS.push(...[
    }
   ],
   "desc": "EU Project of Mutual Interest linking Azerbaijan/Georgian renewables to Romania and Hungary; cost has risen by about half in four years."
+ },
+ {
+  "id": "me-hvdc-monita-1",
+  "country": "ME",
+  "name": "Italy-Montenegro HVDC (pole 1) (ME)",
+  "power": "0.6 GW",
+  "length": "~445 km",
+  "investor": "Terna / CGES",
+  "start": "2019 (operating)",
+  "horizonYear": 2025,
+  "routeText": "Lastva (ME) - Adriatic Sea - Cepagatti (IT)",
+  "coords": [
+   [
+    42.34,
+    18.8
+   ],
+   [
+    42.29,
+    18.7
+   ],
+   [
+    42.3,
+    17.0
+   ],
+   [
+    42.4,
+    15.3
+   ],
+   [
+    42.43,
+    14.15
+   ],
+   [
+    42.36,
+    14.07
+   ]
+  ],
+  "stations": [
+   {
+    "name": "Lastva (Kotor)",
+    "coords": [
+     42.34,
+     18.8
+    ]
+   },
+   {
+    "name": "Cepagatti",
+    "coords": [
+     42.36,
+     14.07
+    ]
+   }
+  ],
+  "desc": "500 kV subsea link between the Balkans and Italy."
+ },
+ {
+  "id": "me-hvdc-monita-2",
+  "country": "ME",
+  "name": "Italy-Montenegro HVDC (pole 2) (ME)",
+  "power": "0.6 GW",
+  "length": "~445 km",
+  "investor": "Terna / CGES",
+  "start": "2031 (planned; sources give 2028-2032)",
+  "horizonYear": 2031,
+  "routeText": "Lastva (ME) - Adriatic Sea - Cepagatti (IT)",
+  "coords": [
+   [
+    42.34,
+    18.8
+   ],
+   [
+    42.25,
+    18.65
+   ],
+   [
+    42.2,
+    17.0
+   ],
+   [
+    42.3,
+    15.3
+   ],
+   [
+    42.43,
+    14.15
+   ],
+   [
+    42.36,
+    14.07
+   ]
+  ],
+  "stations": [
+   {
+    "name": "Lastva (Kotor)",
+    "coords": [
+     42.34,
+     18.8
+    ]
+   },
+   {
+    "name": "Cepagatti",
+    "coords": [
+     42.36,
+     14.07
+    ]
+   }
+  ],
+  "desc": "Second cable doubling capacity to 1,200 MW; tied to the 400 kV corridor towards Serbia."
+ },
+ {
+  "id": "cy-hvdc-great-sea",
+  "country": "CY",
+  "name": "Great Sea Interconnector (Crete-Cyprus) (CY)",
+  "power": "1 GW",
+  "powerMw": 1000,
+  "investor": "IPTO (ADMIE), with Meridiam agreeing a majority stake in 2026",
+  "start": "2031 (planned; delayed)",
+  "horizonYear": 2031,
+  "coords": [
+   [
+    35.3,
+    25.1
+   ],
+   [
+    35,
+    27
+   ],
+   [
+    34.4,
+    29.5
+   ],
+   [
+    34.5,
+    31.8
+   ],
+   [
+    34.75,
+    33.3
+   ]
+  ],
+  "desc": "HVDC link ending Cyprus's isolation (EUR 1.9 billion budget, EUR 657 million EU grant); seabed surveys, costs, financing and a 2026 prosecutor probe make timing uncertain. Nexans (cable) and Siemens Energy (converters) from earlier announcements.",
+  "length": "~900 km",
+  "routeText": "Crete - Cyprus (Israel stage later)",
+  "stations": [
+   {
+    "name": "Damasta / Crete converter",
+    "coords": [
+     35.39,
+     24.94
+    ]
+   },
+   {
+    "name": "Kofinou converter",
+    "coords": [
+     34.83,
+     33.39
+    ]
+   }
+  ]
+ },
+ {
+  "id": "ie-hvdc-celtic",
+  "country": "IE",
+  "name": "Celtic Interconnector (IE/FR)",
+  "power": "700 MW",
+  "length": "~575 km",
+  "investor": "EirGrid / RTE",
+  "start": "2028 (under construction; Q4 2028)",
+  "horizonYear": 2028,
+  "routeText": "Knockraha (Cork) to La Martyre (Brittany) via Youghal",
+  "coords": [
+   [
+    51.98,
+    -8.36
+   ],
+   [
+    51.94,
+    -7.84
+   ],
+   [
+    51.0,
+    -6.5
+   ],
+   [
+    49.8,
+    -5.2
+   ],
+   [
+    48.68,
+    -4.1
+   ],
+   [
+    48.45,
+    -4.15
+   ]
+  ],
+  "stations": [
+   {
+    "name": "Knockraha, Cork",
+    "coords": [
+     51.98,
+     -8.36
+    ]
+   },
+   {
+    "name": "La Martyre",
+    "coords": [
+     48.45,
+     -4.15
+    ]
+   }
+  ],
+  "desc": "First direct Ireland-France link; onshore cable complete May 2026, Irish converter station energised Dec 2026."
+ },
+ {
+  "id": "ie-hvdc-greenlink",
+  "country": "IE",
+  "name": "Greenlink (IE/GB)",
+  "power": "500 MW",
+  "length": "~200 km",
+  "investor": "Greenlink (Equitix / Baringa-developed)",
+  "start": "2025 (operating)",
+  "horizonYear": 2025,
+  "routeText": "Great Island (Wexford) to Pembroke (Wales)",
+  "coords": [
+   [
+    52.28,
+    -6.99
+   ],
+   [
+    52.15,
+    -6.9
+   ],
+   [
+    51.9,
+    -6.0
+   ],
+   [
+    51.65,
+    -5.1
+   ],
+   [
+    51.68,
+    -4.99
+   ]
+  ],
+  "stations": [
+   {
+    "name": "Great Island",
+    "coords": [
+     52.28,
+     -6.99
+    ]
+   },
+   {
+    "name": "Pembroke",
+    "coords": [
+     51.68,
+     -4.99
+    ]
+   }
+  ],
+  "desc": "Merchant-style link with cap-and-floor regime."
+ },
+ {
+  "id": "ie-hvdc-ewic",
+  "country": "IE",
+  "name": "East West Interconnector (IE/GB)",
+  "power": "500 MW",
+  "length": "~260 km",
+  "investor": "EirGrid",
+  "start": "2012 (operating)",
+  "horizonYear": 2025,
+  "routeText": "Woodland (Meath) to Deeside (Wales)",
+  "coords": [
+   [
+    53.5,
+    -6.66
+   ],
+   [
+    53.53,
+    -6.09
+   ],
+   [
+    53.45,
+    -4.8
+   ],
+   [
+    53.33,
+    -3.45
+   ],
+   [
+    53.22,
+    -3.05
+   ]
+  ],
+  "stations": [
+   {
+    "name": "Woodland",
+    "coords": [
+     53.5,
+     -6.66
+    ]
+   },
+   {
+    "name": "Deeside",
+    "coords": [
+     53.22,
+     -3.05
+    ]
+   }
+  ],
+  "desc": "HVDC link between Ireland and Great Britain."
+ },
+ {
+  "id": "ie-hvdc-maresconnect",
+  "country": "IE",
+  "name": "MaresConnect (IE/GB)",
+  "power": "750 MW",
+  "length": "~190 km (approximate)",
+  "investor": "MaresConnect",
+  "start": "2032 (planned)",
+  "horizonYear": 2032,
+  "routeText": "North County Dublin to Denbighshire (Wales)",
+  "coords": [
+   [
+    53.45,
+    -6.2
+   ],
+   [
+    53.5,
+    -6.05
+   ],
+   [
+    53.45,
+    -4.6
+   ],
+   [
+    53.31,
+    -3.5
+   ]
+  ],
+  "stations": [
+   {
+    "name": "North Dublin",
+    "coords": [
+     53.45,
+     -6.2
+    ]
+   },
+   {
+    "name": "Denbighshire",
+    "coords": [
+     53.31,
+     -3.5
+    ]
+   }
+  ],
+  "desc": "EU PCI/PMI project in procurement (Sep 2026 tender notice); route and landing points approximate."
  }
 ]);
 const SOLAR_PLANTS = [
@@ -6669,6 +10385,747 @@ const SOLAR_PLANTS = [
   "desc": "Lithuania's largest solar park, developed and owned by Nordic Solar."
  },
  {
+  "id": "rs-solar-eps-negotin",
+  "country": "RS",
+  "name": "Negotin-Zajecar solar (EPS/Hyundai/UGTR) (RS)",
+  "power": "460 MWp",
+  "powerMw": 460,
+  "investor": "EPS",
+  "start": "2028 (planned)",
+  "horizonYear": 2028,
+  "coords": [
+   44.05,
+   22.4
+  ],
+  "desc": "Largest site of the state 1 GW solar-plus-storage programme; capacity as reported (AC or DC not clear), coordinates approximate.",
+  "type": "solar",
+  "moduleBrand": null,
+  "moduleNote": "Hyundai Engineering - UGT Renewables as EPC; modules to come from South Korean makers (not named)",
+  "builder": "Hyundai Engineering / UGT Renewables"
+ },
+ {
+  "id": "rs-solar-eps-bosnjace",
+  "country": "RS",
+  "name": "Bosnjace solar (EPS/Hyundai/UGTR) (RS)",
+  "power": "302 MWp",
+  "powerMw": 302,
+  "investor": "EPS",
+  "start": "2028 (planned)",
+  "horizonYear": 2028,
+  "coords": [
+   42.92,
+   21.77
+  ],
+  "desc": "Second-largest site of the state solar programme, near Lebane.",
+  "type": "solar",
+  "moduleBrand": null,
+  "moduleNote": "Hyundai Engineering - UGT Renewables as EPC; modules to come from South Korean makers (not named)",
+  "builder": "Hyundai Engineering / UGT Renewables"
+ },
+ {
+  "id": "rs-solar-eps-other",
+  "country": "RS",
+  "name": "Other EPS/Hyundai solar sites (RS)",
+  "power": "438 MWp",
+  "powerMw": 438,
+  "investor": "EPS",
+  "start": "2028 (planned)",
+  "horizonYear": 2028,
+  "coords": [
+   45.51,
+   19.26
+  ],
+  "desc": "Remaining sites (Leskovac, Bujanovac, Odzaci) in one entry; capacity is the remainder of the 1.2 GWp total, marker at Odzaci.",
+  "type": "solar",
+  "moduleBrand": null,
+  "moduleNote": "Hyundai Engineering - UGT Renewables as EPC; modules to come from South Korean makers (not named)",
+  "builder": "Hyundai Engineering / UGT Renewables"
+ },
+ {
+  "id": "rs-solar-nocaj",
+  "country": "RS",
+  "name": "Nocaj / Sremska Mitrovica solar (Fortis) (RS)",
+  "power": "270 MWp",
+  "powerMw": 270,
+  "investor": "Fortis Energy",
+  "start": "2028 (phase 1 135 MWp started 2026)",
+  "horizonYear": 2028,
+  "coords": [
+   44.94,
+   19.54
+  ],
+  "desc": "Hybrid plant with 72 MWh storage; phase 1 is 135 MWp with a 90 MW grid connection.",
+  "type": "solar",
+  "moduleBrand": null,
+  "moduleNote": "72 MWh battery (Pomega for phase 1, 36 MWh); module supplier not found",
+  "builder": "Kontrolmatik / Pomega (phase 1 EPC)"
+ },
+ {
+  "id": "rs-solar-erdevik",
+  "country": "RS",
+  "name": "Erdevik solar (Fortis) (RS)",
+  "power": "100 MWp",
+  "powerMw": 100,
+  "investor": "Fortis Energy",
+  "start": "2029 (planned; approximate)",
+  "horizonYear": 2029,
+  "coords": [
+   45.12,
+   19.41
+  ],
+  "desc": "Second Fortis hybrid project near Sid; reports give 100-110 MWp.",
+  "type": "solar",
+  "moduleBrand": null,
+  "moduleNote": "About 30 MWh battery; supplier not found",
+  "builder": null
+ },
+ {
+  "id": "rs-solar-calma",
+  "country": "RS",
+  "name": "Calma solar (RP Global) (RS)",
+  "power": "100 MWp",
+  "powerMw": 100,
+  "investor": "RP Global",
+  "start": "2029 (early planning)",
+  "horizonYear": 2029,
+  "coords": [
+   45.07,
+   19.53
+  ],
+  "desc": "Up to 100 MW with storage near Sremska Mitrovica, in early public consultation (coordinates approximate).",
+  "type": "solar",
+  "moduleBrand": null,
+  "moduleNote": "Battery planned; supplier not found",
+  "builder": null
+ },
+ {
+  "id": "rs-solar-knjazevac",
+  "country": "RS",
+  "name": "Knjazevac solar (GCL) (RS)",
+  "power": "170 MWp",
+  "powerMw": 170,
+  "investor": "GCL Intelligent Energy / Central Europe Energy",
+  "start": "2030 (spatial planning)",
+  "horizonYear": 2030,
+  "coords": [
+   43.57,
+   22.26
+  ],
+  "desc": "Chinese-led project of about EUR 200 million still in the detailed-plan stage.",
+  "type": "solar",
+  "moduleBrand": null,
+  "moduleNote": "Supplier not announced",
+  "builder": null
+ },
+ {
+  "id": "ba-solar-komanje-brdo",
+  "country": "BA",
+  "name": "Komanje Brdo solar (Stolac) (BA)",
+  "power": "125 MWp",
+  "powerMw": 125,
+  "investor": "Aurora Solar",
+  "start": "2026 (construction from 2025; commissioning not confirmed)",
+  "horizonYear": 2026,
+  "coords": [
+   43.08,
+   17.96
+  ],
+  "desc": "Largest solar project in Bosnia and Herzegovina, about EUR 100 million; MW versus MWp differs between sources.",
+  "type": "solar",
+  "moduleBrand": null,
+  "moduleNote": "Module maker not found",
+  "builder": "Norinco International"
+ },
+ {
+  "id": "ba-solar-bileca-eft",
+  "country": "BA",
+  "name": "Bileca solar (EFT) (BA)",
+  "power": "60 MWp",
+  "powerMw": 60,
+  "investor": "EFT Group",
+  "start": "2024 (operating)",
+  "horizonYear": 2025,
+  "coords": [
+   42.88,
+   18.42
+  ],
+  "desc": "EFT's 60 MW tracker plant, about 84 GWh a year.",
+  "type": "solar",
+  "moduleBrand": null,
+  "moduleNote": "113,184 panels on 1,048 trackers; panel maker not found",
+  "builder": "Dongfang Electric"
+ },
+ {
+  "id": "ba-solar-trebinje-3",
+  "country": "BA",
+  "name": "Trebinje 3 solar (ERS) (BA)",
+  "power": "53 MWp",
+  "powerMw": 53,
+  "investor": "Elektroprivreda Republike Srpske",
+  "start": "2028 (EPC signed December 2026)",
+  "horizonYear": 2028,
+  "coords": [
+   42.66,
+   18.4
+  ],
+  "desc": "53.49 MWp near Zupci, about 94 GWh a year and about EUR 32 million.",
+  "type": "solar",
+  "moduleBrand": null,
+  "moduleNote": "Module maker not announced",
+  "builder": "Chinese contractor reported as Shandong (EPC+F)"
+ },
+ {
+  "id": "ba-solar-trebinje-1",
+  "country": "BA",
+  "name": "Trebinje 1 solar (ERS) (BA)",
+  "power": "73 MWp",
+  "powerMw": 73,
+  "investor": "Elektroprivreda Republike Srpske",
+  "start": "2030 (concession 2020, not yet built)",
+  "horizonYear": 2030,
+  "coords": [
+   42.72,
+   18.32
+  ],
+  "desc": "Long-planned ERS plant; date approximate.",
+  "type": "solar",
+  "moduleBrand": null,
+  "moduleNote": "Supplier not announced",
+  "builder": null
+ },
+ {
+  "id": "ba-solar-bileca-1",
+  "country": "BA",
+  "name": "Bileca 1 solar (BA)",
+  "power": "270 MWp",
+  "powerMw": 270,
+  "investor": "Solar Agroland (reported developer)",
+  "start": "2030 (permitting; approximate)",
+  "horizonYear": 2030,
+  "coords": [
+   42.87,
+   18.45
+  ],
+  "desc": "Proposed 270 MW plant with battery, about 400 GWh a year, facing local opposition.",
+  "type": "solar",
+  "moduleBrand": null,
+  "moduleNote": "Bifacial 650 Wp on trackers planned; maker not named",
+  "builder": null
+ },
+ {
+  "id": "me-solar-bogetici",
+  "country": "ME",
+  "name": "Bogetici solar (ME)",
+  "power": "66 MWp",
+  "powerMw": 66,
+  "investor": "Nu Energy and Investment",
+  "start": "2028 (planned; construction due 2027)",
+  "horizonYear": 2028,
+  "coords": [
+   42.7,
+   19.01
+  ],
+  "desc": "65.6 MWp with a 65 MW battery near Niksic, about EUR 63 million (coordinates approximate).",
+  "type": "solar",
+  "moduleBrand": null,
+  "moduleNote": "Sineng SP-350K inverters; 130 MWh battery; module maker not named",
+  "builder": null
+ },
+ {
+  "id": "me-solar-stedim",
+  "country": "ME",
+  "name": "Stedim solar (EPCG-Masdar) (ME)",
+  "power": "115 MWp",
+  "powerMw": 115,
+  "investor": "EPCG / Masdar",
+  "start": "2028 (planned; construction due 2027)",
+  "horizonYear": 2028,
+  "coords": [
+   42.75,
+   18.86
+  ],
+  "desc": "First-wave joint project near Niksic (coordinates approximate).",
+  "type": "solar",
+  "moduleBrand": null,
+  "moduleNote": "Supplier not selected",
+  "builder": null
+ },
+ {
+  "id": "me-solar-krupac",
+  "country": "ME",
+  "name": "Krupac solar (EPCG-Masdar) (ME)",
+  "power": "35 MWp",
+  "powerMw": 35,
+  "investor": "EPCG / Masdar",
+  "start": "2028 (planned; construction due 2027)",
+  "horizonYear": 2028,
+  "coords": [
+   42.78,
+   18.88
+  ],
+  "desc": "Smaller first-wave joint project at Krupac near Niksic.",
+  "type": "solar",
+  "moduleBrand": null,
+  "moduleNote": "Supplier not selected",
+  "builder": null
+ },
+ {
+  "id": "me-solar-velje-brdo",
+  "country": "ME",
+  "name": "Velje Brdo solar (EPCG) (ME)",
+  "power": "50 MWp",
+  "powerMw": 50,
+  "investor": "EPCG (cooperation talks with UGT Renewables)",
+  "start": "2029 (planned; approximate)",
+  "horizonYear": 2029,
+  "coords": [
+   42.47,
+   19.21
+  ],
+  "desc": "About 50 MW near Podgorica in preparation.",
+  "type": "solar",
+  "moduleBrand": null,
+  "moduleNote": "Supplier not selected",
+  "builder": null
+ },
+ {
+  "id": "mk-solar-oslomej-fortis",
+  "country": "MK",
+  "name": "Oslomej solar (Fortis Energy) (MK)",
+  "power": "80 MWp",
+  "powerMw": 80,
+  "investor": "Fortis Energy / ESM partnership",
+  "start": "2024 (operating)",
+  "horizonYear": 2025,
+  "coords": [
+   41.57,
+   21.02
+  ],
+  "desc": "79.9 MWp (68.7 MW grid) public-private plant, about 120 GWh a year.",
+  "type": "solar",
+  "moduleBrand": null,
+  "moduleNote": "Module maker not found; 62 MW / 104 MWh battery retrofit",
+  "builder": null
+ },
+ {
+  "id": "mk-solar-oslomej-renalfa",
+  "country": "MK",
+  "name": "Oslomej solar (Renalfa) (MK)",
+  "power": "69 MWp",
+  "powerMw": 69,
+  "investor": "Renalfa IPP (later ESM)",
+  "start": "2023 (operating; battery added 2026)",
+  "horizonYear": 2025,
+  "coords": [
+   41.58,
+   21.0
+  ],
+  "desc": "50 MW AC plant on the former lignite mine; peak figures of 65.8 and 68.5 MWp are reported.",
+  "type": "solar",
+  "moduleBrand": null,
+  "moduleNote": "Module maker not found; 200 MWh battery co-located",
+  "builder": "Solarpro"
+ },
+ {
+  "id": "mk-solar-novaci",
+  "country": "MK",
+  "name": "Novaci solar (MEY Energy) (MK)",
+  "power": "55 MWp",
+  "powerMw": 55,
+  "investor": "MEY Energy",
+  "start": "2026 (operating)",
+  "horizonYear": 2026,
+  "coords": [
+   41.04,
+   21.47
+  ],
+  "desc": "Solar-plus-storage plant near Bitola.",
+  "type": "solar",
+  "moduleBrand": null,
+  "moduleNote": "30 MW / 60 MWh battery; module maker not found",
+  "builder": "YESS Power (storage EPC)"
+ },
+ {
+  "id": "mk-solar-negotino-zen",
+  "country": "MK",
+  "name": "Negotino solar (Zen Energy) (MK)",
+  "power": "88 MWp",
+  "powerMw": 88,
+  "investor": "Zen Energy Group",
+  "start": "2027 (under construction since 2025; approximate)",
+  "horizonYear": 2027,
+  "coords": [
+   41.48,
+   22.09
+  ],
+  "desc": "Hybrid project of 82 MW AC / 88 MWp; EPC signed but the contractor is not named.",
+  "type": "solar",
+  "moduleBrand": null,
+  "moduleNote": "50 MWh battery; suppliers not named",
+  "builder": null
+ },
+ {
+  "id": "al-solar-karavasta",
+  "country": "AL",
+  "name": "Karavasta solar (AL)",
+  "power": "140 MWp",
+  "powerMw": 140,
+  "investor": "Voltalia",
+  "start": "2023 (operating)",
+  "horizonYear": 2025,
+  "coords": [
+   40.87,
+   19.5
+  ],
+  "desc": "Large tracker plant between Fier and Divjaka.",
+  "type": "solar",
+  "moduleBrand": "Trina Solar",
+  "moduleNote": "Trina Vertex bifacial TOPCon modules on single-axis trackers",
+  "builder": "Voltalia (EPC and O&M)"
+ },
+ {
+  "id": "al-solar-spitalle",
+  "country": "AL",
+  "name": "Spitalle solar (AL)",
+  "power": "100 MWp",
+  "powerMw": 100,
+  "investor": "Voltalia",
+  "start": "2027 (under construction; second half 2027)",
+  "horizonYear": 2027,
+  "coords": [
+   41.35,
+   19.48
+  ],
+  "desc": "Auction-backed plant near Durres.",
+  "type": "solar",
+  "moduleBrand": null,
+  "moduleNote": "Module maker not announced",
+  "builder": "Voltalia"
+ },
+ {
+  "id": "al-solar-blue-1",
+  "country": "AL",
+  "name": "Project Blue solar phase 1 (AL)",
+  "power": "185 MWp",
+  "powerMw": 185,
+  "investor": "Matrix Konstruksion / Blessed Investment",
+  "start": "2026 (partly operating; storage to follow)",
+  "horizonYear": 2026,
+  "coords": [
+   40.75,
+   19.55
+  ],
+  "desc": "Privately developed subsidy-free park in the Fier region (coordinates approximate).",
+  "type": "solar",
+  "moduleBrand": null,
+  "moduleNote": "Sungrow storage; module maker not found",
+  "builder": null
+ },
+ {
+  "id": "al-solar-blue-2",
+  "country": "AL",
+  "name": "Project Blue solar phase 2 (AL)",
+  "power": "164 MWp",
+  "powerMw": 164,
+  "investor": "Matrix Konstruksion / Blessed Investment",
+  "start": "2028 (planned; EBRD review)",
+  "horizonYear": 2028,
+  "coords": [
+   40.74,
+   19.57
+  ],
+  "desc": "Second phase; EBRD is considering up to EUR 53 million for about 160 MWp plus storage.",
+  "type": "solar",
+  "moduleBrand": null,
+  "moduleNote": "Battery co-located; suppliers not found",
+  "builder": null
+ },
+ {
+  "id": "al-solar-erseke",
+  "country": "AL",
+  "name": "Erseke solar (Fortis) (AL)",
+  "power": "75 MWp",
+  "powerMw": 75,
+  "investor": "Fortis Energy",
+  "start": "2027 (under construction since 2026)",
+  "horizonYear": 2027,
+  "coords": [
+   40.34,
+   20.68
+  ],
+  "desc": "75 MWp solar-plus-storage in Kolonje, over 135 GWh a year expected.",
+  "type": "solar",
+  "moduleBrand": null,
+  "moduleNote": "40 MWh battery; module maker not found",
+  "builder": null
+ },
+ {
+  "id": "xk-solar-kramovik",
+  "country": "XK",
+  "name": "Kramovik solar (Rahovec) (XK)",
+  "power": "105 MWp",
+  "powerMw": 105,
+  "investor": "Lindja Solar (Orllati consortium)",
+  "start": "2027 (under construction since July 2026)",
+  "horizonYear": 2027,
+  "coords": [
+   42.42,
+   20.62
+  ],
+  "desc": "Winner of Kosovo's first solar auction at EUR 48.88/MWh.",
+  "type": "solar",
+  "moduleBrand": null,
+  "moduleNote": "About 258,000 panels; maker and EPC not announced",
+  "builder": null
+ },
+ {
+  "id": "xk-solar-solar4kosovo",
+  "country": "XK",
+  "name": "Solar4Kosovo (KEK ash dump) (XK)",
+  "power": "120 MWp",
+  "powerMw": 120,
+  "investor": "KEK",
+  "start": "2028 (tendering; approximate)",
+  "horizonYear": 2028,
+  "coords": [
+   42.68,
+   21.08
+  ],
+  "desc": "120 MWp (100 MW grid) on the Kosova A ash dump, with EIB loan and EU grant, about 169 GWh a year.",
+  "type": "solar",
+  "moduleBrand": null,
+  "moduleNote": "Design-build contractor and modules not found",
+  "builder": null
+ },
+ {
+  "id": "md-solar-radeni",
+  "country": "MD",
+  "name": "Rădeni solar park (MD)",
+  "power": "50 MWp",
+  "powerMw": 50,
+  "investor": "GS Blue Electric with Lumina Noastră and Kaliope Energy",
+  "start": "2025 (operating, July 2025)",
+  "horizonYear": 2025,
+  "coords": [
+   47.27,
+   28.47
+  ],
+  "desc": "Moldova's largest solar park, 96 ha in Strășeni district, with a 60 MWh battery added in 2026. 24 MW sells at a 15-year fixed price, 26 MW on the market; location approximate.",
+  "type": "solar",
+  "moduleBrand": null,
+  "moduleNote": "Bifacial 715 W modules (maker not named); Huawei inverters and storage",
+  "builder": "Zaw Energy"
+ },
+ {
+  "id": "md-solar-vadul-lui-voda",
+  "country": "MD",
+  "name": "Vadul lui Vodă solar park (MD)",
+  "power": "30 MWp",
+  "powerMw": 30,
+  "investor": "Energy Vad SRL",
+  "start": "2027 (authorised 2026; approximate)",
+  "horizonYear": 2027,
+  "coords": [
+   47.09,
+   29.08
+  ],
+  "desc": "Solar plus storage project near Chișinău on over 40 ha, put to government authorisation in 2026. No module supplier or builder found; location approximate.",
+  "type": "solar",
+  "moduleBrand": null,
+  "moduleNote": "30 MW PV with 60 MWh storage; module maker not found",
+  "builder": null
+ },
+ {
+  "id": "cy-solar-totalenergies-limassol",
+  "country": "CY",
+  "name": "TotalEnergies Limassol solar park (CY)",
+  "power": "100 MWp",
+  "powerMw": 100,
+  "investor": "TotalEnergies / Universal Green Energies",
+  "start": "2028 (planned; approximate)",
+  "horizonYear": 2028,
+  "coords": [
+   34.81,
+   33.24
+  ],
+  "desc": "Solar park with storage on former golf-course land (83 ha) at Vasa Kellakiou, Asgata and Sanida; environmental approval 2025, construction start not confirmed.",
+  "type": "solar",
+  "moduleBrand": null,
+  "moduleNote": "About 170,000 panels, about 160 GWh a year expected; module maker not found",
+  "builder": null
+ },
+ {
+  "id": "cy-solar-akaki",
+  "country": "CY",
+  "name": "Akaki solar park (CY)",
+  "power": "72 MWp",
+  "powerMw": 72,
+  "investor": "AGM Lightpower / AGM Solar Power",
+  "start": "2028 (planned; approximate)",
+  "horizonYear": 2028,
+  "coords": [
+   35.13,
+   33.13
+  ],
+  "desc": "Proposed solar-plus-storage park in Nicosia district; no construction progress confirmed since 2024.",
+  "type": "solar",
+  "moduleBrand": null,
+  "moduleNote": "Paired with 41 MW / 82 MWh Huawei battery; module maker not found",
+  "builder": null
+ },
+ {
+  "id": "ie-solar-clonfad",
+  "type": "solar",
+  "country": "IE",
+  "name": "Clonfad (IE)",
+  "power": "174 MWp",
+  "powerMw": 174,
+  "investor": "Statkraft (developed with JBM Solar)",
+  "moduleBrand": null,
+  "moduleNote": "Over 300,000 panels; module supplier not found.",
+  "builder": null,
+  "start": "2026 (operating; energised Mar 2026)",
+  "horizonYear": 2026,
+  "coords": [
+   53.42,
+   -7.33
+  ],
+  "desc": "Largest energised Irish solar farm found, in Co Westmeath; location approximate. Source states MW, not clearly MWp."
+ },
+ {
+  "id": "ie-solar-garr",
+  "type": "solar",
+  "country": "IE",
+  "name": "Garr (IE)",
+  "power": "162 MWp",
+  "powerMw": 162,
+  "investor": "Neoen",
+  "moduleBrand": null,
+  "moduleNote": "TLI Group builds substation and grid connection; module supplier not named.",
+  "builder": "Omexom",
+  "start": "2029 (under construction since Apr 2026)",
+  "horizonYear": 2029,
+  "coords": [
+   53.37,
+   -7.2
+  ],
+  "desc": "RESS 4 project 2.7 km north of Rhode, Co Offaly."
+ },
+ {
+  "id": "ie-solar-wexford-hub",
+  "type": "solar",
+  "country": "IE",
+  "name": "ESB Wexford Hub (IE)",
+  "power": "124.2 MWp",
+  "powerMw": 124.2,
+  "investor": "ESB",
+  "moduleBrand": null,
+  "moduleNote": "Module supplier not named.",
+  "builder": "Renvolt (Voltalia)",
+  "start": "2027 (under construction; spring 2027)",
+  "horizonYear": 2027,
+  "coords": [
+   52.35,
+   -6.5
+  ],
+  "desc": "Turnkey EPC and O&M awarded Feb 2026; source gives 124.2 MW, coordinates are county-level approximations."
+ },
+ {
+  "id": "ie-solar-timahoe-north",
+  "type": "solar",
+  "country": "IE",
+  "name": "Timahoe North (IE)",
+  "power": "108 MWp",
+  "powerMw": 108,
+  "investor": "ESB / Bord na Mona",
+  "moduleBrand": null,
+  "moduleNote": "Module supplier not found.",
+  "builder": "Voltalia",
+  "start": "2025 (operating)",
+  "horizonYear": 2025,
+  "coords": [
+   53.34,
+   -6.85
+  ],
+  "desc": "First joint ESB-Bord na Mona solar farm, Co Kildare."
+ },
+ {
+  "id": "ie-solar-ballinknockane",
+  "type": "solar",
+  "country": "IE",
+  "name": "Ballinknockane (IE)",
+  "power": "79 MWp",
+  "powerMw": 79,
+  "investor": "Neoen",
+  "moduleBrand": null,
+  "moduleNote": "TLI Group builds the 110 kV substation; module supplier not found.",
+  "builder": "Omexom",
+  "start": "2027 (under construction; commissioning H1 2027)",
+  "horizonYear": 2027,
+  "coords": [
+   52.45,
+   -8.75
+  ],
+  "desc": "Co Limerick project with RESS 2 contract; coordinates approximate."
+ },
+ {
+  "id": "ie-solar-kilcush",
+  "type": "solar",
+  "country": "IE",
+  "name": "Kilcush (Cushaling hybrid) (IE)",
+  "power": "57.7 MWp",
+  "powerMw": 57.7,
+  "investor": "Statkraft",
+  "moduleBrand": null,
+  "moduleNote": "Co-located with 55 MW wind and a 4-hour battery.",
+  "builder": null,
+  "start": "2027 (under construction; April 2027)",
+  "horizonYear": 2027,
+  "coords": [
+   53.27,
+   -7.05
+  ],
+  "desc": "Co Offaly hybrid site; coordinates approximate."
+ },
+ {
+  "id": "ie-solar-blackhall",
+  "type": "solar",
+  "country": "IE",
+  "name": "Blackhall (IE)",
+  "power": "200 MWp",
+  "powerMw": 200,
+  "investor": "Elgin Energy (bought from GP Joule, Sep 2026)",
+  "moduleBrand": null,
+  "moduleNote": "Not yet procured.",
+  "builder": null,
+  "start": "2029 (planned; date approximate)",
+  "horizonYear": 2029,
+  "coords": [
+   53.55,
+   -6.7
+  ],
+  "desc": "Late-stage project of about 200 MW in Co Meath; unit (AC/DC) and exact site not confirmed, coordinates are county-level."
+ },
+ {
+  "id": "si-solar-druzmirje",
+  "type": "solar",
+  "country": "SI",
+  "name": "Druzmirje floating PV (SI)",
+  "power": "120 MWp",
+  "powerMw": 120,
+  "investor": "HSE",
+  "moduleBrand": null,
+  "moduleNote": "Floating PV on a subsidence lake; supplier not selected.",
+  "builder": null,
+  "start": "2028 (planned; permitting, approximate)",
+  "horizonYear": 2028,
+  "coords": [
+   46.37,
+   15.07
+  ],
+  "desc": "Sources give 120 or 140 MW; spatial plan and environmental assessment are still pending."
+ },
+ {
   "id": "es-solar-mula",
   "type": "solar",
   "name": "Mula Photovoltaic (ES)",
@@ -7315,18 +11772,46 @@ const SOLAR_PLANTS = [
   "desc": "Finland's largest solar park in Uusikaupunki. Module maker not found. Coordinates approximate."
  }
 ];
-COUNTRY_STATS.data.ES = {"coal": {"cap": 1.8, "gen": 1, "avg": 3.5}, "gas": {"cap": 24.9, "gen": 62.1, "avg": 55}, "otherFossil": {"cap": 4.5, "gen": 8, "avg": 9}, "nuclear": {"cap": 7.1, "gen": 54.1, "avg": 55}, "hydro": {"cap": 19.5, "gen": 32.8, "avg": 30}, "wind": {"cap": 32, "gen": 58.8, "avg": 58}, "solar": {"cap": 52, "gen": 63, "avg": 44}, "bio": {"cap": 1.1, "gen": 4.5, "avg": 4.4}, "otherRen": {"cap": 0.1, "gen": 2, "avg": 1.8}, "imports": {"cap": null, "gen": -12.8, "avg": -10}, "total": {"cap": 143, "gen": 275.2, "avg": 250}};
-COUNTRY_STATS.data.IT = {"coal": {"cap": 5.9, "gen": 5.0, "avg": 7}, "gas": {"cap": 46, "gen": 117.6, "avg": 125}, "otherFossil": {"cap": 4, "gen": 13.8, "avg": 13}, "nuclear": {"cap": 0, "gen": 0, "avg": 0}, "hydro": {"cap": 19.7, "gen": 40.5, "avg": 42}, "wind": {"cap": 13.6, "gen": 20.5, "avg": 20}, "solar": {"cap": 43.5, "gen": 44.3, "avg": 33}, "bio": {"cap": 4.3, "gen": 17.4, "avg": 18}, "otherRen": {"cap": 0.9, "gen": 5.3, "avg": 5.4}, "imports": {"cap": null, "gen": 47, "avg": 43}, "total": {"cap": 137.9, "gen": 311.4, "avg": 306.4}};
-COUNTRY_STATS.data.FR = {"coal": {"cap": 1.8, "gen": 0.6, "avg": 2.7}, "gas": {"cap": 12.5, "gen": 19, "avg": 29}, "otherFossil": {"cap": 3.0, "gen": 4.5, "avg": 4.0}, "nuclear": {"cap": 63.0, "gen": 373, "avg": 345}, "hydro": {"cap": 25.7, "gen": 62.4, "avg": 61.6}, "wind": {"cap": 25.4, "gen": 49.6, "avg": 44.3}, "solar": {"cap": 30.4, "gen": 32.9, "avg": 22.4}, "bio": {"cap": 2.5, "gen": 10.9, "avg": 9.5}, "otherRen": {"cap": 0.25, "gen": 0.5, "avg": 0.5}, "imports": {"cap": null, "gen": -92.3, "avg": -55}, "total": {"cap": 164.55, "gen": 461.1, "avg": 463.0}};
-COUNTRY_STATS.data.PT = {"coal": {"cap": 0, "gen": 0, "avg": 1.2}, "gas": {"cap": 4.6, "gen": 7.9, "avg": 6.5}, "otherFossil": {"cap": 0.4, "gen": 0.6, "avg": 0.7}, "nuclear": {"cap": 0, "gen": 0, "avg": 0}, "hydro": {"cap": 7.9, "gen": 14.3, "avg": 12.5}, "wind": {"cap": 6, "gen": 13.8, "avg": 13}, "solar": {"cap": 7.5, "gen": 8, "avg": 5.5}, "bio": {"cap": 0.9, "gen": 3.3, "avg": 3.4}, "otherRen": {"cap": 0.03, "gen": 0.2, "avg": 0.2}, "imports": {"cap": null, "gen": 9.3, "avg": 5}, "total": {"cap": 27.3, "gen": 57.4, "avg": 47.5}};
-COUNTRY_STATS.data.GR = {"coal": {"cap": 2.2, "gen": 3.0, "avg": 4.7}, "gas": {"cap": 5.6, "gen": 14.5, "avg": 15.0}, "otherFossil": {"cap": 1.9, "gen": 2.0, "avg": 2.6}, "nuclear": {"cap": 0, "gen": 0, "avg": 0}, "hydro": {"cap": 3.5, "gen": 5.5, "avg": 4.6}, "wind": {"cap": 5.4, "gen": 10.0, "avg": 8.8}, "solar": {"cap": 10.8, "gen": 11.8, "avg": 9.2}, "bio": {"cap": 0.12, "gen": 0.6, "avg": 0.6}, "otherRen": {"cap": 0, "gen": 0, "avg": 0}, "imports": {"cap": null, "gen": 6.0, "avg": 7.0}, "total": {"cap": 29.5, "gen": 53.4, "avg": 52.5}};
-COUNTRY_STATS.data.AT = {"coal": {"cap": 0, "gen": 0, "avg": 0.1}, "gas": {"cap": 5.6, "gen": 8.5, "avg": 10.3}, "otherFossil": {"cap": 1.2, "gen": 1.5, "avg": 1.6}, "nuclear": {"cap": 0, "gen": 0, "avg": 0}, "hydro": {"cap": 15.2, "gen": 37.5, "avg": 38.8}, "wind": {"cap": 4.1, "gen": 8.3, "avg": 7.6}, "solar": {"cap": 9.7, "gen": 11, "avg": 6.2}, "bio": {"cap": 1.0, "gen": 4.8, "avg": 4.9}, "otherRen": {"cap": 0.0, "gen": 0.2, "avg": 0.2}, "imports": {"cap": null, "gen": 5.0, "avg": 4.5}, "total": {"cap": 36.8, "gen": 74.1, "avg": 74.2}};
-COUNTRY_STATS.data.HR = {"coal": {"cap": 0.2, "gen": 0.8, "avg": 1.0}, "gas": {"cap": 1.3, "gen": 2.0, "avg": 2.3}, "otherFossil": {"cap": 0.3, "gen": 0.2, "avg": 0.3}, "nuclear": {"cap": 0.35, "gen": 2.9, "avg": 2.9}, "hydro": {"cap": 2.2, "gen": 5.0, "avg": 5.5}, "wind": {"cap": 1.3, "gen": 3.0, "avg": 2.2}, "solar": {"cap": 1.3, "gen": 1.13, "avg": 0.6}, "bio": {"cap": 0.15, "gen": 0.9, "avg": 0.8}, "otherRen": {"cap": 0, "gen": 0, "avg": 0}, "imports": {"cap": null, "gen": 3.1, "avg": 4.0}, "total": {"cap": 7.1, "gen": 19.0, "avg": 19.6}};
-COUNTRY_STATS.data.BG = {"coal": {"cap": 4.3, "gen": 9.7, "avg": 14.5}, "gas": {"cap": 0.9, "gen": 1.5, "avg": 1.6}, "otherFossil": {"cap": 0.2, "gen": 0.1, "avg": 0.1}, "nuclear": {"cap": 2.0, "gen": 16.0, "avg": 15.5}, "hydro": {"cap": 3.3, "gen": 5.0, "avg": 4.3}, "wind": {"cap": 0.72, "gen": 1.5, "avg": 1.4}, "solar": {"cap": 4.4, "gen": 6.2, "avg": 3.6}, "bio": {"cap": 0.1, "gen": 0.5, "avg": 0.4}, "otherRen": {"cap": 0, "gen": 0, "avg": 0}, "imports": {"cap": null, "gen": -1.3, "avg": -3.0}, "total": {"cap": 15.9, "gen": 42.0, "avg": 38.3}};
-COUNTRY_STATS.data.HU = {"coal": {"cap": 0.88, "gen": 1.0, "avg": 1.5}, "gas": {"cap": 4.4, "gen": 7.0, "avg": 7.2}, "otherFossil": {"cap": 0.5, "gen": 0.5, "avg": 0.5}, "nuclear": {"cap": 1.92, "gen": 16.0, "avg": 15.9}, "hydro": {"cap": 0.06, "gen": 0.2, "avg": 0.2}, "wind": {"cap": 0.33, "gen": 0.8, "avg": 0.75}, "solar": {"cap": 9.0, "gen": 12, "avg": 6.6}, "bio": {"cap": 0.6, "gen": 2.3, "avg": 2.3}, "otherRen": {"cap": 0.1, "gen": 0.1, "avg": 0.1}, "imports": {"cap": null, "gen": 9.1, "avg": 9.5}, "total": {"cap": 17.79, "gen": 47.3, "avg": 44.6}};
-COUNTRY_STATS.data.RO = {"coal": {"cap": 3.3, "gen": 7.2, "avg": 8.3}, "gas": {"cap": 4.4, "gen": 8.0, "avg": 10.5}, "otherFossil": {"cap": 0.4, "gen": 0.6, "avg": 0.4}, "nuclear": {"cap": 1.4, "gen": 10.5, "avg": 10.7}, "hydro": {"cap": 6.7, "gen": 12.6, "avg": 15.5}, "wind": {"cap": 3.2, "gen": 5.8, "avg": 7.0}, "solar": {"cap": 5.3, "gen": 4.4, "avg": 3.4}, "bio": {"cap": 0.15, "gen": 0.5, "avg": 0.5}, "otherRen": {"cap": 0, "gen": 0, "avg": 0}, "imports": {"cap": null, "gen": 3.5, "avg": 1.5}, "total": {"cap": 25.35, "gen": 51.4, "avg": 58.0}};
-COUNTRY_STATS.data.CZ = {"coal": {"cap": 8.0, "gen": 24.7, "avg": 33.0}, "gas": {"cap": 2.8, "gen": 5.0, "avg": 5.5}, "otherFossil": {"cap": 0.6, "gen": 0.8, "avg": 1.0}, "nuclear": {"cap": 4.2, "gen": 30.3, "avg": 30.0}, "hydro": {"cap": 2.2, "gen": 3.0, "avg": 3.0}, "wind": {"cap": 0.35, "gen": 0.7, "avg": 0.7}, "solar": {"cap": 4.5, "gen": 4.3, "avg": 3.3}, "bio": {"cap": 1.4, "gen": 5.0, "avg": 5.0}, "otherRen": {"cap": 0, "gen": 0, "avg": 0}, "imports": {"cap": null, "gen": -7.5, "avg": -9.0}, "total": {"cap": 24.05, "gen": 68.6, "avg": 69.0}};
-COUNTRY_STATS.data.SK = {"coal": {"cap": 0.4, "gen": 0.9, "avg": 2.0}, "gas": {"cap": 1.5, "gen": 2.0, "avg": 2.4}, "otherFossil": {"cap": 0.6, "gen": 0.6, "avg": 0.8}, "nuclear": {"cap": 2.42, "gen": 19.6, "avg": 18.0}, "hydro": {"cap": 2.5, "gen": 4.2, "avg": 4.3}, "wind": {"cap": 0.003, "gen": 0.0, "avg": 0.0}, "solar": {"cap": 1.4, "gen": 1.5, "avg": 1.2}, "bio": {"cap": 0.35, "gen": 1.1, "avg": 1.5}, "otherRen": {"cap": 0, "gen": 0, "avg": 0}, "imports": {"cap": null, "gen": -2.3, "avg": -1.0}, "total": {"cap": 9.17, "gen": 27.6, "avg": 29.0}};
+Object.entries({"coal": {"gen": 87.32, "avg": 106.39}, "gas": {"gen": 24.82, "avg": 17.79}, "otherFossil": {"gen": 6.53, "avg": 5.01}, "nuclear": {"gen": 0.0, "avg": 0.0}, "hydro": {"gen": 1.7, "avg": 2.11}, "wind": {"gen": 24.62, "avg": 22.14}, "solar": {"gen": 19.55, "avg": 12.11}, "bio": {"gen": 8.48, "avg": 8.06}, "otherRen": {"gen": 0.24, "avg": 0.05}, "imports": {"gen": 1.05, "avg": 1.19}, "total": {"gen": 173.26, "avg": 173.66}}).forEach(([k, v]) => Object.assign(COUNTRY_STATS.data.PL[k], v));
+Object.entries({"coal": {"gen": 103.15, "avg": 135.77}, "gas": {"gen": 82.67, "avg": 81.42}, "otherFossil": {"gen": 18.91, "avg": 20.83}, "nuclear": {"gen": 0.0, "avg": 22.21}, "hydro": {"gen": 19.56, "avg": 20.38}, "wind": {"gen": 136.03, "avg": 131.43}, "solar": {"gen": 89.62, "avg": 67.45}, "bio": {"gen": 50.53, "avg": 50.11}, "otherRen": {"gen": 0.0, "avg": 0.17}, "imports": {"gen": 19.8, "avg": 1.89}, "total": {"gen": 500.47, "avg": 529.78}}).forEach(([k, v]) => Object.assign(COUNTRY_STATS.data.DE[k], v));
+Object.entries({"coal": {"gen": 0.33, "avg": 3.75}, "gas": {"gen": 90.91, "avg": 105.36}, "otherFossil": {"gen": 12.77, "avg": 11.16}, "nuclear": {"gen": 36.38, "avg": 42.21}, "hydro": {"gen": 5.55, "avg": 5.59}, "wind": {"gen": 85.84, "avg": 79.28}, "solar": {"gen": 19.32, "avg": 14.69}, "bio": {"gen": 41.21, "avg": 38.25}, "otherRen": {"gen": 0, "avg": 0}, "imports": {"gen": 29.07, "avg": 21.2}, "total": {"gen": 292.31, "avg": 300.3}}).forEach(([k, v]) => Object.assign(COUNTRY_STATS.data.UK[k], v));
+Object.entries({"coal": {"gen": 9.55, "avg": 11.03}, "gas": {"gen": 47.09, "avg": 48.38}, "otherFossil": {"gen": 5.23, "avg": 5.0}, "nuclear": {"gen": 3.99, "avg": 3.91}, "hydro": {"gen": 0.05, "avg": 0.07}, "wind": {"gen": 33.7, "avg": 27.28}, "solar": {"gen": 28.5, "avg": 19.58}, "bio": {"gen": 6.85, "avg": 8.38}, "otherRen": {"gen": 0.0, "avg": 0.0}, "imports": {"gen": -13.85, "avg": -5.55}, "total": {"gen": 134.96, "avg": 123.62}}).forEach(([k, v]) => Object.assign(COUNTRY_STATS.data.NL[k], v));
+Object.entries({"coal": {"gen": 0.0, "avg": 0.0}, "gas": {"gen": 15.7, "avg": 18.53}, "otherFossil": {"gen": 4.7, "avg": 3.96}, "nuclear": {"gen": 24.11, "avg": 36.5}, "hydro": {"gen": 0.44, "avg": 0.42}, "wind": {"gen": 13.72, "avg": 13.51}, "solar": {"gen": 10.45, "avg": 7.87}, "bio": {"gen": 3.77, "avg": 4.16}, "otherRen": {"gen": 0.0, "avg": 0.0}, "imports": {"gen": 13.67, "avg": 2.05}, "total": {"gen": 72.89, "avg": 84.95}}).forEach(([k, v]) => Object.assign(COUNTRY_STATS.data.BE[k], v));
+Object.entries({"coal": {"gen": 0.89, "avg": 2.79}, "gas": {"gen": 0.81, "avg": 1.06}, "otherFossil": {"gen": 1.24, "avg": 1.13}, "nuclear": {"gen": 0.0, "avg": 0.0}, "hydro": {"gen": 0.02, "avg": 0.02}, "wind": {"gen": 19.21, "avg": 18.82}, "solar": {"gen": 4.45, "avg": 3.12}, "bio": {"gen": 6.68, "avg": 7.14}, "otherRen": {"gen": 0.0, "avg": 0.0}, "imports": {"gen": 7.37, "avg": 4.09}, "total": {"gen": 33.3, "avg": 34.07}}).forEach(([k, v]) => Object.assign(COUNTRY_STATS.data.DK[k], v));
+Object.entries({"coal": {"gen": 0.0, "avg": 0.02}, "gas": {"gen": 0.9, "avg": 1.07}, "otherFossil": {"gen": 0.71, "avg": 0.74}, "nuclear": {"gen": 0.0, "avg": 0.0}, "hydro": {"gen": 144.77, "avg": 138.65}, "wind": {"gen": 13.56, "avg": 13.74}, "solar": {"gen": 0.53, "avg": 0.34}, "bio": {"gen": 0.24, "avg": 0.24}, "otherRen": {"gen": 0.1, "avg": 0.02}, "imports": {"gen": -23.1, "avg": -17.88}, "total": {"gen": 160.81, "avg": 154.82}}).forEach(([k, v]) => Object.assign(COUNTRY_STATS.data.NO[k], v));
+Object.entries({"coal": {"gen": 0.0, "avg": 0.0}, "gas": {"gen": 0.11, "avg": 0.16}, "otherFossil": {"gen": 1.97, "avg": 2.32}, "nuclear": {"gen": 47.1, "avg": 50.23}, "hydro": {"gen": 68.24, "avg": 68.56}, "wind": {"gen": 38.9, "avg": 34.82}, "solar": {"gen": 4.43, "avg": 3.04}, "bio": {"gen": 9.96, "avg": 11.61}, "otherRen": {"gen": 0.0, "avg": 0.0}, "imports": {"gen": -33.6, "avg": -30.86}, "total": {"gen": 170.71, "avg": 170.75}}).forEach(([k, v]) => Object.assign(COUNTRY_STATS.data.SE[k], v));
+Object.entries({"coal": {"gen": 0.16, "avg": 1.73}, "gas": {"gen": 0.95, "avg": 1.44}, "otherFossil": {"gen": 1.9, "avg": 2.88}, "nuclear": {"gen": 32.82, "avg": 29.73}, "hydro": {"gen": 12.44, "avg": 14.24}, "wind": {"gen": 22.58, "avg": 15.73}, "solar": {"gen": 0.98, "avg": 0.67}, "bio": {"gen": 10.34, "avg": 11.68}, "otherRen": {"gen": 0.13, "avg": 0.03}, "imports": {"gen": 5.48, "avg": 8.13}, "total": {"gen": 82.3, "avg": 78.13}}).forEach(([k, v]) => Object.assign(COUNTRY_STATS.data.FI[k], v));
+Object.entries({"coal": {"gen": 0.0, "avg": 0.0}, "gas": {"gen": 3.19, "avg": 2.6}, "otherFossil": {"gen": 2.96, "avg": 4.09}, "nuclear": {"gen": 0.0, "avg": 0.0}, "hydro": {"gen": 3.31, "avg": 3.52}, "wind": {"gen": 5.36, "avg": 3.64}, "solar": {"gen": 3.62, "avg": 1.97}, "bio": {"gen": 2.83, "avg": 2.99}, "otherRen": {"gen": 0.0, "avg": 0.0}, "imports": {"gen": 7.91, "avg": 10.73}, "total": {"gen": 21.27, "avg": 18.8}}).forEach(([k, v]) => Object.assign(COUNTRY_STATS.data.BALT[k], v));
+COUNTRY_STATS.data.FR = {"coal": {"gen": 1.74, "avg": 2.79, "cap": 1.8}, "gas": {"gen": 17.25, "avg": 28.88, "cap": 12.5}, "otherFossil": {"gen": 10.36, "avg": 9.98, "cap": 3.0}, "nuclear": {"gen": 392.07, "avg": 356.96, "cap": 63.0}, "hydro": {"gen": 59.41, "avg": 58.31, "cap": 25.7}, "wind": {"gen": 46.49, "avg": 43.54, "cap": 25.4}, "solar": {"gen": 31.82, "avg": 22.78, "cap": 30.4}, "bio": {"gen": 10.27, "avg": 10.03, "cap": 2.5}, "otherRen": {"gen": 0.57, "avg": 0.58, "cap": 0.25}, "imports": {"gen": -93.32, "avg": -52.74, "cap": null}, "total": {"gen": 569.98, "avg": 533.85, "cap": 164.55}};
+COUNTRY_STATS.data.ES = {"coal": {"gen": 0.92, "avg": 3.97, "cap": 1.8}, "gas": {"gen": 62.06, "avg": 67.27, "cap": 24.9}, "otherFossil": {"gen": 10.03, "avg": 10.94, "cap": 4.5}, "nuclear": {"gen": 54.07, "avg": 56.12, "cap": 7.1}, "hydro": {"gen": 32.74, "avg": 27.87, "cap": 19.5}, "wind": {"gen": 58.76, "avg": 62.02, "cap": 32}, "solar": {"gen": 62.9, "avg": 46.52, "cap": 52}, "bio": {"gen": 6.41, "avg": 6.44, "cap": 1.1}, "otherRen": {"gen": 0.0, "avg": 0.01, "cap": 0.1}, "imports": {"gen": -12.79, "avg": -11.19, "cap": null}, "total": {"gen": 287.89, "avg": 281.17, "cap": 143}};
+COUNTRY_STATS.data.IT = {"coal": {"gen": 3.73, "avg": 11.51, "cap": 5.9}, "gas": {"gen": 125.05, "avg": 129.63, "cap": 46}, "otherFossil": {"gen": 6.81, "avg": 11.43, "cap": 4}, "nuclear": {"gen": 0.0, "avg": 0.0, "cap": 0}, "hydro": {"gen": 41.7, "avg": 41.83, "cap": 19.7}, "wind": {"gen": 21.48, "avg": 21.74, "cap": 13.6}, "solar": {"gen": 44.63, "avg": 32.9, "cap": 43.5}, "bio": {"gen": 15.61, "avg": 17.1, "cap": 4.3}, "otherRen": {"gen": 5.69, "avg": 5.76, "cap": 0.9}, "imports": {"gen": 46.9, "avg": 46.99, "cap": null}, "total": {"gen": 264.7, "avg": 271.89, "cap": 137.9}};
+COUNTRY_STATS.data.PT = {"coal": {"gen": 0.0, "avg": 0.16, "cap": 0}, "gas": {"gen": 8.39, "avg": 11.48, "cap": 4.6}, "otherFossil": {"gen": 1.35, "avg": 1.34, "cap": 0.4}, "nuclear": {"gen": 0.0, "avg": 0.0, "cap": 0}, "hydro": {"gen": 15.18, "avg": 12.11, "cap": 7.9}, "wind": {"gen": 13.67, "avg": 13.52, "cap": 6}, "solar": {"gen": 8.86, "avg": 5.37, "cap": 7.5}, "bio": {"gen": 3.48, "avg": 3.83, "cap": 0.9}, "otherRen": {"gen": 0.2, "avg": 0.2, "cap": 0.03}, "imports": {"gen": 9.31, "avg": 8.8, "cap": null}, "total": {"gen": 51.13, "avg": 48.02, "cap": 27.3}};
+COUNTRY_STATS.data.AT = {"coal": {"gen": 0.0, "avg": 0.0, "cap": 0}, "gas": {"gen": 8.74, "avg": 9.05, "cap": 5.6}, "otherFossil": {"gen": 3.27, "avg": 3.27, "cap": 1.2}, "nuclear": {"gen": 0.0, "avg": 0.0, "cap": 0}, "hydro": {"gen": 37.93, "avg": 39.54, "cap": 15.2}, "wind": {"gen": 8.31, "avg": 7.89, "cap": 4.1}, "solar": {"gen": 10.31, "avg": 6.38, "cap": 9.7}, "bio": {"gen": 4.66, "avg": 4.62, "cap": 1.0}, "otherRen": {"gen": 0.0, "avg": 0.0, "cap": 0.0}, "imports": {"gen": 2.62, "avg": 2.4, "cap": null}, "total": {"gen": 73.22, "avg": 70.76, "cap": 36.8}};
+COUNTRY_STATS.data.HU = {"coal": {"gen": 1.38, "avg": 2.46, "cap": 0.88}, "gas": {"gen": 8.15, "avg": 8.22, "cap": 4.4}, "otherFossil": {"gen": 0.4, "avg": 0.46, "cap": 0.5}, "nuclear": {"gen": 16.1, "avg": 15.97, "cap": 1.92}, "hydro": {"gen": 0.23, "avg": 0.21, "cap": 0.06}, "wind": {"gen": 0.6, "avg": 0.64, "cap": 0.33}, "solar": {"gen": 10.98, "avg": 7.13, "cap": 9.0}, "bio": {"gen": 2.39, "avg": 2.03, "cap": 0.6}, "otherRen": {"gen": 0.01, "avg": 0.01, "cap": 0.1}, "imports": {"gen": 8.66, "avg": 11.08, "cap": null}, "total": {"gen": 40.24, "avg": 37.13, "cap": 17.79}};
+COUNTRY_STATS.data.RO = {"coal": {"gen": 6.68, "avg": 8.58, "cap": 3.3}, "gas": {"gen": 9.32, "avg": 9.55, "cap": 4.4}, "otherFossil": {"gen": 0.18, "avg": 0.24, "cap": 0.4}, "nuclear": {"gen": 10.2, "avg": 10.93, "cap": 1.4}, "hydro": {"gen": 12.09, "avg": 15.16, "cap": 6.7}, "wind": {"gen": 5.97, "avg": 6.71, "cap": 3.2}, "solar": {"gen": 4.88, "avg": 2.84, "cap": 5.3}, "bio": {"gen": 0.49, "avg": 0.54, "cap": 0.15}, "otherRen": {"gen": 0.0, "avg": 0.0, "cap": 0}, "imports": {"gen": 4.58, "avg": 1.59, "cap": null}, "total": {"gen": 49.81, "avg": 54.56, "cap": 25.35}};
+COUNTRY_STATS.data.CZ = {"coal": {"gen": 26.6, "avg": 30.82, "cap": 8.0}, "gas": {"gen": 4.08, "avg": 4.64, "cap": 2.8}, "otherFossil": {"gen": 0.16, "avg": 0.56, "cap": 0.6}, "nuclear": {"gen": 31.94, "avg": 30.76, "cap": 4.2}, "hydro": {"gen": 1.71, "avg": 2.25, "cap": 2.2}, "wind": {"gen": 0.57, "avg": 0.64, "cap": 0.35}, "solar": {"gen": 4.39, "avg": 3.15, "cap": 4.5}, "bio": {"gen": 6.05, "avg": 5.48, "cap": 1.4}, "otherRen": {"gen": 0.0, "avg": 0.0, "cap": 0}, "imports": {"gen": -7.46, "avg": -9.58, "cap": null}, "total": {"gen": 75.5, "avg": 78.3, "cap": 24.05}};
+COUNTRY_STATS.data.BG = {"coal": {"gen": 8.55, "avg": 13.58, "cap": 4.3}, "gas": {"gen": 1.85, "avg": 2.19, "cap": 0.9}, "otherFossil": {"gen": 0.26, "avg": 0.27, "cap": 0.2}, "nuclear": {"gen": 14.85, "avg": 15.95, "cap": 2.0}, "hydro": {"gen": 2.53, "avg": 3.4, "cap": 3.3}, "wind": {"gen": 1.32, "avg": 1.46, "cap": 0.72}, "solar": {"gen": 6.89, "avg": 3.89, "cap": 4.4}, "bio": {"gen": 1.71, "avg": 2.03, "cap": 0.1}, "otherRen": {"gen": 0.0, "avg": 0.0, "cap": 0}, "imports": {"gen": -1.43, "avg": -5.34, "cap": null}, "total": {"gen": 37.96, "avg": 42.77, "cap": 15.9}};
+COUNTRY_STATS.data.GR = {"coal": {"gen": 2.74, "avg": 4.34, "cap": 2.2}, "gas": {"gen": 22.39, "avg": 20.31, "cap": 5.6}, "otherFossil": {"gen": 4.18, "avg": 4.19, "cap": 1.9}, "nuclear": {"gen": 0.0, "avg": 0.0, "cap": 0}, "hydro": {"gen": 3.42, "avg": 4.12, "cap": 3.5}, "wind": {"gen": 11.91, "avg": 11.37, "cap": 5.4}, "solar": {"gen": 12.92, "avg": 9.09, "cap": 10.8}, "bio": {"gen": 0.71, "avg": 0.63, "cap": 0.12}, "otherRen": {"gen": 0.0, "avg": 0.0, "cap": 0}, "imports": {"gen": -2.71, "avg": 1.8, "cap": null}, "total": {"gen": 58.27, "avg": 54.04, "cap": 29.5}};
+COUNTRY_STATS.data.SK = {"coal": {"gen": 0.31, "avg": 1.07, "cap": 0.4}, "gas": {"gen": 3.28, "avg": 2.98, "cap": 1.5}, "otherFossil": {"gen": 0.73, "avg": 0.94, "cap": 0.6}, "nuclear": {"gen": 19.33, "avg": 17.51, "cap": 2.42}, "hydro": {"gen": 3.16, "avg": 4.12, "cap": 2.5}, "wind": {"gen": 0.0, "avg": 0.0, "cap": 0.003}, "solar": {"gen": 0.7, "avg": 0.66, "cap": 1.4}, "bio": {"gen": 1.58, "avg": 1.58, "cap": 0.35}, "otherRen": {"gen": 0.01, "avg": 0.0, "cap": 0}, "imports": {"gen": -2.35, "avg": -1.31, "cap": null}, "total": {"gen": 29.1, "avg": 28.88, "cap": 9.17}};
+COUNTRY_STATS.data.HR = {"coal": {"gen": 0.73, "avg": 1.18, "cap": 0.2}, "gas": {"gen": 2.76, "avg": 3.3, "cap": 1.3}, "otherFossil": {"gen": 0.0, "avg": 0.03, "cap": 0.3}, "nuclear": {"gen": 0.0, "avg": 0.0, "cap": 0.35}, "hydro": {"gen": 5.77, "avg": 6.65, "cap": 2.2}, "wind": {"gen": 3.15, "avg": 2.52, "cap": 1.3}, "solar": {"gen": 1.29, "avg": 0.56, "cap": 1.3}, "bio": {"gen": 1.0, "avg": 1.06, "cap": 0.15}, "otherRen": {"gen": 0.0, "avg": 0.04, "cap": 0}, "imports": {"gen": 5.35, "avg": 3.99, "cap": null}, "total": {"gen": 14.7, "avg": 15.33, "cap": 7.1}};
+COUNTRY_STATS.data.CH = {"coal": {"gen": 0.0, "avg": 0.0, "cap": 0}, "gas": {"gen": 0.27, "avg": 0.34, "cap": 0.5}, "otherFossil": {"gen": 1.23, "avg": 1.21, "cap": 0.3}, "nuclear": {"gen": 19.42, "avg": 22.27, "cap": 2.97}, "hydro": {"gen": 33.99, "avg": 36.64, "cap": 17.2}, "wind": {"gen": 0.14, "avg": 0.16, "cap": 0.1}, "solar": {"gen": 7.89, "avg": 4.97, "cap": 9.5}, "bio": {"gen": 1.04, "avg": 1.01, "cap": 0.45}, "otherRen": {"gen": 1.04, "avg": 1.06, "cap": 0}, "imports": {"gen": 0.1, "avg": -3.03, "cap": null}, "total": {"gen": 65.02, "avg": 67.65, "cap": 31.02}};
+COUNTRY_STATS.data.IE = {"coal": {"gen": 0.16, "avg": 1.42, "cap": 0}, "gas": {"gen": 14.97, "avg": 15.43, "cap": 4.9}, "otherFossil": {"gen": 0.92, "avg": 1.25, "cap": 1.9}, "nuclear": {"gen": 0.0, "avg": 0.0, "cap": 0}, "hydro": {"gen": 0.65, "avg": 0.76, "cap": 0.53}, "wind": {"gen": 11.76, "avg": 11.31, "cap": 5.1}, "solar": {"gen": 1.47, "avg": 0.69, "cap": 2.35}, "bio": {"gen": 1.02, "avg": 0.97, "cap": 0.2}, "otherRen": {"gen": 0.0, "avg": 0.0, "cap": 0}, "imports": {"gen": 6.69, "avg": 3.37, "cap": null}, "total": {"gen": 30.95, "avg": 31.82, "cap": 14.98}};
+COUNTRY_STATS.data.LU = {"coal": {"gen": 0.0, "avg": 0.0, "cap": 0}, "gas": {"gen": 0.06, "avg": 0.1, "cap": 0.1}, "otherFossil": {"gen": 0.07, "avg": 0.07, "cap": 0.02}, "nuclear": {"gen": 0.0, "avg": 0.0, "cap": 0}, "hydro": {"gen": 0.05, "avg": 0.08, "cap": 1.33}, "wind": {"gen": 0.47, "avg": 0.41, "cap": 0.23}, "solar": {"gen": 0.47, "avg": 0.32, "cap": 0.65}, "bio": {"gen": 0.42, "avg": 0.4, "cap": 0.06}, "otherRen": {"gen": 0.0, "avg": 0.0, "cap": 0}, "imports": {"gen": 5.16, "avg": 5.37, "cap": null}, "total": {"gen": 1.54, "avg": 1.38, "cap": 2.39}};
+COUNTRY_STATS.data.SI = {"coal": {"gen": 2.18, "avg": 3.16, "cap": 0.9}, "gas": {"gen": 0.95, "avg": 0.59, "cap": 0.55}, "otherFossil": {"gen": 0.0, "avg": 0.03, "cap": 0.05}, "nuclear": {"gen": 5.83, "avg": 5.72, "cap": 0.7}, "hydro": {"gen": 4.04, "avg": 4.45, "cap": 1.35}, "wind": {"gen": 0.01, "avg": 0.01, "cap": 0.01}, "solar": {"gen": 1.54, "avg": 0.98, "cap": 1.57}, "bio": {"gen": 0.29, "avg": 0.27, "cap": 0.07}, "otherRen": {"gen": 0.0, "avg": 0.0, "cap": 0}, "imports": {"gen": -0.53, "avg": -0.65, "cap": null}, "total": {"gen": 14.84, "avg": 15.21, "cap": 5.2}};
+COUNTRY_STATS.data.RS = {"coal": {"gen": 23.82, "avg": 23.58, "cap": 4.4}, "gas": {"gen": 2.51, "avg": 1.74, "cap": 0.45}, "otherFossil": {"gen": 0.11, "avg": 0.09, "cap": 0}, "nuclear": {"gen": 0.0, "avg": 0.0, "cap": 0}, "hydro": {"gen": 8.14, "avg": 10.09, "cap": 3.1}, "wind": {"gen": 1.47, "avg": 1.16, "cap": 0.65}, "solar": {"gen": 0.16, "avg": 0.08, "cap": 0.4}, "bio": {"gen": 0.41, "avg": 0.3, "cap": 0.04}, "otherRen": {"gen": 0.0, "avg": 0.0, "cap": 0}, "imports": {"gen": 0.78, "avg": 0.5, "cap": null}, "total": {"gen": 36.62, "avg": 37.04, "cap": 9.04}};
+COUNTRY_STATS.data.BA = {"coal": {"gen": 8.0, "avg": 9.81, "cap": 2.07}, "gas": {"gen": 0.0, "avg": 0.0, "cap": 0}, "otherFossil": {"gen": 0.15, "avg": 0.09, "cap": 0}, "nuclear": {"gen": 0.0, "avg": 0.0, "cap": 0}, "hydro": {"gen": 5.29, "avg": 5.78, "cap": 2.2}, "wind": {"gen": 0.37, "avg": 0.37, "cap": 0.2}, "solar": {"gen": 0.59, "avg": 0.28, "cap": 0.4}, "bio": {"gen": 0.04, "avg": 0.04, "cap": 0}, "otherRen": {"gen": 0.0, "avg": 0.0, "cap": 0}, "imports": {"gen": 0.0, "avg": 0.0, "cap": null}, "total": {"gen": 14.44, "avg": 16.37, "cap": 4.87}};
+COUNTRY_STATS.data.ME = {"coal": {"gen": 0.6, "avg": 1.33, "cap": 0.23}, "gas": {"gen": 0.0, "avg": 0.0, "cap": 0}, "otherFossil": {"gen": 0.0, "avg": 0.0, "cap": 0}, "nuclear": {"gen": 0.0, "avg": 0.0, "cap": 0}, "hydro": {"gen": 1.44, "avg": 1.78, "cap": 0.69}, "wind": {"gen": 0.28, "avg": 0.3, "cap": 0.12}, "solar": {"gen": 0.14, "avg": 0.04, "cap": 0.08}, "bio": {"gen": 0.0, "avg": 0.0, "cap": 0}, "otherRen": {"gen": 0.0, "avg": 0.0, "cap": 0}, "imports": {"gen": 1.88, "avg": 0.11, "cap": null}, "total": {"gen": 2.46, "avg": 3.45, "cap": 1.12}};
+COUNTRY_STATS.data.MK = {"coal": {"gen": 2.09, "avg": 2.44, "cap": 0.82}, "gas": {"gen": 1.34, "avg": 1.31, "cap": 0.29}, "otherFossil": {"gen": 0.17, "avg": 0.32, "cap": 0.2}, "nuclear": {"gen": 0.0, "avg": 0.0, "cap": 0}, "hydro": {"gen": 1.36, "avg": 1.43, "cap": 0.69}, "wind": {"gen": 0.2, "avg": 0.15, "cap": 0.07}, "solar": {"gen": 1.62, "avg": 0.6, "cap": 1.2}, "bio": {"gen": 0.04, "avg": 0.05, "cap": 0.01}, "otherRen": {"gen": 0.0, "avg": 0.0, "cap": 0}, "imports": {"gen": 1.53, "avg": 1.26, "cap": null}, "total": {"gen": 6.82, "avg": 6.3, "cap": 3.28}};
+COUNTRY_STATS.data.AL = {"coal": {"gen": 0.0, "avg": 0.0, "cap": 0}, "gas": {"gen": 0.0, "avg": 0.0, "cap": 0}, "otherFossil": {"gen": 0.0, "avg": 0.0, "cap": 0.1}, "nuclear": {"gen": 0.0, "avg": 0.0, "cap": 0}, "hydro": {"gen": 8.0, "avg": 8.11, "cap": 2.6}, "wind": {"gen": 0.0, "avg": 0.0, "cap": 0}, "solar": {"gen": 0.34, "avg": 0.21, "cap": 0.7}, "bio": {"gen": 0.0, "avg": 0.0, "cap": 0}, "otherRen": {"gen": 0.0, "avg": 0.0, "cap": 0}, "imports": {"gen": 0.33, "avg": -0.06, "cap": null}, "total": {"gen": 8.34, "avg": 8.31, "cap": 3.4}};
+COUNTRY_STATS.data.XK = {"coal": {"gen": 4.75, "avg": 5.87, "cap": 1.29}, "gas": {"gen": 0.0, "avg": 0.0, "cap": 0}, "otherFossil": {"gen": 0.01, "avg": 0.01, "cap": 0}, "nuclear": {"gen": 0.0, "avg": 0.0, "cap": 0}, "hydro": {"gen": 0.23, "avg": 0.29, "cap": 0.13}, "wind": {"gen": 0.35, "avg": 0.27, "cap": 0.14}, "solar": {"gen": 0.01, "avg": 0.01, "cap": 0.05}, "bio": {"gen": 0.0, "avg": 0.0, "cap": 0}, "otherRen": {"gen": 0.0, "avg": 0.0, "cap": 0}, "imports": {"gen": 2.05, "avg": 0.97, "cap": null}, "total": {"gen": 5.35, "avg": 6.46, "cap": 1.61}};
+COUNTRY_STATS.data.MD = {"coal": {"gen": 0.0, "avg": 0.0, "cap": 0}, "gas": {"gen": 5.25, "avg": 5.34, "cap": 2.8}, "otherFossil": {"gen": 0.22, "avg": 0.19, "cap": 0}, "nuclear": {"gen": 0.0, "avg": 0.0, "cap": 0}, "hydro": {"gen": 0.35, "avg": 0.32, "cap": 0.064}, "wind": {"gen": 0.16, "avg": 0.16, "cap": 0.253}, "solar": {"gen": 0.16, "avg": 0.08, "cap": 0.71}, "bio": {"gen": 0.02, "avg": 0.02, "cap": 0.007}, "otherRen": {"gen": 0.0, "avg": 0.0, "cap": 0}, "imports": {"gen": 0.01, "avg": 0.22, "cap": null}, "total": {"gen": 6.16, "avg": 6.11, "cap": 3.834}};
+COUNTRY_STATS.data.IS = {"coal": {"gen": 0.0, "avg": 0.0, "cap": 0}, "gas": {"gen": 0.0, "avg": 0.0, "cap": 0}, "otherFossil": {"gen": 0.0, "avg": 0.0, "cap": 0.08}, "nuclear": {"gen": 0.0, "avg": 0.0, "cap": 0}, "hydro": {"gen": 13.46, "avg": 13.77, "cap": 2.11}, "wind": {"gen": 0.01, "avg": 0.01, "cap": 0.004}, "solar": {"gen": 0.01, "avg": 0.0, "cap": 0}, "bio": {"gen": 0.0, "avg": 0.0, "cap": 0}, "otherRen": {"gen": 5.57, "avg": 5.75, "cap": 0.808}, "imports": {"gen": 0.0, "avg": 0.0, "cap": null}, "total": {"gen": 19.05, "avg": 19.53, "cap": 3.002}};
+COUNTRY_STATS.data.CY = {"coal": {"gen": 0.0, "avg": 0.0, "cap": 0}, "gas": {"gen": 0.0, "avg": 0.0, "cap": 0}, "otherFossil": {"gen": 4.27, "avg": 4.33, "cap": 1.48}, "nuclear": {"gen": 0.0, "avg": 0.0, "cap": 0}, "hydro": {"gen": 0.0, "avg": 0.0, "cap": 0}, "wind": {"gen": 0.21, "avg": 0.22, "cap": 0.158}, "solar": {"gen": 1.37, "avg": 0.88, "cap": 0.957}, "bio": {"gen": 0.06, "avg": 0.06, "cap": 0.012}, "otherRen": {"gen": 0.0, "avg": 0.0, "cap": 0}, "imports": {"gen": 0.0, "avg": 0.0, "cap": null}, "total": {"gen": 5.91, "avg": 5.48, "cap": 2.607}};
+COUNTRY_STATS.data.MT = {"coal": {"gen": 0.0, "avg": 0.0, "cap": 0}, "gas": {"gen": 1.82, "avg": 1.9, "cap": 0.358}, "otherFossil": {"gen": 0.02, "avg": 0.03, "cap": 0.18}, "nuclear": {"gen": 0.0, "avg": 0.0, "cap": 0}, "hydro": {"gen": 0.0, "avg": 0.0, "cap": 0}, "wind": {"gen": 0.0, "avg": 0.0, "cap": 0}, "solar": {"gen": 0.34, "avg": 0.31, "cap": 0.268}, "bio": {"gen": 0.01, "avg": 0.01, "cap": null}, "otherRen": {"gen": 0.0, "avg": 0.0, "cap": 0}, "imports": {"gen": 1.04, "avg": 0.76, "cap": null}, "total": {"gen": 2.19, "avg": 2.25, "cap": 0.806}};
+Object.values(COUNTRY_STATS.data).forEach(d => {
+  if (d.nuclear && d.nuclear.cap == null && !d.nuclear.gen) d.nuclear.cap = 0;
+  if (d.total && d.total.cap == null) d.total.cap = +Object.entries(d).filter(([k]) => k !== 'total' && k !== 'imports').reduce((a, [, v]) => a + (v.cap || 0), 0).toFixed(2);
+});
 const COUNTRY_PARAMS = {
  "ES": {
   "bessBaseGW2026": 0.6,
@@ -7564,6 +12049,263 @@ const COUNTRY_PARAMS = {
   "coalClosuresGW": {},
   "nuclearClosuresGW": {},
   "notes": "Coal power ended with Vojany in Mar 2024; Mochovce 4 (+471 MW) enters service 2026-27, making Slovakia less import-dependent; new Bohunice AP1000 is a late 2030s item."
+ },
+ "RS": {
+  "bessBaseGW2026": null,
+  "bessNote": "No reliable fleet figure. Grid requests are large (EMS list of 27 batteries, about 6.2 GWh; 7 contracts, 4.54 GWh, April 2026).",
+  "pvAddGW": [
+   0.35,
+   0.4
+  ],
+  "onshoreAddGW": [
+   0.15,
+   0.2
+  ],
+  "cfOffshore": null,
+  "cfOnshore": 0.29,
+  "coalClosuresGW": {
+   "2027": 0.27,
+   "2030": 0.31
+  },
+  "nuclearClosuresGW": {},
+  "notes": "Coal exit is slow (nothing firm before 2040s for the large units); closure years here are model assumptions for Kolubara A and Kostolac A."
+ },
+ "BA": {
+  "bessBaseGW2026": null,
+  "bessNote": "No material grid-scale fleet found.",
+  "pvAddGW": [
+   0.2,
+   0.25
+  ],
+  "onshoreAddGW": [
+   0.1,
+   0.15
+  ],
+  "cfOffshore": null,
+  "cfOnshore": 0.28,
+  "coalClosuresGW": {
+   "2030": 0.3,
+   "2035": 0.45
+  },
+  "nuclearClosuresGW": {},
+  "notes": "No official coal closure dates; the closure values are model assumptions and highly uncertain."
+ },
+ "ME": {
+  "bessBaseGW2026": null,
+  "bessNote": "No material grid-scale fleet; EPCG's 240 MWh tender was cancelled.",
+  "pvAddGW": [
+   0.07,
+   0.05
+  ],
+  "onshoreAddGW": [
+   0.04,
+   0.05
+  ],
+  "cfOffshore": null,
+  "cfOnshore": 0.29,
+  "coalClosuresGW": {},
+  "nuclearClosuresGW": {},
+  "notes": "Pljevlja is being retrofitted and no closure is assumed before 2036."
+ },
+ "MK": {
+  "bessBaseGW2026": 0.14,
+  "bessNote": "Estimate from named projects (Renalfa 50, Fortis 62 if commissioned, Novaci 30 MW, smaller units).",
+  "pvAddGW": [
+   0.2,
+   0.15
+  ],
+  "onshoreAddGW": [
+   0.05,
+   0.08
+  ],
+  "cfOffshore": null,
+  "cfOnshore": 0.27,
+  "coalClosuresGW": {
+   "2026": 0.12,
+   "2033": 0.23,
+   "2034": 0.23,
+   "2035": 0.23
+  },
+  "nuclearClosuresGW": {},
+  "notes": "Fast private solar build-out; coal phase-out timing (2030 versus 2035) is contested."
+ },
+ "AL": {
+  "bessBaseGW2026": null,
+  "bessNote": "No material grid-scale fleet yet; first solar-linked batteries from 2027.",
+  "pvAddGW": [
+   0.25,
+   0.25
+  ],
+  "onshoreAddGW": [
+   0.04,
+   0.1
+  ],
+  "cfOffshore": null,
+  "cfOnshore": 0.27,
+  "coalClosuresGW": {},
+  "nuclearClosuresGW": {},
+  "notes": "Hydro-dominated system diversifying into solar-plus-storage."
+ },
+ "XK": {
+  "bessBaseGW2026": 0.0,
+  "bessNote": "MCC batteries (170 MW) not expected before 2028.",
+  "pvAddGW": [
+   0.1,
+   0.1
+  ],
+  "onshoreAddGW": [
+   0.06,
+   0.08
+  ],
+  "cfOffshore": null,
+  "cfOnshore": 0.27,
+  "coalClosuresGW": {
+   "2031": 0.3,
+   "2035": 0.31
+  },
+  "nuclearClosuresGW": {},
+  "notes": "Coal-dominated; Kosova A retirement years are model assumptions."
+ },
+ "MD": {
+  "bessBaseGW2026": 0.12,
+  "bessNote": "Rough estimate: Energy Ministry reports 15 storage sites with 242.85 MWh at end Aug 2026; MW assumes about 2 h.",
+  "pvAddGW": [
+   0.18,
+   0.15
+  ],
+  "onshoreAddGW": [
+   0.12,
+   0.12
+  ],
+  "cfOffshore": null,
+  "cfOnshore": 0.28,
+  "coalClosuresGW": {},
+  "nuclearClosuresGW": {},
+  "notes": "Very fast solar and wind build-out with storage obligations in auctions and a 600 MW storage ambition; grid limits and Transnistria (MGRES) are the main uncertainties."
+ },
+ "IS": {
+  "bessBaseGW2026": 0,
+  "bessNote": "No grid-scale battery found.",
+  "pvAddGW": [
+   0,
+   0.002
+  ],
+  "onshoreAddGW": [
+   0.04,
+   0.06
+  ],
+  "cfOffshore": null,
+  "cfOnshore": 0.38,
+  "coalClosuresGW": {},
+  "nuclearClosuresGW": {},
+  "notes": "Power supply is tight (industry curtailments in dry years); new hydro, geothermal and the first large wind farm (Vaðölduver, 120 MW, by 2027) are the growth sources. No active Icelink plan found."
+ },
+ "CY": {
+  "bessBaseGW2026": 0.02,
+  "bessNote": "Rough estimate of connected batteries end 2026; many installed private batteries still await grid connection; TSO and EAC units arrive 2027-2028.",
+  "pvAddGW": [
+   0.12,
+   0.12
+  ],
+  "onshoreAddGW": [
+   0.005,
+   0.01
+  ],
+  "cfOffshore": null,
+  "cfOnshore": 0.17,
+  "coalClosuresGW": {},
+  "nuclearClosuresGW": {},
+  "notes": "Isolated oil-based system with heavy solar curtailment (47% in 2025); storage, gas arrival (about 2030) and the Great Sea Interconnector (2031 at earliest) drive the outlook."
+ },
+ "MT": {
+  "bessBaseGW2026": 0.015,
+  "bessNote": "Estimate from household batteries (31.6 MWh, REWS end 2025); no grid-scale unit operating yet.",
+  "pvAddGW": [
+   0.012,
+   0.012
+  ],
+  "onshoreAddGW": [
+   0,
+   0
+  ],
+  "cfOffshore": null,
+  "cfOnshore": 0.2,
+  "coalClosuresGW": {},
+  "nuclearClosuresGW": {},
+  "notes": "Gas plus Sicily imports with rooftop solar; no room for onshore wind, and offshore floating wind is only at an early stage."
+ },
+ "CH": {
+  "bessBaseGW2026": 0.8,
+  "bessNote": "Rough estimate: mostly home batteries plus Gurtnellen 58 MW and EWS 28 MW; no official fleet figure found.",
+  "pvAddGW": [
+   1.3,
+   1.5
+  ],
+  "onshoreAddGW": [
+   0.04,
+   0.1
+  ],
+  "cfOffshore": null,
+  "cfOnshore": 0.22,
+  "coalClosuresGW": {},
+  "nuclearClosuresGW": {
+   "2032": 0.365,
+   "2033": 0.365
+  },
+  "notes": "Solar-led expansion with winter-supply concern; new-build ban lift voted 2026; long-life Gosgen/Leibstadt."
+ },
+ "IE": {
+  "bessBaseGW2026": 1.0,
+  "bessNote": "Estimate: grid-scale batteries about 0.75-0.8 GW (ESB Networks 731.5 MW; other source >800 MW) plus home batteries.",
+  "pvAddGW": [
+   0.9,
+   0.8
+  ],
+  "onshoreAddGW": [
+   0.3,
+   0.4
+  ],
+  "cfOffshore": 0.42,
+  "cfOnshore": 0.31,
+  "coalClosuresGW": {},
+  "nuclearClosuresGW": {},
+  "notes": "Offshore wind badly delayed (first new projects early 2030s); data-centre demand drives new gas and storage."
+ },
+ "SI": {
+  "bessBaseGW2026": 0.3,
+  "bessNote": "Rough estimate from NGEN (about 200 MWh+ operating) and small systems.",
+  "pvAddGW": [
+   0.2,
+   0.3
+  ],
+  "onshoreAddGW": [
+   0.02,
+   0.05
+  ],
+  "cfOffshore": null,
+  "cfOnshore": 0.24,
+  "coalClosuresGW": {
+   "2033": 0.9
+  },
+  "nuclearClosuresGW": {},
+  "notes": "Coal exit by 2033 at the latest (possibly earlier); JEK2 unlikely before the 2040s; Krsko to 2043."
+ },
+ "LU": {
+  "bessBaseGW2026": 0.1,
+  "bessNote": "Guess for home/commercial batteries; no grid battery of 20 MW or more found.",
+  "pvAddGW": [
+   0.13,
+   0.12
+  ],
+  "onshoreAddGW": [
+   0.03,
+   0.03
+  ],
+  "cfOffshore": null,
+  "cfOnshore": 0.24,
+  "coalClosuresGW": {},
+  "nuclearClosuresGW": {},
+  "notes": "Heavy net importer; solar growth (about 0.83 GW connected by Nov 2026) is the main change."
  }
 };
 const BESS_NATIONAL_EXTRA = {
@@ -7578,5 +12320,27 @@ const BESS_NATIONAL_EXTRA = {
  "HU": "~0.3 GW (Grid-scale pipeline >500 MW operating by end 2026 (analyst forecast, RRF-subsidised 440 MW/880 MWh programme); household batteries small.)",
  "RO": "~1.0 GW (~2 GWh at Aug 2026 expected to double by end-2026 (Romania Insider); converted at ~4 h.)",
  "CZ": "~0.5 GW (Standalone BESS only ~0.1 GW at mid-2026 plus Stonava 100 MW (Dec 2026) and Tusimice 200 MW, homes extra; estimate.)",
- "SK": "~0.15 GW (Novaky 36 MW plus small industrial systems; Cierny Vah 120 MW tender is future.)"
+ "SK": "~0.15 GW (Novaky 36 MW plus small industrial systems; Cierny Vah 120 MW tender is future.)",
+ "RS": "no figure collected",
+ "BA": "no figure collected",
+ "ME": "no figure collected",
+ "MK": "~0.14 GW (Estimate from named projects (Renalfa 50, Fortis 62 if commissioned, Novaci 30 MW, smaller units).)",
+ "AL": "no figure collected",
+ "XK": "~0.0 GW (MCC batteries (170 MW) not expected before 2028.)",
+ "MD": "~0.12 GW (Rough estimate: Energy Ministry reports 15 storage sites with 242.85 MWh at end Aug 2026; MW assumes about 2 h.)",
+ "IS": "~0 GW (No grid-scale battery found.)",
+ "CY": "~0.02 GW (Rough estimate of connected batteries end 2026; many installed private batteries still await grid connection; TSO and EAC units arrive 2027-2028.)",
+ "MT": "~0.015 GW (Estimate from household batteries (31.6 MWh, REWS end 2025); no grid-scale unit operating yet.)",
+ "CH": "~0.8 GW (Rough estimate: mostly home batteries plus Gurtnellen 58 MW and EWS 28 MW; no official fleet figure found.)",
+ "IE": "~1.0 GW (Estimate: grid-scale batteries about 0.75-0.8 GW (ESB Networks 731.5 MW; other source >800 MW) plus home batteries.)",
+ "SI": "~0.3 GW (Rough estimate from NGEN (about 200 MWh+ operating) and small systems.)",
+ "LU": "~0.1 GW (Guess for home/commercial batteries; no grid battery of 20 MW or more found.)"
 };
+// supplier names: keep the company only; caveats move to the note, "not announced" becomes empty
+[...BESS_NUCLEAR_ITEMS, ...SOLAR_PLANTS].forEach(x => {
+  [['batteryBrand', 'batteryNote'], ['moduleBrand', 'moduleNote'], ['batteryBuilder', null], ['builder', null]].forEach(([k, note]) => {
+    const v = x[k]; if (!v) return;
+    if (/^(n\/a|not |unknown)|maker not|bifacial crystalline/i.test(v)) { x[k] = null; return; }
+    if (note) { const extra = v.match(/\([^)]*\)/g); if (extra) { x[k] = v.replace(/\s*\([^)]*\)/g, '').trim(); x[note] = [x[note], 'Supplier detail: ' + extra.join(' ')].filter(Boolean).join('. '); } }
+  });
+});

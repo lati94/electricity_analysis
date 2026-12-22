@@ -170,37 +170,8 @@
     }
 
     /* Voivodeship average production numeric badges */
-    .prod-label-icon {
-      background: transparent;
-      border: none;
-      pointer-events: none !important;
-    }
 
-    .prod-label-pill {
-      display: inline-flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 2px 6px;
-      border-radius: 8px;
-      background: rgba(9, 13, 22, 0.78);
-      border: 1px solid rgba(148, 163, 184, 0.45);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
-      color: #f8fafc;
-      font-size: 10.5px;
-      font-weight: 700;
-      line-height: 1.15;
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-      pointer-events: none;
-      transform: translate(-50%, -50%);
-    }
 
-    .prod-label-pill .sub {
-      font-size: 8.5px;
-      font-weight: 500;
-      color: #94a3b8;
-    }
 
     .cluster-label-icon {
       background: transparent;
@@ -286,12 +257,12 @@
       <div>
         <div class="flex items-center gap-2">
           <span class="inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
-          <span class="text-[11px] font-semibold uppercase tracking-wider text-sky-400">Europe: Baltic to Mediterranean</span>
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-sky-400">Europe: Iceland to Cyprus</span>
         </div>
         <h1 class="text-base font-bold text-white leading-tight mt-0.5">
           Wind, PV, BESS, Nuclear, Conventional Power and HVDC
         </h1>
-        <p class="text-[11px] text-slate-400 mt-0.5">22 countries from Norway to Greece (2025–2036)</p>
+        <p class="text-[11px] text-slate-400 mt-0.5">36 countries from Iceland to Cyprus (2025–2036)</p>
         <a id="dashboard-link" href="dashboard.html" class="inline-flex items-center gap-1.5 mt-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-sky-200 text-[11px] font-semibold px-2.5 py-1 transition">📊 Open analytics dashboard →</a>
       </div>
       <button
@@ -382,8 +353,12 @@
           <div id="kpi-gas" class="text-xs font-bold text-blue-300 mt-0.5">7,460 MW</div>
         </div>
         <div class="rounded-lg bg-slate-800/50 border border-slate-700/50 px-2.5 py-1.5">
-          <div class="text-[10px] text-slate-400 uppercase tracking-wide">Coal / Nuclear</div>
-          <div id="kpi-coal-nuclear" class="text-xs font-bold text-rose-300 mt-0.5">19.4 / 3.75 GW</div>
+          <div class="text-[10px] text-slate-400 uppercase tracking-wide">Coal (active)</div>
+          <div id="kpi-coal" class="text-xs font-bold text-rose-300 mt-0.5">0 GW</div>
+        </div>
+        <div class="rounded-lg bg-slate-800/50 border border-slate-700/50 px-2.5 py-1.5">
+          <div class="text-[10px] text-slate-400 uppercase tracking-wide">Nuclear (active)</div>
+          <div id="kpi-nuclear" class="text-xs font-bold text-amber-300 mt-0.5">0 GW</div>
         </div>
         <div class="rounded-lg bg-slate-800/50 border border-slate-700/50 px-2.5 py-1.5">
           <div class="text-[10px] text-slate-400 uppercase tracking-wide">Hydro / PSH (active)</div>
@@ -399,7 +374,7 @@
         </div>
       </div>
 
-      <!-- Country Filter Pills (Baltic & North Sea) -->
+      <!-- Country Filter Pills -->
       <div class="space-y-1.5">
         <div class="flex items-center justify-between text-[10px]">
           <span class="font-semibold uppercase tracking-wider text-slate-400">Countries on map</span>
@@ -468,13 +443,24 @@
         </label>
 
         <label class="flex items-start gap-2.5 p-1.5 rounded-xl bg-slate-800/40 hover:bg-slate-800/75 border border-slate-700/40 cursor-pointer transition">
-          <input id="layer-bess-nuclear" type="checkbox" checked class="mt-0.5 h-4 w-4 rounded border-slate-600 bg-slate-900 text-emerald-500 focus:ring-emerald-500/40" />
+          <input id="layer-bess" type="checkbox" checked class="mt-0.5 h-4 w-4 rounded border-slate-600 bg-slate-900 text-emerald-500 focus:ring-emerald-500/40 " />
           <div class="flex-1 text-xs leading-snug">
             <span class="font-medium text-slate-100 flex items-center gap-1.5">
               <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
-              Large-scale BESS storage and nuclear power plants
+              Battery storage (BESS)
             </span>
-            <span class="text-[10px] text-slate-400">BESS &ge; 200 MW (some smaller in CEE) and nuclear power plants, all countries</span>
+            <span class="text-[10px] text-slate-400">Large sites: 200 MW and up, smaller in small systems</span>
+          </div>
+        </label>
+
+        <label class="flex items-start gap-2.5 p-1.5 rounded-xl bg-slate-800/40 hover:bg-slate-800/75 border border-slate-700/40 cursor-pointer transition">
+          <input id="layer-nuclear" type="checkbox" checked class="mt-0.5 h-4 w-4 rounded border-slate-600 bg-slate-900 text-amber-500 focus:ring-amber-500/40 " />
+          <div class="flex-1 text-xs leading-snug">
+            <span class="font-medium text-slate-100 flex items-center gap-1.5">
+              <span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0"></span>
+              Nuclear power plants
+            </span>
+            <span class="text-[10px] text-slate-400">Operating reactors, construction and planned units</span>
           </div>
         </label>
 
@@ -659,13 +645,13 @@
       <button
         id="europe-view-btn"
         type="button"
-        title="Show the Baltic Sea and the North Sea together"
+        title="Show the whole of Europe"
         class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 hover:text-amber-200 border border-amber-500/40 text-xs font-semibold transition cursor-pointer shrink-0"
       >
         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
         </svg>
-        Baltic + North Sea
+        All Europe
       </button>
       <button
         id="reset-view-btn"
@@ -680,8 +666,8 @@
     </div>
   </footer>
 
-  <script src="data.js?v=eu22b"></script>
-<script src="data_extra.js?v=eu22b"></script>
+  <script src="data.js?v=eu36"></script>
+<script src="data_extra.js?v=eu36"></script>
   <script>
     (function () {
       'use strict';
@@ -1096,7 +1082,8 @@
       const layers = {
         onshore: L.layerGroup().addTo(map),
         offshore: L.layerGroup().addTo(map),
-        bessNuclear: L.layerGroup().addTo(map),
+        bess: L.layerGroup().addTo(map),
+        nuclear: L.layerGroup().addTo(map),
         gas: L.layerGroup().addTo(map),
         coal: L.layerGroup().addTo(map),
         hydro: L.layerGroup().addTo(map),
@@ -1138,7 +1125,7 @@
 
       let currentYearIdx = YEAR_STEPS.length - 1; // Domyślnie 2030+, aby wszystkie warstwy i obiekty były widoczne po otwarciu
       let choroplethMode = 'none'; // 'wind' | 'pv' | 'none' (off by default)
-      // 22 countries: [code, name, short label, tick colour class]
+      // 36 countries: [code, name, short label, tick colour class]
       const COUNTRY_META = [
         ['PL', 'Poland', 'PL', 'text-sky-500'], ['DE', 'Germany', 'DE', 'text-amber-400'], ['UK', 'United Kingdom', 'UK', 'text-rose-400'],
         ['NL', 'Netherlands', 'NL', 'text-orange-400'], ['BE', 'Belgium', 'BE', 'text-yellow-400'], ['DK', 'Denmark', 'DK', 'text-red-400'],
@@ -1147,7 +1134,8 @@
         ['FR', 'France', 'FR', 'text-blue-500'], ['ES', 'Spain', 'ES', 'text-red-500'], ['PT', 'Portugal', 'PT', 'text-green-500'],
         ['IT', 'Italy', 'IT', 'text-emerald-400'], ['AT', 'Austria', 'AT', 'text-rose-500'], ['HU', 'Hungary', 'HU', 'text-lime-400'],
         ['RO', 'Romania', 'RO', 'text-yellow-500'], ['CZ', 'Czechia', 'CZ', 'text-sky-400'], ['BG', 'Bulgaria', 'BG', 'text-green-400'],
-        ['GR', 'Greece', 'GR', 'text-blue-300'], ['SK', 'Slovakia', 'SK', 'text-indigo-300'], ['HR', 'Croatia', 'HR', 'text-fuchsia-400']
+        ['GR', 'Greece', 'GR', 'text-blue-300'], ['SK', 'Slovakia', 'SK', 'text-indigo-300'], ['HR', 'Croatia', 'HR', 'text-fuchsia-400'],
+        ['CH', 'Switzerland', 'CH', 'text-red-400'], ['IE', 'Ireland', 'IE', 'text-emerald-300'], ['LU', 'Luxembourg', 'LU', 'text-sky-300'], ['SI', 'Slovenia', 'SI', 'text-teal-300'], ['RS', 'Serbia', 'RS', 'text-rose-300'], ['BA', 'Bosnia and Herzegovina', 'BA', 'text-blue-400'], ['ME', 'Montenegro', 'ME', 'text-lime-300'], ['MK', 'North Macedonia', 'MK', 'text-yellow-300'], ['AL', 'Albania', 'AL', 'text-red-300'], ['XK', 'Kosovo', 'XK', 'text-indigo-400'], ['MD', 'Moldova', 'MD', 'text-amber-300'], ['IS', 'Iceland', 'IS', 'text-cyan-300'], ['CY', 'Cyprus', 'CY', 'text-orange-300'], ['MT', 'Malta', 'MT', 'text-pink-300']
       ];
       const enabledCountries = {};
       const COUNTRY_NAMES = {};
@@ -1665,7 +1653,8 @@
         // --- WARSTWA 2: MORSKIE FARMY WIATROWE + KABLE EKSPORTOWE (see renderOffshoreLayer) ---
         const activeOffshoreGw = renderOffshoreLayer(maxYear);
         // --- WARSTWA 3: BESS I ELEKTROWNIA JĄDROWA ---
-        layers.bessNuclear.clearLayers();
+        layers.bess.clearLayers();
+        layers.nuclear.clearLayers();
         let activeBessMw = 0;
         let activeNuclearMw = 0;
 
@@ -1689,7 +1678,7 @@
               fillColor: item.type === 'nuclear' ? '#f59e0b' : '#10b981',
               fillOpacity: 1,
               interactive: false
-            }).addTo(layers.bessNuclear);
+            }).addTo(item.type === 'nuclear' ? layers.nuclear : layers.bess);
           }
 
           const tooltipHtml = item.type === 'nuclear'
@@ -1726,7 +1715,7 @@
             });
           });
 
-          marker.addTo(layers.bessNuclear);
+          marker.addTo(item.type === 'nuclear' ? layers.nuclear : layers.bess);
         });
 
         // --- WARSTWA 3B: ELEKTROWNIE GAZOWE (CCGT) ---
@@ -2050,9 +2039,8 @@
         document.getElementById('kpi-offshore').textContent = `${activeOffshoreGw.toFixed(2)} GW`;
         document.getElementById('kpi-bess').textContent = `${formatNumber(activeBessMw)} MW`;
         document.getElementById('kpi-gas').textContent = `${formatNumber(activeGasMw)} MW`;
-        const coalGwText = (activeCoalMw / 1000).toFixed(1);
-        const nuclearGwText = activeNuclearMw > 0 ? `${(activeNuclearMw / 1000).toFixed(2)} GW` : '0 GW';
-        document.getElementById('kpi-coal-nuclear').textContent = `${coalGwText} / ${nuclearGwText}`;
+        document.getElementById('kpi-coal').textContent = `${(activeCoalMw / 1000).toFixed(1)} GW`;
+        document.getElementById('kpi-nuclear').textContent = `${(activeNuclearMw / 1000).toFixed(1)} GW`;
         document.getElementById('kpi-hydro').textContent = `${(activeHydroMw / 1000).toFixed(1)} GW`;
         document.getElementById('kpi-solar').textContent = `${(activeSolarMw / 1000).toFixed(1)} GW`;
         document.getElementById('kpi-objects').textContent = String(OFFSHORE_FARMS.filter(f => isItemVisible(f, maxYear)).length + BESS_NUCLEAR_ITEMS.filter(f => isItemVisible(f, maxYear)).length + GAS_PLANTS.filter(f => isItemVisible(f, maxYear)).length + COAL_PLANTS.filter(f => isItemVisible(f, maxYear)).length + activeHydroCount + activeSolarCount);
@@ -2161,7 +2149,7 @@
           <div class="mt-1.5 flex justify-between gap-3 text-slate-400"><span class="shrink-0">battery storage, national (approx.)</span><span class="text-right text-slate-200">${bessNational}</span></div>
           <div class="flex justify-between text-slate-400"><span>large BESS sites drawn on map (2026 status)</span><span class="tabular-nums text-slate-200">${statsNum(bessMapGw, 2)} GW</span></div>`;
         table.innerHTML = head + body + foot;
-        note.textContent = 'Source: Ember, Yearly Electricity Data (CC BY 4.0). Capacity = installed generating capacity at year end, gross generation in TWh; "avg" is the yearly average over ' + COUNTRY_STATS.avgFrom + '–' + y + '. Ember hydro generation excludes pumped-storage pumping. Biomass / other renewable capacity may be incomplete for some countries.';
+        note.textContent = 'Generation: Ember, Yearly Electricity Data (CC BY 4.0, via Our World in Data), gross TWh for ' + y + '; "avg" is the yearly average over ' + COUNTRY_STATS.avgFrom + '–' + y + ' (Albania and Iceland: latest year 2024). Capacity GW: Ember for the first ten countries, compiled from operator and agency figures (approximate) for the others. Ember hydro generation excludes pumped-storage pumping.';
       }
 
       const statsSelect = document.getElementById('stats-country');
@@ -2270,7 +2258,8 @@
       });
 
       bindCheckbox('layer-offshore', layers.offshore);
-      bindCheckbox('layer-bess-nuclear', layers.bessNuclear);
+      bindCheckbox('layer-bess', layers.bess);
+      bindCheckbox('layer-nuclear', layers.nuclear);
       bindCheckbox('layer-gas', layers.gas);
       bindCheckbox('layer-coal', layers.coal);
       bindCheckbox('layer-hydro', layers.hydro);
@@ -2357,7 +2346,7 @@
         btn.addEventListener('click', () => setYearIndex(btn.dataset.yearIdx));
       });
 
-      // Przełączniki krajów (Bałtyk i North Sea)
+      // Przełączniki krajów
       const COUNTRY_CHECKBOX_MAP = COUNTRY_META.map(([c]) => ['country-' + c.toLowerCase(), c]);
 
       function syncPolandChoroplethVisibility() {
@@ -2392,9 +2381,9 @@
       document.getElementById('countries-all-btn').addEventListener('click', () => setAllCountries(false));
       document.getElementById('countries-pl-btn').addEventListener('click', () => setAllCountries(true));
 
-      // Przycisk Bałtyk + North Sea i Reset view
+      // Przycisk All Europe i Reset view
       document.getElementById('europe-view-btn').addEventListener('click', () => {
-        map.setView([49.5, 12], 4, { animate: true });
+        map.fitBounds([[34, -23], [68, 34]], { animate: true });
       });
 
       document.getElementById('reset-view-btn').addEventListener('click', () => {
@@ -2411,7 +2400,7 @@
       });
 
       // Domyślny stan warstw: odznaczone checkboxy = warstwa zdjęta z mapy
-      [['layer-offshore', layers.offshore], ['layer-bess-nuclear', layers.bessNuclear], ['layer-gas', layers.gas], ['layer-coal', layers.coal], ['layer-hydro', layers.hydro], ['layer-solar', layers.solar], ['layer-hvdc', layers.hvdc], ['layer-pse', layers.pse]].forEach(([id, grp]) => {
+      [['layer-offshore', layers.offshore], ['layer-bess', layers.bess], ['layer-nuclear', layers.nuclear], ['layer-gas', layers.gas], ['layer-coal', layers.coal], ['layer-hydro', layers.hydro], ['layer-solar', layers.solar], ['layer-hvdc', layers.hvdc], ['layer-pse', layers.pse]].forEach(([id, grp]) => {
         if (!document.getElementById(id).checked && map.hasLayer(grp)) map.removeLayer(grp);
       });
       syncChoroplethMode();
@@ -2453,7 +2442,7 @@
         const focusId = q.get('focus');
         if (focusId) {
           const sources = [
-            [OFFSHORE_FARMS, 'offshore', 'layer-offshore'], [BESS_NUCLEAR_ITEMS, null, 'layer-bess-nuclear'],
+            [OFFSHORE_FARMS, 'offshore', 'layer-offshore'], [BESS_NUCLEAR_ITEMS.filter(x => x.type === 'bess'), 'bess', 'layer-bess'], [BESS_NUCLEAR_ITEMS.filter(x => x.type === 'nuclear'), 'nuclear', 'layer-nuclear'],
             [GAS_PLANTS, 'gas', 'layer-gas'], [COAL_PLANTS, 'coal', 'layer-coal'],
             [HYDRO_PLANTS, 'hydro', 'layer-hydro'], [(typeof SOLAR_PLANTS !== 'undefined' ? SOLAR_PLANTS : []), 'solar', 'layer-solar'], [HVDC_CORRIDORS, 'hvdc', 'layer-hvdc']
           ];
