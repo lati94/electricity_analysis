@@ -7,4 +7,4 @@ Map and dashboard of Europe's power system, 2025–2036: 36 countries (the Balti
 - `data.js`: hand-maintained data for the first ten countries.
 - `data_extra.js`: generated data for the other countries, solar plants, corrections and national statistics.
 
-National generation: Ember, Yearly Electricity Data (CC BY 4.0), via Our World in Data. Project data is compiled from public announcements and contains approximations; check each object's description before relying on it.
+National generation and capacity: Ember, Yearly Electricity Data (CC BY 4.0). Project data is compiled from public announcements and contains approximations; check each object's description before relying on it.
