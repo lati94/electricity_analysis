@@ -5,8 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Energy Analytics Dashboard | 37 European countries</title>
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
-<script src="data.js?v=eu37b"></script>
-<script src="data_extra.js?v=eu37b"></script>
+<script src="data.js?v=ev1"></script>
+<script src="data_extra.js?v=ev1"></script>
+<script src="ev_data.js?v=ev1"></script>
 <style>
   [hidden] { display: none !important; }
   /* One neutral scale + one colour per technology (defined in JS, identical on every chart). */
@@ -166,7 +167,7 @@
     <a class="btn" id="map-link" href="index.html">← Map</a>
     <div><h1>Energy analytics</h1><small>2025 baseline to 2036</small></div>
     <nav class="tabs" id="tabs" role="tablist" aria-label="Dashboard pages">
-    <button role="tab" data-tab="overview">Overview</button><button role="tab" data-tab="explorer">Explorer</button><button role="tab" data-tab="mix">Generation mix</button><button role="tab" data-tab="solar">Solar</button><button role="tab" data-tab="wind">Wind</button><button role="tab" data-tab="storage">Storage</button><button role="tab" data-tab="nuclear">Nuclear</button><button role="tab" data-tab="outlook">Generation outlook</button><button role="tab" data-tab="objects">All objects</button>
+    <button role="tab" data-tab="overview">Overview</button><button role="tab" data-tab="explorer">Explorer</button><button role="tab" data-tab="mix">Generation mix</button><button role="tab" data-tab="solar">Solar</button><button role="tab" data-tab="wind">Wind</button><button role="tab" data-tab="storage">Storage</button><button role="tab" data-tab="nuclear">Nuclear</button><button role="tab" data-tab="ev">Electric vehicles</button><button role="tab" data-tab="outlook">Generation outlook</button><button role="tab" data-tab="objects">All objects</button>
   </nav>
     <span class="spacer"></span>
     <button class="btn" id="reset-btn">Reset</button>
@@ -323,6 +324,19 @@
     <div class="card" style="margin-bottom:12px"><div class="card-h"><div><h3>Scheduled shutdowns to 2036</h3><div class="sub">Current licence limits and political phase-outs. Life extensions are being negotiated in several countries.</div></div></div><div class="tablewrap" style="max-height:none"><table class="mtbl" id="nu-close"></table></div></div>
   </section>
 
+  <section class="sec" data-tab="ev" id="sec-ev">
+    <div class="sec-head" style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap"><div><h2>Electric vehicles</h2><p id="ev-desc">Plug-in passenger cars on the road, a scenario to 2036 and the electricity they need.</p></div>
+      <span class="seg" id="seg-evpace" role="group" aria-label="Electric car uptake scenario"><button data-v="slow">Slower uptake</button><button data-v="trend" class="on">Trend</button><button data-v="fast">Faster</button></span></div>
+    <div class="kpis" id="ev-kpis" style="margin-bottom:12px"></div>
+    <div class="card" style="margin-bottom:12px"><div class="card-h"><div><h3>Electric car fleet, 2021 to 2036</h3><div class="sub">Million cars on the road. Solid bars are recorded figures (2021 to 2025); faded bars are this dashboard's scenario, not a forecast by any official body.</div></div></div><div id="c-evfleet" class="chart tall"></div></div>
+    <div class="grid g2" style="margin-bottom:12px">
+      <div class="card"><div class="card-h"><div><h3>Share of new cars that are electric</h3><div class="sub">Battery-electric share of new registrations: 2025 and 2026 to date.</div></div></div><div id="c-evshare" class="chart rows"></div></div>
+      <div class="card"><div class="card-h"><div><h3 id="ev-bycountry-title">Fleet by country</h3><div class="sub" id="ev-bycountry-sub"></div></div></div><div id="c-evcountry" class="chart rows"></div></div>
+    </div>
+    <div class="card" style="margin-bottom:12px"><div class="card-h"><div><h3>Country detail</h3><div class="sub">Targets are official or published figures and count different things; see the note. * marks an estimate.</div></div></div><div class="tablewrap" style="max-height:none"><table class="mtbl" id="ev-tbl"></table></div></div>
+    <p class="scope" style="margin-top:12px;max-width:110ch" id="ev-note"></p>
+  </section>
+
   <section class="sec" data-tab="outlook" id="sec-outlook">
     <div class="sec-head" style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap"><div><h2>Generation outlook</h2><p id="ol-desc"></p></div>
       <span class="seg" id="seg-olpace" role="group" aria-label="Wind and solar build pace" title="Pace of onshore wind and solar additions, which are scenario assumptions"><button data-v="0.7">Slower wind &amp; solar</button><button data-v="1" class="on">Trend</button><button data-v="1.3">Faster</button></span></div>
@@ -464,7 +478,7 @@ push(OFFSHORE_FARMS, 'offshore'); push(BESS_NUCLEAR_ITEMS); push(GAS_PLANTS, 'ga
 OBJ.forEach(o => { o.year = Math.max(Y0, Math.min(Y1, o.year)); });
 
 // ---------------------------------------------------------------- state & helpers
-const state = { countries: new Set(CODES), types: new Set(Object.keys(TYPES)), year: Y1, from: null, mode: 'cum', matrix: 'share', wt: 'off', pace: '1', st: 'bat', small: 'on', metric: 'gen', scale: 'abs', byc: 'gw', voiv: 'pv', pipe: 'year', solar: 'cap', bess: 'gw', q: '', sort: ['mw', -1] };
+const state = { countries: new Set(CODES), types: new Set(Object.keys(TYPES)), year: Y1, from: null, mode: 'cum', matrix: 'share', wt: 'off', pace: '1', evpace: 'trend', st: 'bat', small: 'on', metric: 'gen', scale: 'abs', byc: 'gw', voiv: 'pv', pipe: 'year', solar: 'cap', bess: 'gw', q: '', sort: ['mw', -1] };
 const $ = id => document.getElementById(id);
 const fmt = (v, d = 0) => v == null || isNaN(v) ? '–' : v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
 const gw = mw => mw / 1000;
@@ -1412,7 +1426,45 @@ function nuclear() {
   ['nu-new', 'nu-close'].forEach(id => { $(id).onclick = e => { const tr = e.target.closest('tr[data-id]'); if (tr) openObj(tr.dataset.id); }; });
 }
 
-const TAB_FILTERS = { nuclear: 'cy', overview: 'cety', explorer: 'cety', mix: 'ces', solar: 'cs', wind: 'cy', storage: 'cy', outlook: 'cy', objects: 'cety' };
+// ---------------------------------------------------------------- electric vehicles
+function ev() {
+  const cs = selCountries().filter(c => EV_DATA[c]), y = state.year, m = EV.model(state.evpace);
+  document.querySelectorAll('#seg-evpace button').forEach(b => b.classList.toggle('on', b.dataset.v === state.evpace));
+  const at = (c, yr) => m[c][yr] || { bev: 0, phev: 0, twh: 0 };
+  const sum = (yr, k) => cs.reduce((a, c) => a + (at(c, yr)[k] || 0), 0);
+  const cars = cs.reduce((a, c) => a + (EV_DATA[c].cars || 0), 0), reg = cs.reduce((a, c) => a + (EV_DATA[c].reg || 0), 0);
+  const wShare = k => { const l = cs.filter(c => EV_DATA[c][k] != null && EV_DATA[c].reg); const r = l.reduce((a, c) => a + EV_DATA[c].reg, 0); return r ? l.reduce((a, c) => a + EV_DATA[c][k] * EV_DATA[c].reg, 0) / r : null; };
+  const gen = domTotal(cs, 'gen'), mn = v => fmt(v / 1e6, v < 1e7 ? 2 : 1), fy = Math.max(y, 2026);
+  $('ev-kpis').innerHTML = [
+    ['Battery-electric cars, end 2025', mn(sum(2025, 'bev')), 'million', cars ? fmt(sum(2025, 'bev') / cars * 100, 1) + ' % of all cars' : ''],
+    ['Plug-in hybrids, end 2025', mn(sum(2025, 'phev')), 'million', 'partly run on electricity'],
+    ['Electric share of new cars, 2025', fmt(wShare('bevShare25'), 1), '%', reg ? fmt(reg / 1e6, 1) + ' million new cars a year' : ''],
+    ['Electric share of new cars, 2026', fmt(wShare('bevShare26'), 1), '%', 'year to date'],
+    ['Battery-electric cars in ' + fy, mn(sum(fy, 'bev')), 'million', 'scenario'],
+    ['Share of the car fleet in ' + fy, cars ? fmt(sum(fy, 'bev') / cars * 100, 0) : '–', '%', 'battery-electric, scenario'],
+    ['Electricity needed in ' + fy, fmt(sum(fy, 'twh')), 'TWh / yr', 'all plug-in cars'],
+    ['Compared with today\'s generation', gen ? fmt(sum(fy, 'twh') / gen * 100, 1) : '–', '%', 'of ' + fmt(gen) + ' TWh in ' + S.year]
+  ].map(([l, v, u, s]) => `<div class="kpi"><div class="l">${l}</div><div class="v">${v}${u ? `<small>${u}</small>` : ''}</div><div class="s">${s}</div></div>`).join('');
+  const years = []; for (let i = 2021; i <= Y1; i++) years.push(i);
+  const bar = (name, k, color) => ({ name, type: 'bar', stack: 'a', barMaxWidth: 34, data: years.map(i => ({ value: +(sum(i, k) / 1e6).toFixed(3), itemStyle: { color, opacity: i <= 2025 ? 1 : .5, borderColor: C.surface, borderWidth: 1.5 } })), itemStyle: { color } });
+  const series = [bar('Battery-electric', 'bev', C.bess), bar('Plug-in hybrid', 'phev', C.wind)];
+  series[1].markLine = { silent: true, symbol: 'none', lineStyle: { color: C.ink, type: 'dashed', width: 1 }, label: { formatter: String(fy), color: C.ink }, data: [{ xAxis: String(fy) }] };
+  set('c-evfleet', { tooltip: axTip({ valueFormatter: v => fmt(v, 2) + ' million' }), legend: legend(), grid: { left: 44, right: 12, top: 38, bottom: 26 }, xAxis: catAx(years.map(String)), yAxis: valAx(), series });
+  const order = cs.filter(c => EV_DATA[c].bevShare25 != null).sort((a, b) => EV_DATA[b].bevShare25 - EV_DATA[a].bevShare25);
+  set('c-evshare', { tooltip: axTip({ valueFormatter: v => v == null ? '–' : fmt(v, 1) + ' %' }), legend: legend(), grid: { left: 108, right: 30, top: 38, bottom: 24 }, xAxis: valAx(), yAxis: catAx(order.map(cname), { inverse: true }),
+    series: [['2025', 'bevShare25', .45], ['2026 to date', 'bevShare26', 1]].map(([n, k, op]) => ({ name: n, type: 'bar', barMaxWidth: 8, data: order.map(c => EV_DATA[c][k]), itemStyle: { color: C.bess, opacity: op } })) });
+  const by = cs.slice().sort((a, b) => at(b, fy).bev - at(a, fy).bev);
+  $('ev-bycountry-title').textContent = `Fleet by country, ${fy}`;
+  $('ev-bycountry-sub').textContent = 'Million battery-electric cars: recorded end of 2025 and added since in the scenario.';
+  set('c-evcountry', { tooltip: itemTip(p => by[p.dataIndex], p => `${p.seriesName}: <b>${fmt(p.value, 2)} million</b>`), legend: legend(), grid: { left: 108, right: 20, top: 38, bottom: 24 }, xAxis: valAx(), yAxis: catAx(by.map(cname), { inverse: true }),
+    series: [['End 2025', c => at(c, 2025).bev, 1], ['Added by ' + fy, c => Math.max(0, at(c, fy).bev - at(c, 2025).bev), .5]].map(([n, f, op]) => ({ name: n, type: 'bar', stack: 's', barMaxWidth: 14, data: by.map(c => +(f(c) / 1e6).toFixed(3)), itemStyle: { color: C.bess, opacity: op } })) });
+  const star = (c, k) => (EV_DATA[c].estimated || []).some(x => x.startsWith(k)) ? '*' : '';
+  const num = (v, s) => v == null ? '–' : fmt(v) + s, pct = (v, s) => v == null ? '–' : fmt(v, 1) + ' %' + s;
+  $('ev-tbl').innerHTML = `<thead><tr><th>Country</th>${['Electric cars 2025', 'Plug-in hybrids 2025', 'Share of fleet', 'New cars 2025', 'New cars 2026', 'Chargers', 'Scenario 2030', 'Target / published 2030'].map(t => `<th style="text-align:right">${t}</th>`).join('')}<th>What it counts</th></tr></thead><tbody>${by.map(c => { const d = EV_DATA[c]; return `<tr><td>${cname(c)}</td><td class="c">${num(d.bev['2025'], star(c, 'bev'))}</td><td class="c">${num(d.phev['2025'], star(c, 'phev'))}</td><td class="c">${d.cars && d.bev['2025'] != null ? fmt(d.bev['2025'] / d.cars * 100, 1) + ' %' : '–'}</td><td class="c">${pct(d.bevShare25, star(c, 'bevShare25'))}</td><td class="c">${pct(d.bevShare26, star(c, 'bevShare26'))}</td><td class="c">${num(d.chargers, star(c, 'chargers'))}</td><td class="c">${d.reg ? fmt(at(c, 2030).bev) : '–'}</td><td class="c">${num(d.target2030, star(c, 'target2030'))}</td><td style="white-space:normal;min-width:220px">${d.targetNote || ''}</td></tr>`; }).join('')}</tbody>`;
+  $('ev-note').innerHTML = 'Scenario method: new car sales stay at their 2025 level; the battery-electric share moves from its 2026 value along an S-curve to ' + Math.round(EV.PACE[state.evpace] * 100) + ' % of new cars in 2035; 3 % of the electric fleet retires each year; countries without sales figures are held flat. Electricity: ' + EV.MWH.bev + ' MWh a year per battery-electric car and ' + EV.MWH.phev + ' MWh per plug-in hybrid, including charging losses. Vans, trucks, buses and two-wheelers are not counted. Recorded figures come from web search summaries of ACEA, national registries and industry bodies, not checked against the source tables; many earlier years and most plug-in hybrid history are estimates, and gaps are interpolated.' + (selCountries().some(c => !EV_DATA[c]) ? ' No data yet for: ' + selCountries().filter(c => !EV_DATA[c]).map(cname).join(', ') + '.' : '');
+}
+
+const TAB_FILTERS = { ev: 'cy', nuclear: 'cy', overview: 'cety', explorer: 'cety', mix: 'ces', solar: 'cs', wind: 'cy', storage: 'cy', outlook: 'cy', objects: 'cety' };
 const TAB_INFO = {
   overview:  { name: 'Overview',        teaser: 'The big picture: how much new capacity is planned, where and when' },
   explorer:  { name: 'Explorer',        teaser: 'Drill from a country down to individual power plants and farms' },
@@ -1421,6 +1473,7 @@ const TAB_INFO = {
   wind:      { name: 'Wind',            teaser: 'Offshore wind pipeline, turbine suppliers and farm sizes' },
   storage:   { name: 'Storage',         teaser: 'Batteries and pumped hydro that balance the grid' },
   nuclear:   { name: 'Nuclear',         teaser: 'Reactors running, being built, planned and shutting down' },
+  ev:        { name: 'Electric vehicles', teaser: 'Electric cars on the road, where the market is heading and the power they need' },
   outlook:   { name: 'Generation outlook', teaser: 'How much real generation is added and closed each year, not just capacity' },
   objects:   { name: 'All objects',     teaser: 'The full searchable list behind every chart' }
 };
@@ -1482,6 +1535,11 @@ function insights(t) {
     L.push(`${names} ${cs.length === 1 && !allC() ? 'runs' : 'run'} ${b(fmt(start, 1) + ' GW')} of nuclear today, which produced ${b(fmt(nu) + ' TWh')}${gen ? ' (' + fmt(nu / gen * 100, 0) + ' % of generation)' : ''} in ${S.year}.`);
     L.push(`By ${Y1}: ${b(fmt(gw(d.closures.reduce((s, k) => s + k.mw, 0)), 1) + ' GW')} is scheduled to shut, and ${b(fmt(gw(z.con), 1) + ' GW')} under construction plus ${b(fmt(gw(z.plan), 1) + ' GW')} planned would be added, giving ${b(fmt(end, 1) + ' GW')}.`);
     L.push('Treat the planned part with caution: new reactors in Europe have often arrived years later than announced.');
+  } else if (t === 'ev') {
+    const m = EV.model(state.evpace), l = cs.filter(c => EV_DATA[c]), tot = (y, k) => l.reduce((a, c) => a + ((m[c][y] || {})[k] || 0), 0);
+    const fy = Math.max(state.year, 2026);
+    L.push(`${names} had ${b(fmt(tot(2025, 'bev') / 1e6, 2) + ' million')} battery-electric cars at the end of 2025.`);
+    L.push(`In the ${state.evpace === 'trend' ? 'trend' : state.evpace === 'slow' ? 'slower' : 'faster'} scenario that becomes ${b(fmt(tot(fy, 'bev') / 1e6, 1) + ' million')} by ${fy}, needing about ${b(fmt(tot(fy, 'twh')) + ' TWh')} of electricity a year${gen ? ', ' + fmt(tot(fy, 'twh') / gen * 100, 0) + ' % of what is generated today' : ''}.`);
   } else if (t === 'solar') {
     const cap = agg(cs, ['solar'], 'cap'), g = agg(cs, ['solar'], 'gen'), a = agg(cs, ['solar'], 'avg');
     L.push(`Solar produced ${b(fmt(g, 1) + ' TWh')} in ${S.year} (${b(gen ? fmt(g / gen * 100, 1) + ' %' : '–')} of generation) from ${b(fmt(cap, 1) + ' GW')} installed. That is ${b((g / a - 1 >= 0 ? '+' : '') + fmt((g / a - 1) * 100, 0) + ' %')} against the ${S.avgFrom}–${S.year} average.`);
@@ -1567,6 +1625,7 @@ const TAB_RENDER = {
   wind: () => wind(),
   storage: () => storage(),
   nuclear: () => nuclear(),
+  ev: () => ev(),
   outlook: () => outlook(),
   objects: () => table()
 };
@@ -1597,6 +1656,7 @@ function init() {
   const md = q.get('mode'); if (md === 'new' || md === 'cum') state.mode = md;
   $('ember-note').textContent = `National statistics (Ember), ${S.year}; averages ${S.avgFrom}–${S.year}. Capacity factor = generation ÷ (capacity × 8,760 h).`;
   buildFilters();
+  segBind('seg-evpace', 'evpace');
   document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
   document.addEventListener('keydown', e => {
     if (/INPUT|TEXTAREA|SELECT/.test((e.target.tagName || ''))) return;

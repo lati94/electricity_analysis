@@ -666,8 +666,9 @@
     </div>
   </footer>
 
-  <script src="data.js?v=eu37b"></script>
-<script src="data_extra.js?v=eu37b"></script>
+  <script src="data.js?v=ev1"></script>
+<script src="data_extra.js?v=ev1"></script>
+  <script src="ev_data.js?v=ev1"></script>
   <script>
     (function () {
       'use strict';
@@ -2112,6 +2113,16 @@
 
       if (typeof BESS_NATIONAL_EXTRA !== 'undefined') Object.assign(BESS_NATIONAL, BESS_NATIONAL_EXTRA);
 
+      // Electric passenger cars (ev_data.js): statistics only, nothing is drawn on the map
+      function evRows(codes) {
+        const l = codes.filter(c => typeof EV_DATA !== 'undefined' && EV_DATA[c]);
+        if (!l.length) return '';
+        const sum = k => l.reduce((a, c) => a + ((EV_DATA[c][k] || {})['2025'] || 0), 0);
+        const share = k => { const w = l.filter(c => EV_DATA[c][k] != null && EV_DATA[c].reg); const r = w.reduce((a, c) => a + EV_DATA[c].reg, 0); return r ? (w.reduce((a, c) => a + EV_DATA[c][k] * EV_DATA[c].reg, 0) / r).toFixed(1) + ' %' : 'n/a'; };
+        const row = (t, v) => `<div class="flex justify-between gap-3 text-slate-400"><span>${t}</span><span class="tabular-nums text-slate-200">${v}</span></div>`;
+        return '<div class="mt-1.5">' + row('battery-electric cars, end 2025', formatNumber(sum('bev'))) + row('plug-in hybrid cars, end 2025', formatNumber(sum('phev'))) + row('electric share of new cars, 2025', share('bevShare25')) + row('electric share of new cars, 2026 to date', share('bevShare26')) + '</div>';
+      }
+
       function renderCountryStats() {
         const sel = document.getElementById('stats-country');
         const table = document.getElementById('stats-table');
@@ -2157,7 +2168,7 @@
           <div class="mt-1.5 flex justify-between text-slate-400"><span>of which offshore wind (map layer, 2026 status)</span><span class="tabular-nums text-slate-200">${statsNum(offshoreGw, 2)} GW</span></div>
           <div class="flex justify-between text-slate-400"><span>net imports ${y} (TWh)</span><span class="tabular-nums text-slate-200">${statsNum(rows.imports.gen, 1)}</span></div>
           <div class="mt-1.5 flex justify-between gap-3 text-slate-400"><span class="shrink-0">battery storage, national (approx.)</span><span class="text-right text-slate-200">${bessNational}</span></div>
-          <div class="flex justify-between text-slate-400"><span>large BESS sites drawn on map (2026 status)</span><span class="tabular-nums text-slate-200">${statsNum(bessMapGw, 2)} GW</span></div>`;
+          <div class="flex justify-between text-slate-400"><span>large BESS sites drawn on map (2026 status)</span><span class="tabular-nums text-slate-200">${statsNum(bessMapGw, 2)} GW</span></div>${evRows(codes)}`;
         table.innerHTML = head + body + foot;
         note.textContent = 'Source: Ember, Yearly Electricity Data (CC BY 4.0). Capacity = installed generating capacity at year end, gross generation in TWh for ' + y + '; "avg" is the yearly average over ' + COUNTRY_STATS.avgFrom + '–' + y + '. Ember publishes no capacity for Iceland, Albania (hydro, solar) or Kosovo (hydro, wind, solar), so those are estimates. Ember hydro generation excludes pumped-storage pumping.';
       }
