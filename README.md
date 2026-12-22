@@ -20,3 +20,5 @@ A separate project with its own map and dashboard: battery-electric and plug-in 
 - `asia/model.js`: the electric car scenario after 2025 (this project's assumptions, not a forecast).
 - `asia/stats.js`: generation by source from Our World in Data (CC BY 4.0).
 - `asia/geo.js`: simplified Natural Earth borders (public domain).
+- `asia/plants.js`: large solar, wind and nuclear sites (optional map layers, approximate).
+- `asia/makers.js`: electric car maker and battery storage supplier rankings (dashboard "Producers" tab).

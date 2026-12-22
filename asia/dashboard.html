@@ -92,7 +92,8 @@
 </main>
 <aside id="drawer" hidden aria-label="Details"></aside>
 
-<script src="data.js?v=1"></script>
+<script src="data.js?v=2"></script>
+<script src="makers.js?v=2"></script>
 <script src="stats.js?v=1"></script>
 <script src="model.js?v=1"></script>
 <script>
@@ -149,6 +150,13 @@
     const list = sites(), years = []; for (let y = 2023; y <= 2029; y++) years.push(y);
     draw(id, { tooltip: axTip(v => fmt(v, 1) + ' GWh'), legend: legend(), grid: { left: 44, right: 12, top: 40, bottom: 26 }, xAxis: catAx(years.map(String)), yAxis: valAx(),
       series: Object.keys(STATUS).map(k => bar(STATUS[k], years.map(y => +(sum(list.filter(s => s.status === k && s.year === y), s => s.mwh) / 1000).toFixed(2)), C[k])) });
+  }
+
+  function supplierChart(id) {
+    const sup = {}; sites().filter(s => s.sup).forEach(s => { sup[s.sup] = (sup[s.sup] || 0) + s.mwh / 1000; });
+    const sn = Object.keys(sup).sort((a, b) => sup[b] - sup[a]), el = $(id);
+    if (sn.length) { el.style.height = sn.length * 25 + 40 + 'px'; draw(id, { tooltip: axTip(v => fmt(v, 1) + ' GWh'), grid: { left: 215, right: 46, top: 6, bottom: 24 }, xAxis: valAx(), yAxis: catAx(sn, { inverse: true }), series: [bar('Supplier', sn.map(n => +sup[n].toFixed(2)), C.op, Object.assign({ barMaxWidth: 14 }, endLabel(p => fmt(p.value, 1))))] }); }
+    else el.innerHTML = '<p class="sub">No supplier named for this selection.</p>';
   }
 
   // ---------------------------------------------------------------- pages
@@ -226,6 +234,34 @@
       table('t', ['Economy', 'New cars a year', 'BEV 2025', 'PHEV 2025', 'BEV latest', 'Latest period', '2035 assumption'], l, c => [cname(c), short(EV[c].reg) + star(c, 'reg'), fmt(EV[c].share25, 1) + ' %' + star(c, 'share25'), EV[c].phShare == null ? '–' : fmt(EV[c].phShare, 1) + ' %' + star(c, 'phShare'), EV[c].share26 == null ? '–' : fmt(EV[c].share26, 1) + ' %' + star(c, 'share26'), EV[c].asOf26 || '–', EV[c].s35 == null ? '–' : EV[c].s35 + ' %'], 'c', [1, 2, 3, 4, 6]);
     } },
 
+    producers: { name: 'Producers', take() {
+      const tot = c => c.bev + (c.phev || 0);
+      return [`<b>BYD</b> was the largest maker of plug-in cars in 2025 with about ${fmt(tot(CAR_GLOBAL[0]) / 1e6, 1)} million, ahead of Geely (${fmt(tot(CAR_GLOBAL[1]) / 1e6, 1)} million) and Tesla (${fmt(tot(CAR_GLOBAL[2]) / 1e6, 1)} million, battery-electric only).`,
+        'In battery storage, <b>Tesla and Sungrow</b> lead integrators worldwide, <b>CRRC</b> leads in Asia-Pacific and <b>CATL</b> leads in cells.', 'Rankings are world or national figures and do not follow the country filter, except for the last two cards.'];
+    }, render() {
+      const list = (r, extra) => `<div class="card"><h3>${r.title}</h3><div class="sub">${r.note}</div><div class="tablewrap"><table><thead><tr><th>#</th><th>Company</th><th>Based in</th>${extra ? '<th>Volume</th>' : ''}</tr></thead><tbody>${r.rows.map((x, i) => `<tr><td>${i + 1}</td><td>${x[0]}</td><td>${x[1]}</td>${extra ? `<td>${x[2]}</td>` : ''}</tr>`).join('')}</tbody></table></div></div>`;
+      const nat = CAR_NATIONAL.filter(n => state.on.has(n.c));
+      $('content').innerHTML = `<div class="grid">${card('Electric car makers, world, 2025', 'Million plug-in cars sold. Volkswagen: only a battery-electric figure was found.', 'c-mg', 260)}${card('Electric car makers in China, 2025', 'New-energy cars sold at retail (CPCA), thousand. Ranks without a bar have no unit figure in the sources found.', 'c-mc', 260)}</div>` +
+        `<div class="card"><h3>China top 10</h3><div class="sub">New-energy car retail sales, 2025.</div><div class="tablewrap"><table><thead><tr><th>#</th><th>Maker</th><th class="num">Cars</th><th class="num">Change</th><th class="num">Share</th></tr></thead><tbody>${CAR_CHINA.map(m => `<tr><td>${m.rank}</td><td>${m.name}</td><td class="num">${m.units ? fmt(m.units) : '–'}</td><td class="num">${m.yoy == null ? '–' : (m.yoy > 0 ? '+' : '') + fmt(m.yoy, 1) + ' %'}</td><td class="num">${m.share ? fmt(m.share, 1) + ' %' : '–'}</td></tr>`).join('')}</tbody></table></div></div>` +
+        `<div class="card"><h3>Leading electric car brands by market, 2025</h3><div class="sub">Each row says what is counted. Only markets where a ranking was found.</div><div class="tablewrap"><table><thead><tr><th>Market</th><th>1st</th><th>2nd</th><th>3rd</th><th>Counts</th></tr></thead><tbody>${nat.map(n => `<tr><td>${cname(n.c)}</td>${[0, 1, 2].map(i => { const b = n.brands[i]; return `<td>${b ? b[0] + (b[1] ? `<br><span class="flabel">${fmt(b[1])}${n.total ? ' · ' + fmt(b[1] / n.total * 100) + ' %' : ''}</span>` : '') : '–'}</td>`; }).join('')}<td>${n.what}</td></tr>`).join('') || '<tr><td colspan="5">No ranking for this selection.</td></tr>'}</tbody></table></div></div>` +
+        `<div class="grid">${list(BESS_RANK.global)}${list(BESS_RANK.apac)}</div><div class="grid">${list(BESS_RANK.cells, true)}${card('Global integrator share, 2024', 'Latest year with published shares for the leaders (Wood Mackenzie).', 'c-s24', 180)}</div>` +
+        `<div class="grid">${card('Suppliers on the mapped battery sites', 'GWh by supplier or integrator named, for the selected economies. A sample, not market share.', 'c-sup')}<div class="card"><h3>Who supplies where</h3><div class="sub">GWh of mapped sites with a named supplier.</div><div class="tablewrap"><table id="st-sup"></table></div></div></div>`;
+      const g = CAR_GLOBAL.map(x => x.name.replace(' (BEV only found)', ''));
+      const small = { barMaxWidth: 16 };
+      draw('c-mg', { tooltip: axTip(v => v == null ? 'not found' : fmt(v, 2) + ' million'), legend: legend(), grid: { left: 120, right: 46, top: 34, bottom: 24 }, xAxis: valAx(), yAxis: catAx(g, { inverse: true }),
+        series: [bar('Battery-electric', CAR_GLOBAL.map(x => +(x.bev / 1e6).toFixed(2)), C.bev, small), bar('Plug-in hybrid', CAR_GLOBAL.map(x => x.phev == null ? null : +(x.phev / 1e6).toFixed(2)), C.phev, small)] });
+      const cn = CAR_CHINA.filter(m => m.units);
+      draw('c-mc', { tooltip: axTip(v => fmt(v) + ' thousand'), grid: { left: 96, right: 56, top: 6, bottom: 24 }, xAxis: valAx(), yAxis: catAx(cn.map(m => m.name), { inverse: true }),
+        series: [bar('Cars', cn.map(m => Math.round(m.units / 1000)), C.bev, Object.assign({}, small, endLabel(p => fmt(p.value))))] });
+      draw('c-s24', { tooltip: axTip(v => v + ' %'), grid: { left: 70, right: 46, top: 6, bottom: 24 }, xAxis: valAx({ axisLabel: { color: ink2, formatter: '{value} %' } }), yAxis: catAx(SHARE_2024.map(x => x[0]), { inverse: true }),
+        series: [bar('Share', SHARE_2024.map(x => x[1]), C.op, Object.assign({}, small, endLabel(p => p.value + ' %')))] });
+      supplierChart('c-sup');
+      const named = sites().filter(x => x.sup), cols = [...new Set(named.map(x => x.c))], sup = [...new Set(named.map(x => x.sup))];
+      const gwh = (a, c) => sum(named.filter(x => x.sup === a && (!c || x.c === c)), x => x.mwh) / 1000;
+      sup.sort((a, b) => gwh(b) - gwh(a));
+      $('st-sup').innerHTML = named.length ? `<thead><tr><th>Supplier</th>${cols.map(c => `<th class="num">${c}</th>`).join('')}<th class="num">Total</th></tr></thead><tbody>${sup.map(a => `<tr><td>${a}</td>${cols.map(c => `<td class="num">${gwh(a, c) ? fmt(gwh(a, c), 1) : ''}</td>`).join('')}<td class="num">${fmt(gwh(a), 1)}</td></tr>`).join('')}</tbody>` : '<tbody><tr><td>No supplier named for this selection.</td></tr></tbody>';
+    } },
+
     charging: { name: 'Charging & targets', take() {
       const l = cs().filter(c => EV[c].chargers && row(c, Y0).bev != null), r = c => (row(c, Y0).bev + (row(c, Y0).phev || 0)) / EV[c].chargers;
       if (!l.length) return ['No charger counts for this selection.'];
@@ -258,10 +294,7 @@
       const order = cs().filter(c => by(c) > 0).sort((a, b) => by(b) - by(a));
       hbar('c-st', order, Object.keys(STATUS).map(k => bar(STATUS[k], order.map(c => +by(c, k).toFixed(2)), C[k], { barMaxWidth: 14 })), v => fmt(v, 1) + ' GWh');
       siteYearChart('c-sy');
-      const sup = {}; sites().filter(s => s.sup).forEach(s => { sup[s.sup] = (sup[s.sup] || 0) + s.mwh / 1000; });
-      const sn = Object.keys(sup).sort((a, b) => sup[b] - sup[a]), el = $('c-sup');
-      if (sn.length) { el.style.height = sn.length * 25 + 40 + 'px'; draw('c-sup', { tooltip: axTip(v => fmt(v, 1) + ' GWh'), grid: { left: 215, right: 46, top: 6, bottom: 24 }, xAxis: valAx(), yAxis: catAx(sn, { inverse: true }), series: [bar('Supplier', sn.map(n => +sup[n].toFixed(2)), C.op, Object.assign({ barMaxWidth: 14 }, endLabel(p => fmt(p.value, 1))))] }); }
-      else el.innerHTML = '<p class="sub">No supplier named for this selection.</p>';
+      supplierChart('c-sup');
       table('t', ['Economy', 'GW', 'GWh', 'As of', 'Target', 'What it covers'], cs().filter(c => BESS_NATIONAL[c]), c => { const n = BESS_NATIONAL[c], e = n.est ? '*' : ''; return [cname(c), n.gw == null ? '–' : fmt(n.gw, 2) + e, n.gwh == null ? '–' : fmt(n.gwh, 1) + e, n.asOf || '–', n.target || '–', n.note]; }, 'c', [1, 2]);
     } },
 

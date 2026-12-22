@@ -39,6 +39,12 @@
   .chips button.on { color: #e0f2fe; }
   .chips button.reg { border: 0; background: none; padding-left: 0; font-weight: 600; color: #cbd5e1; }
   label.check { display: flex; align-items: center; gap: 7px; padding: 2px 0; cursor: pointer; }
+  .custom-div-icon { background: transparent; border: none; }
+  .marker-badge { box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 9999px; cursor: pointer; }
+  .marker-badge:hover { filter: brightness(1.18); }
+  .ic { display: inline-flex; width: 18px; height: 18px; flex: none; }
+  @keyframes nuclearPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(245,158,11,.55), 0 0 14px rgba(245,158,11,.65); } 50% { box-shadow: 0 0 0 7px rgba(245,158,11,0), 0 0 20px rgba(245,158,11,.85); } }
+  #map .nuclear-pulse { animation: nuclearPulse 2.4s infinite ease-in-out; }
   .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex: none; }
   table { width: 100%; border-collapse: collapse; font-size: 11px; font-variant-numeric: tabular-nums; }
   td, th { padding: 2px 0; border-bottom: 1px solid rgba(71,85,105,.35); text-align: right; font-weight: 500; }
@@ -89,13 +95,15 @@
       <select id="metric" aria-label="Country colour metric"></select>
     </div>
     <div class="box">
-      <h2>Battery storage sites</h2>
-      <label class="check"><input type="checkbox" data-st="op" checked /><span class="dot" style="background:#10b981"></span>Operating</label>
-      <label class="check"><input type="checkbox" data-st="con" checked /><span class="dot" style="background:#f59e0b"></span>Under construction</label>
-      <label class="check"><input type="checkbox" data-st="plan" checked /><span class="dot" style="background:#a78bfa"></span>Planned</label>
+      <h2>Map layers</h2>
+      <div id="layers"></div>
+      <h2 style="margin-top:8px">Status</h2>
+      <label class="check"><input type="checkbox" data-st="op" checked />Operating (solid ring)</label>
+      <label class="check"><input type="checkbox" data-st="con" checked />Under construction (dashed ring)</label>
+      <label class="check"><input type="checkbox" data-st="plan" checked />Planned (dashed, faded)</label>
       <label class="check"><input type="checkbox" id="labels" checked />Country names and values</label>
       <label class="check"><input type="checkbox" id="tiles" checked />Street basemap (OpenStreetMap)</label>
-      <p class="tiny" style="margin:4px 0 0">Circle area shows energy (MWh). Large and notable sites only; locations are approximate.</p>
+      <p class="tiny" style="margin:4px 0 0">Bigger badge means a bigger site. Selected large sites only; locations are approximate.</p>
     </div>
     <div class="box">
       <div class="row" style="margin-bottom:2px"><h2 style="margin:0">Countries</h2><span><button id="all">All</button> <button id="no-cn">Without China</button></span></div>
@@ -113,18 +121,32 @@
 <div id="legend" class="panel"></div>
 <aside id="details" class="panel" hidden></aside>
 
-<script src="data.js?v=1"></script>
+<script src="data.js?v=2"></script>
+<script src="plants.js?v=2"></script>
 <script src="stats.js?v=1"></script>
 <script src="geo.js?v=1"></script>
 <script src="model.js?v=1"></script>
 <script>
 (function () {
   const $ = id => document.getElementById(id);
-  const state = { year: 2026, mode: 'cum', pace: 'trend', metric: 'share', on: new Set(CODES), status: new Set(['op', 'con', 'plan']), labels: true };
+  const state = { layers: new Set(['bess']), year: 2026, mode: 'cum', pace: 'trend', metric: 'share', on: new Set(CODES), status: new Set(['op', 'con', 'plan']), labels: true };
   const SCOL = { op: '#10b981', con: '#f59e0b', plan: '#a78bfa' };
   const BLUE = ['#10233f', '#154a85', '#1c6fc4', '#3b93e8', '#7fbcf5', '#c4e1fb'];
   const AQUA = ['#0b2f2c', '#0d5248', '#0f7a68', '#14a58a', '#4fd0b3', '#b4f0e0'];
   const rows = c => EVModel(state.pace)[c][state.year];
+  const TYPES = {
+    bess: { label: 'Battery storage (BESS)', from: '#10b981', to: '#059669', ring: '#a7f3d0', glow: '16,185,129', ink: '#fff', width: 2.4, svg: '<path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>' },
+    solar: { label: 'Solar parks', from: '#facc15', to: '#ca8a04', ring: '#fef08a', glow: '250,204,21', ink: '#fff', width: 2.1, svg: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>' },
+    wind: { label: 'Wind farms', from: '#0ea5e9', to: '#0369a1', ring: '#bae6fd', glow: '56,189,248', ink: '#fff', width: 2.1, svg: '<path d="M12 10v12M9 22h6M12 9.5V2M12 9.5l6.5 3.8M12 9.5l-6.5 3.8"/><circle cx="12" cy="9.5" r="1.4"/>' },
+    nuclear: { label: 'Nuclear plants', from: '#f59e0b', to: '#d97706', ring: '#fef3c7', glow: '245,158,11', ink: '#0f172a', width: 2.1, svg: '<circle cx="12" cy="12" r="2.2" fill="#0f172a"/><ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(30 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(-30 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(90 12 12)"/>' }
+  };
+  function badge(type, size, status) {
+    const t = TYPES[type], icon = Math.round(size * .58), ring = size < 18 ? 1.5 : 2;
+    return `<div class="marker-badge${type === 'nuclear' && status === 'op' ? ' nuclear-pulse' : ''}" style="width:${size}px;height:${size}px;background:linear-gradient(135deg,${t.from},${t.to});border:${ring}px ${status === 'op' ? 'solid' : 'dashed'} ${status === 'op' ? t.ring : '#fff'};box-shadow:0 0 11px rgba(${t.glow},${status === 'op' ? .65 : .3});opacity:${status === 'plan' ? .6 : status === 'con' ? .82 : 1}"><svg width="${icon}" height="${icon}" viewBox="0 0 24 24" fill="none" stroke="${t.ink}" stroke-width="${t.width}" stroke-linecap="round" stroke-linejoin="round">${t.svg}</svg></div>`;
+  }
+  // badges shrink when zoomed out so that dense areas stay readable
+  const badgeSize = (type, x) => { const base = type === 'bess' ? (x.mwh >= 3000 ? 28 : x.mwh >= 1000 ? 25 : 22) : type === 'nuclear' ? (x.mw >= 5000 ? 30 : 26) : (x.mw >= 3000 ? 28 : x.mw >= 800 ? 25 : 22); return Math.round(base * Math.min(1, .62 + (map.getZoom() - 3) * .14)); };
+  const plants = c => PLANTS.filter(p => p.c === c && state.status.has(p.status) && siteIn(p, state.year, state.mode));
   const sites = c => BESS_SITES.filter(s => s.c === c && state.status.has(s.status) && siteIn(s, state.year, state.mode));
 
   const METRICS = {
@@ -179,17 +201,22 @@
 
   function drawSites() {
     siteLayer.clearLayers();
-    CODES.filter(c => state.on.has(c)).flatMap(sites).sort((a, b) => (b.mwh || 0) - (a.mwh || 0)).forEach(s => {
-      L.circleMarker([s.lat, s.lon], { radius: 4 + Math.sqrt(s.mwh || 200) / 9, color: '#0b111e', weight: 2, fillColor: SCOL[s.status], fillOpacity: .9 })
-        .bindTooltip(`<b>${s.name}</b><br>${s.mw ? fmt(s.mw) + ' MW · ' : ''}${fmt(s.mwh)} MWh<br>${STATUS[s.status]} · ${s.year}`, { className: 'tt' })
-        .on('click', () => openSite(s)).addTo(siteLayer);
-    });
+    const marker = (type, x, tip, open) => {
+      const size = badgeSize(type, x);
+      L.marker([x.lat, x.lon], { icon: L.divIcon({ className: 'custom-div-icon', iconSize: [size, size], iconAnchor: [size / 2, size / 2], html: badge(type, size, x.status) }), zIndexOffset: type === 'nuclear' ? 500 : type === 'bess' ? 200 : 0, title: x.name })
+        .bindTooltip(tip, { className: 'tt', direction: 'top', offset: [0, -size / 2] }).on('click', open).addTo(siteLayer);
+    };
+    const on = CODES.filter(c => state.on.has(c));
+    ['solar', 'wind', 'nuclear'].filter(t => state.layers.has(t)).forEach(t => on.flatMap(plants).filter(p => p.type === t).forEach(p =>
+      marker(t, p, `<b>${p.name}</b><br>${fmt(p.mw)} MW<br>${STATUS[p.status]} · ${p.year}`, () => openPlant(p))));
+    if (state.layers.has('bess')) on.flatMap(sites).sort((a, b) => (b.mwh || 0) - (a.mwh || 0)).forEach(s =>
+      marker('bess', s, `<b>${s.name}</b><br>${s.mw ? fmt(s.mw) + ' MW · ' : ''}${fmt(s.mwh)} MWh<br>${STATUS[s.status]} · ${s.year}`, () => openSite(s)));
   }
 
   function legend() {
     const m = METRICS[state.metric], f = v => m.count ? short(v) : fmt(v, v < 1 && v > 0 ? 1 : 0);
     let h = state.metric === 'none' ? '' : `<b>${m.label}</b><br>` + m.ramp.map((col, i) => `<i style="background:${col}"></i>${i === 0 ? 'under ' + f(m.bins[0]) : i === m.bins.length ? f(m.bins[i - 1]) + ' and more' : f(m.bins[i - 1]) + ' – ' + f(m.bins[i])}${m.unit || ''}<br>`).join('') + '<i style="background:#1e293b;border:1px solid #475569"></i>no data<br>';
-    h += '<div style="margin-top:5px">' + Object.keys(STATUS).map(k => `<span class="dot" style="background:${SCOL[k]}"></span> ${STATUS[k]}`).join('<br>') + '</div>';
+    h += '<div style="margin-top:6px">' + Object.keys(TYPES).filter(t => state.layers.has(t)).map(t => `<div style="display:flex;gap:6px;align-items:center;margin-top:3px"><span class="ic">${badge(t, 18, 'op')}</span>${TYPES[t].label}</div>`).join('') + '</div>';
     $('legend').innerHTML = h;
   }
 
@@ -229,6 +256,11 @@
       spec([['Power', s.mw ? fmt(s.mw) + ' MW' : 'not published'], ['Energy', fmt(s.mwh) + ' MWh'], ['Duration', s.mw ? fmt(s.mwh / s.mw, 1) + ' h' : null], ['Status', STATUS[s.status]], [s.status === 'op' ? 'Commissioned' : 'Expected', s.year], ['Developer / owner', s.dev], ['Supplier', s.sup]]) +
       `<p class="muted">${s.note}</p>`);
   }
+  function openPlant(p) {
+    panel(`<div class="eyebrow" style="color:${TYPES[p.type].from}">${TYPES[p.type].label} · ${cname(p.c)}</div><h3>${p.name}</h3>` +
+      spec([['Capacity', fmt(p.mw) + ' MW'], ['Status', STATUS[p.status]], [p.status === 'op' ? 'Operating since (approx.)' : 'Expected', p.year]]) +
+      `<p class="muted">${p.note}</p><p class="tiny">Capacity and location are approximate.</p>`);
+  }
   function openCountry(c) {
     const d = EV[c], r = rows(c), n = BESS_NATIONAL[c], list = BESS_SITES.filter(s => s.c === c).sort((a, b) => b.mwh - a.mwh), tw = TWO_WHEELERS[c];
     panel(`<div class="eyebrow">${regionOf(c)}</div><h3>${cname(c)}</h3>` +
@@ -254,6 +286,8 @@
 
   $('metric').innerHTML = Object.entries(METRICS).map(([k, m]) => `<option value="${k}">${m.label}</option>`).join('');
   $('metric').onchange = e => { state.metric = e.target.value; render(); };
+  $('layers').innerHTML = Object.entries(TYPES).map(([k, t]) => `<label class="check"><input type="checkbox" data-layer="${k}" ${state.layers.has(k) ? 'checked' : ''} /><span class="ic">${badge(k, 18, 'op')}</span>${t.label}</label>`).join('');
+  document.querySelectorAll('[data-layer]').forEach(el => el.onchange = () => { el.checked ? state.layers.add(el.dataset.layer) : state.layers.delete(el.dataset.layer); drawSites(); legend(); });
   $('stats-country').innerHTML = CODES.map(c => `<option value="${c}">${cname(c)}</option>`).join('');
   $('stats-country').onchange = statsPanel;
   $('year').oninput = e => { state.year = +e.target.value; render(); };
@@ -277,13 +311,15 @@
   $('all').onclick = () => { state.on = new Set(CODES); render(); };
   $('no-cn').onclick = () => { state.on = new Set(CODES.filter(c => c !== 'CN')); render(); };
   $('collapse').onclick = () => $('left').classList.toggle('closed');
-  map.on('zoomend', drawLabels);
+  map.on('zoomend', () => { drawLabels(); drawSites(); });
 
   const q = new URLSearchParams(location.search);
   const y = +q.get('year'); if (y >= FIRST && y <= LAST) { state.year = y; $('year').value = y; }
   const cc = (q.get('country') || '').split(',').filter(x => COUNTRIES[x]); if (cc.length) state.on = new Set(cc);
   $('stats-country').value = cc[0] || 'CN';
   render();
+  (q.get('layers') || '').split(',').filter(x => TYPES[x]).forEach(x => { state.layers.add(x); const el = document.querySelector(`[data-layer="${x}"]`); el.checked = true; });
+  drawSites(); legend();
   if (cc.length === 1) map.setView(COUNTRIES[cc[0]][1], 5);
   const site = BESS_SITES.find(s => s.id === q.get('site')); if (site) { map.setView([site.lat, site.lon], 7); openSite(site); }
 })();
