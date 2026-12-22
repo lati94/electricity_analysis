@@ -1,3 +1,13 @@
+// Regions used by the country filters on the map and the dashboard.
+const COUNTRY_REGIONS = [
+  ['Western Europe', ['UK', 'IE', 'FR', 'BE', 'NL', 'LU']],
+  ['Central Europe', ['DE', 'PL', 'CZ', 'SK', 'AT', 'CH', 'HU', 'SI']],
+  ['Nordics & Baltics', ['NO', 'SE', 'FI', 'DK', 'IS', 'BALT']],
+  ['Southern Europe', ['ES', 'PT', 'IT', 'MT']],
+  ['Balkans', ['HR', 'BA', 'RS', 'ME', 'XK', 'MK', 'AL', 'RO', 'BG', 'GR']],
+  ['Turkey, Cyprus & Moldova', ['TR', 'CY', 'MD']]
+];
+
 /* Shared dataset for the Electricity Map (index.html) and the Analytics Dashboard (dashboard.html).
    Sources: Wikipedia plant lists, operator announcements, Ember (CC BY 4.0) – see the source notes in each app. */
 const VOIVODESHIPS_DATA = {

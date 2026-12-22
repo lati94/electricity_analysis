@@ -1,6 +1,6 @@
 # electricity_analysis
 
-Map and dashboard of Europe's power system, 2025–2036: 36 countries (the Baltics count as one; Russia, Ukraine, Belarus and Turkey are not included).
+Map and dashboard of Europe's power system, 2025–2036: 37 countries (the Baltics count as one; Russia, Ukraine and Belarus are not included).
 
 - `index.html`: Leaflet map of offshore wind, batteries, nuclear, gas, coal, hydro, large solar and interconnectors.
 - `dashboard.html`: ECharts analytics, including a Nuclear tab and a generation outlook.

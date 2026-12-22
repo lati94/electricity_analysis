@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Energy Analytics Dashboard | 36 European countries</title>
+<title>Energy Analytics Dashboard | 37 European countries</title>
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
-<script src="data.js?v=eu36b"></script>
-<script src="data_extra.js?v=eu36b"></script>
+<script src="data.js?v=eu37b"></script>
+<script src="data_extra.js?v=eu37b"></script>
 <style>
   [hidden] { display: none !important; }
   /* One neutral scale + one colour per technology (defined in JS, identical on every chart). */
@@ -42,6 +42,9 @@
   .chip { border: 1px solid var(--hair); background: transparent; color: var(--ink2); border-radius: 999px; padding: 3px 11px; font-size: 12px; cursor: pointer; user-select: none; display: inline-flex; align-items: center; gap: 6px; transition: background .12s, color .12s; }
   .chip:hover { color: var(--ink); border-color: var(--hair2); }
   .chip.on { color: var(--ink); background: var(--raise); border-color: var(--hair2); }
+  #country-panel { flex-basis: 100%; display: grid; gap: 6px; padding-top: 4px; }
+  .region-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .region-row .flabel { min-width: 170px; }
   .chip .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--c); opacity: .45; }
   .chip.on .dot { opacity: 1; }
   .yearbox { display: flex; align-items: center; gap: 10px; }
@@ -380,7 +383,7 @@ document.documentElement.dataset.theme = theme;
 
 const CN = { PL: 'Poland', DE: 'Germany', UK: 'United Kingdom', NL: 'Netherlands', BE: 'Belgium', DK: 'Denmark', NO: 'Norway', SE: 'Sweden', FI: 'Finland', BALT: 'Baltics',
   FR: 'France', ES: 'Spain', PT: 'Portugal', IT: 'Italy', AT: 'Austria', HU: 'Hungary', RO: 'Romania', CZ: 'Czechia', BG: 'Bulgaria', GR: 'Greece', SK: 'Slovakia', HR: 'Croatia',
-  CH: 'Switzerland', IE: 'Ireland', LU: 'Luxembourg', SI: 'Slovenia', RS: 'Serbia', BA: 'Bosnia & Herz.', ME: 'Montenegro', MK: 'North Macedonia', AL: 'Albania', XK: 'Kosovo', MD: 'Moldova', IS: 'Iceland', CY: 'Cyprus', MT: 'Malta' };
+  CH: 'Switzerland', IE: 'Ireland', LU: 'Luxembourg', SI: 'Slovenia', RS: 'Serbia', BA: 'Bosnia & Herz.', ME: 'Montenegro', MK: 'North Macedonia', AL: 'Albania', XK: 'Kosovo', MD: 'Moldova', IS: 'Iceland', CY: 'Cyprus', MT: 'Malta', TR: 'Turkey' };
 const CODES = Object.keys(CN);
 const TYPES = {
   offshore: { label: 'Offshore wind', key: 'wind' },
@@ -492,27 +495,43 @@ function filt(o) { return state.countries.has(o.country) && state.types.has(o.ty
 const selected = () => OBJ.filter(filt);
 const selCountries = () => CODES.filter(c => state.countries.has(c));
 const allC = () => state.countries.size === CODES.length;
+// short name of the current selection: a region, a few countries, or a count
+function selLabel() {
+  const cs = selCountries(), r = COUNTRY_REGIONS.find(([, codes]) => codes.length === cs.length && codes.every(c => state.countries.has(c)));
+  return r ? r[0] : cs.length > 4 ? cs.length + ' countries' : cs.map(cname).join(', ');
+}
 function isolate(c) { state.countries = (state.countries.size === 1 && state.countries.has(c)) ? new Set(CODES) : new Set([c]); refresh(); }
 
 // links to the map carry the year and the cumulative / new-only mode
 function mapHref(extra) {
   const q = new URLSearchParams(extra || {});
   q.set('year', state.year); q.set('mode', state.mode); if (state.mode === 'new' && state.from) q.set('from', state.from);
-  if (!q.has('country') && !q.has('focus') && state.countries.size === 1) q.set('country', selCountries()[0]);
+  if (!q.has('country') && !q.has('focus') && !allC()) q.set('country', selCountries().join(','));
   return 'index.html?' + q.toString();
 }
 
 function buildFilters() {
   const fc = $('f-countries');
   const all = document.createElement('span'); all.className = 'chip'; all.textContent = 'All'; all.dataset.all = 1; all.onclick = () => { state.countries = new Set(CODES); refresh(); }; fc.appendChild(all);
-  CODES.forEach(c => {
-    const el = document.createElement('span'); el.className = 'chip'; el.dataset.c = c; el.textContent = cname(c); el.title = 'Click: isolate · Ctrl/Shift+click: add or remove';
-    el.onclick = e => {
-      if (e.ctrlKey || e.metaKey || e.shiftKey) { state.countries.has(c) ? state.countries.delete(c) : state.countries.add(c); if (!state.countries.size) state.countries = new Set(CODES); refresh(); }
-      else isolate(c);
-    };
-    fc.appendChild(el);
+  const pick = (codes, e) => {
+    const exact = state.countries.size === codes.length && codes.every(c => state.countries.has(c));
+    if (e.ctrlKey || e.metaKey || e.shiftKey) {
+      const has = codes.every(c => state.countries.has(c));
+      codes.forEach(c => has ? state.countries.delete(c) : state.countries.add(c));
+      if (!state.countries.size) state.countries = new Set(CODES);
+    } else state.countries = new Set(exact ? CODES : codes);
+    refresh();
+  };
+  const chip = (text, title, onclick) => { const el = document.createElement('span'); el.className = 'chip'; el.textContent = text; el.title = title; el.onclick = onclick; return el; };
+  const panel = document.createElement('div'); panel.id = 'country-panel'; panel.hidden = true;
+  COUNTRY_REGIONS.forEach(([name, codes], i) => {
+    const r = chip(name, 'Click: only this region · Ctrl/Shift+click: add or remove', e => pick(codes, e)); r.dataset.r = i; fc.appendChild(r);
+    const row = document.createElement('div'); row.className = 'region-row'; row.innerHTML = `<span class="flabel">${name}</span>`;
+    codes.forEach(c => { const el = chip(cname(c), 'Click: isolate · Ctrl/Shift+click: add or remove', e => (e.ctrlKey || e.metaKey || e.shiftKey) ? pick([c], e) : isolate(c)); el.dataset.c = c; row.appendChild(el); });
+    panel.appendChild(row);
   });
+  const more = chip('Single countries ▾', 'Show every country, grouped by region', () => { panel.hidden = !panel.hidden; more.setAttribute('aria-expanded', String(!panel.hidden)); });
+  more.id = 'country-more'; fc.appendChild(more); fc.appendChild(panel);
   const ft = $('f-types');
   Object.entries(TYPES).forEach(([k, v]) => {
     const el = document.createElement('span'); el.className = 'chip'; el.dataset.t = k;
@@ -524,6 +543,7 @@ function buildFilters() {
 function syncFilterUi() {
   document.querySelectorAll('#f-countries .chip[data-c]').forEach(el => el.classList.toggle('on', state.countries.has(el.dataset.c)));
   document.querySelector('#f-countries .chip[data-all]').classList.toggle('on', allC());
+  document.querySelectorAll('#f-countries .chip[data-r]').forEach(el => el.classList.toggle('on', !allC() && COUNTRY_REGIONS[el.dataset.r][1].every(c => state.countries.has(c))));
   document.querySelectorAll('#f-types .chip').forEach(el => { el.classList.toggle('on', state.types.has(el.dataset.t)); el.querySelector('.dot').style.setProperty('--c', tc(el.dataset.t)); });
   const cg = currentGroup(); document.querySelectorAll('#seg-group button').forEach(b => b.classList.toggle('on', b.dataset.g === cg));
   $('year-val').textContent = state.year; $('year-range').value = state.year;
@@ -1191,7 +1211,7 @@ let olCache = null;
 const late = o => { const ys = (o.status.match(/20\d\d/g) || []).map(Number); if (o.nx && (o.nx.onlineYear > Y1 || (o.nx.nucStatus === 'proposed' && o.year >= Y1))) return true;
   return ys.length > 0 && Math.min(...ys) > Y1; };
 // Solar capacity factor from the statistics, with a floor: where solar grew fast during the year, generation / year-end capacity is far too low.
-const SUNNY = ['RS', 'BA', 'ME', 'MK', 'AL', 'XK', 'MD', 'CY', 'MT'];
+const SUNNY = ['TR', 'RS', 'BA', 'ME', 'MK', 'AL', 'XK', 'MD', 'CY', 'MT'];
 const solarCF = (c, st) => Math.min(.2, Math.max(SUNNY.includes(c) ? .13 : .085, st.solar && st.solar.cap ? st.solar.gen / st.solar.cap / 8.76 : .1));
 function olModel() {
   const pace = +state.pace || 1, key = pace + '|' + OBJ.length;
@@ -1409,7 +1429,7 @@ function applyFilterVisibility() {
   const f = TAB_FILTERS[activeTab] || '';
   document.querySelectorAll('[data-f]').forEach(el => { el.hidden = !f.includes(el.dataset.f); });
   const parts = [];
-  parts.push(allC() ? 'All countries' : selCountries().map(cname).join(', '));
+  parts.push(allC() ? 'All countries' : selLabel());
   if (f.includes('t') && state.types.size < Object.keys(TYPES).length) parts.push([...state.types].map(t => TYPES[t].label).join(', '));
   else if (f.includes('e') && currentGroup() !== 'all' && currentGroup() !== 'custom') parts.push(currentGroup() === 'ren' ? 'renewable only' : 'conventional only');
   if (f.includes('y')) parts.push(periodText());
@@ -1419,7 +1439,7 @@ function applyFilterVisibility() {
 const gwf = (mw, d = 1) => fmt(gw(mw), d);
 function insights(t) {
   const cs = selCountries(), L = [];
-  const names = allC() ? (CODES.length + ' countries') : cs.map(cname).join(', ');
+  const names = allC() ? (CODES.length + ' countries') : selLabel();
   const b = x => `<b>${x}</b>`;
   const gen = domTotal(cs, 'gen'), ren = agg(cs, RENEW, 'gen') || 0;
   if (t === 'overview') {
@@ -1525,7 +1545,7 @@ function renderStory() {
   if (t === 'overview') {
     let closed = false; try { closed = localStorage.getItem('dash-about') === 'closed'; } catch (e) {}
     h += `<details class="about" id="about" ${closed ? '' : 'open'}><summary>New here? How to read this dashboard <span>click to hide</span></summary><div class="steps">
-      <div><b>1. What it covers</b>36 European countries (the Baltics count as one), from Iceland and Ireland to Cyprus and the Balkans. Russia, Ukraine, Belarus and Turkey are not included. Two kinds of data: <i>projects</i> (large offshore wind farms, large solar plants, gas, coal, nuclear, hydro and battery sites, built or planned 2025–2036) and <i>national statistics</i> for 2025.</div>
+      <div><b>1. What it covers</b>37 European countries (the Baltics count as one), from Iceland and Ireland to the Balkans, Cyprus and Turkey. Russia, Ukraine and Belarus are not included. Two kinds of data: <i>projects</i> (large offshore wind farms, large solar plants, gas, coal, nuclear, hydro and battery sites, built or planned 2025–2036) and <i>national statistics</i> for 2025.</div>
       <div><b>2. How to use it</b>The bar at the top sets the countries, the year and, where it matters, the technology. Each page shows only the filters that change it. Hover a chart for details, click a bar or block to dig deeper, and use "Map" to see the same view geographically.</div>
       <div><b>3. Follow the story</b>Start here for the big picture, then move left to right: Explorer (what exactly), Generation mix (what we use today), Solar, Wind and Storage (the transition), All objects (the data). The Next button at the bottom of each page takes you along.</div></div></details>`;
   }

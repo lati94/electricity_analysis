@@ -257,12 +257,12 @@
       <div>
         <div class="flex items-center gap-2">
           <span class="inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
-          <span class="text-[11px] font-semibold uppercase tracking-wider text-sky-400">Europe: Iceland to Cyprus</span>
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-sky-400">Europe: Iceland to Turkey</span>
         </div>
         <h1 class="text-base font-bold text-white leading-tight mt-0.5">
           Wind, PV, BESS, Nuclear, Conventional Power and HVDC
         </h1>
-        <p class="text-[11px] text-slate-400 mt-0.5">36 countries from Iceland to Cyprus (2025–2036)</p>
+        <p class="text-[11px] text-slate-400 mt-0.5">37 countries from Iceland to Turkey (2025–2036)</p>
         <a id="dashboard-link" href="dashboard.html" class="inline-flex items-center gap-1.5 mt-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-sky-200 text-[11px] font-semibold px-2.5 py-1 transition">📊 Open analytics dashboard →</a>
       </div>
       <button
@@ -383,7 +383,7 @@
             <button id="countries-pl-btn" type="button" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition cursor-pointer">PL only</button>
           </div>
         </div>
-        <div id="country-grid" class="grid grid-cols-6 gap-1 text-[10.5px]"></div>
+        <div id="country-grid" class="space-y-1 text-[11px]"></div>
       </div>
 
       <!-- Country statistics (capacity + yearly generation by source) -->
@@ -666,8 +666,8 @@
     </div>
   </footer>
 
-  <script src="data.js?v=eu36b"></script>
-<script src="data_extra.js?v=eu36b"></script>
+  <script src="data.js?v=eu37b"></script>
+<script src="data_extra.js?v=eu37b"></script>
   <script>
     (function () {
       'use strict';
@@ -1125,7 +1125,7 @@
 
       let currentYearIdx = YEAR_STEPS.length - 1; // Domyślnie 2030+, aby wszystkie warstwy i obiekty były widoczne po otwarciu
       let choroplethMode = 'none'; // 'wind' | 'pv' | 'none' (off by default)
-      // 36 countries: [code, name, short label, tick colour class]
+      // 37 countries: [code, name, short label, tick colour class]
       const COUNTRY_META = [
         ['PL', 'Poland', 'PL', 'text-sky-500'], ['DE', 'Germany', 'DE', 'text-amber-400'], ['UK', 'United Kingdom', 'UK', 'text-rose-400'],
         ['NL', 'Netherlands', 'NL', 'text-orange-400'], ['BE', 'Belgium', 'BE', 'text-yellow-400'], ['DK', 'Denmark', 'DK', 'text-red-400'],
@@ -1135,14 +1135,23 @@
         ['IT', 'Italy', 'IT', 'text-emerald-400'], ['AT', 'Austria', 'AT', 'text-rose-500'], ['HU', 'Hungary', 'HU', 'text-lime-400'],
         ['RO', 'Romania', 'RO', 'text-yellow-500'], ['CZ', 'Czechia', 'CZ', 'text-sky-400'], ['BG', 'Bulgaria', 'BG', 'text-green-400'],
         ['GR', 'Greece', 'GR', 'text-blue-300'], ['SK', 'Slovakia', 'SK', 'text-indigo-300'], ['HR', 'Croatia', 'HR', 'text-fuchsia-400'],
-        ['CH', 'Switzerland', 'CH', 'text-red-400'], ['IE', 'Ireland', 'IE', 'text-emerald-300'], ['LU', 'Luxembourg', 'LU', 'text-sky-300'], ['SI', 'Slovenia', 'SI', 'text-teal-300'], ['RS', 'Serbia', 'RS', 'text-rose-300'], ['BA', 'Bosnia and Herzegovina', 'BA', 'text-blue-400'], ['ME', 'Montenegro', 'ME', 'text-lime-300'], ['MK', 'North Macedonia', 'MK', 'text-yellow-300'], ['AL', 'Albania', 'AL', 'text-red-300'], ['XK', 'Kosovo', 'XK', 'text-indigo-400'], ['MD', 'Moldova', 'MD', 'text-amber-300'], ['IS', 'Iceland', 'IS', 'text-cyan-300'], ['CY', 'Cyprus', 'CY', 'text-orange-300'], ['MT', 'Malta', 'MT', 'text-pink-300']
+        ['CH', 'Switzerland', 'CH', 'text-red-400'], ['IE', 'Ireland', 'IE', 'text-emerald-300'], ['LU', 'Luxembourg', 'LU', 'text-sky-300'], ['SI', 'Slovenia', 'SI', 'text-teal-300'], ['RS', 'Serbia', 'RS', 'text-rose-300'], ['BA', 'Bosnia and Herzegovina', 'BA', 'text-blue-400'], ['ME', 'Montenegro', 'ME', 'text-lime-300'], ['MK', 'North Macedonia', 'MK', 'text-yellow-300'], ['AL', 'Albania', 'AL', 'text-red-300'], ['XK', 'Kosovo', 'XK', 'text-indigo-400'], ['MD', 'Moldova', 'MD', 'text-amber-300'], ['IS', 'Iceland', 'IS', 'text-cyan-300'], ['CY', 'Cyprus', 'CY', 'text-orange-300'], ['MT', 'Malta', 'MT', 'text-pink-300'], ['TR', 'Turkey', 'TR', 'text-red-500']
       ];
       const enabledCountries = {};
       const COUNTRY_NAMES = {};
       COUNTRY_META.forEach(([c, n]) => { enabledCountries[c] = true; COUNTRY_NAMES[c] = n; });
       (function buildCountryUi() {
         const grid = document.getElementById('country-grid');
-        grid.innerHTML = COUNTRY_META.map(([c, n, lab, cls]) => `<label class="flex items-center justify-center gap-1 py-1 px-1 rounded-lg bg-slate-800/60 hover:bg-slate-800 border border-slate-700/60 cursor-pointer transition" title="${n}"><input id="country-${c.toLowerCase()}" type="checkbox" checked class="h-3 w-3 rounded border-slate-600 bg-slate-900 ${cls}" /><span class="font-semibold text-slate-100">${lab}</span></label>`).join('');
+        const meta = Object.fromEntries(COUNTRY_META.map(m => [m[0], m]));
+        const item = c => { const [, n, , cls] = meta[c]; return `<label class="flex items-center gap-1.5 py-0.5 cursor-pointer min-w-0" title="${n}"><input id="country-${c.toLowerCase()}" type="checkbox" checked class="h-3 w-3 shrink-0 rounded border-slate-600 bg-slate-900 ${cls}" /><span class="truncate text-slate-100">${c === 'BALT' ? 'Baltic states' : n}</span></label>`; };
+        grid.innerHTML = COUNTRY_REGIONS.map(([name, codes], i) => `<div class="rounded-lg bg-slate-800/60 border border-slate-700/60">
+          <div class="flex items-center gap-2 px-2 py-1">
+            <input type="checkbox" checked data-region="${i}" aria-label="Show all of ${name}" class="h-3.5 w-3.5 shrink-0 rounded border-slate-600 bg-slate-900" />
+            <button type="button" data-open="${i}" aria-expanded="false" class="flex-1 flex items-center justify-between gap-2 text-left cursor-pointer"><span class="font-semibold text-slate-100">${name}</span><span class="text-[10px] text-slate-400"><span data-count="${i}"></span> ▾</span></button>
+            <button type="button" data-only="${i}" title="Show only ${name}" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] text-sky-300 border border-slate-700 cursor-pointer">only</button>
+          </div>
+          <div data-list="${i}" class="hidden grid grid-cols-2 gap-x-2 px-2 pb-1.5">${codes.map(item).join('')}</div>
+        </div>`).join('');
         const sel = document.getElementById('stats-country');
         sel.innerHTML = '<option value="ALL">All countries on the map (total)</option>' + COUNTRY_META.map(([c, n]) => `<option value="${c}">${n}</option>`).join('');
       })();
@@ -2045,6 +2054,7 @@
         document.getElementById('kpi-solar').textContent = `${(activeSolarMw / 1000).toFixed(1)} GW`;
         document.getElementById('kpi-objects').textContent = String(OFFSHORE_FARMS.filter(f => isItemVisible(f, maxYear)).length + BESS_NUCLEAR_ITEMS.filter(f => isItemVisible(f, maxYear)).length + GAS_PLANTS.filter(f => isItemVisible(f, maxYear)).length + COAL_PLANTS.filter(f => isItemVisible(f, maxYear)).length + activeHydroCount + activeSolarCount);
         renderCountryStats();
+        if (typeof syncRegionUi === 'function') syncRegionUi();
       }
 
       // =========================================================================
@@ -2347,6 +2357,40 @@
       });
 
       // Przełączniki krajów
+      function syncRegionUi() {
+        COUNTRY_REGIONS.forEach(([, codes], i) => {
+          const n = codes.filter(c => enabledCountries[c]).length;
+          const box = document.querySelector(`[data-region="${i}"]`);
+          if (!box) return;
+          box.checked = n === codes.length;
+          box.indeterminate = n > 0 && n < codes.length;
+          document.querySelector(`[data-count="${i}"]`).textContent = `${n}/${codes.length}`;
+        });
+      }
+      function setCountries(isOn) {
+        COUNTRY_META.forEach(([c]) => {
+          enabledCountries[c] = isOn(c);
+          document.getElementById('country-' + c.toLowerCase()).checked = enabledCountries[c];
+        });
+        syncPolandChoroplethVisibility();
+        renderDynamicLayers();
+        refreshDashboardLink();
+      }
+      document.getElementById('country-grid').addEventListener('click', e => {
+        const open = e.target.closest('[data-open]'), only = e.target.closest('[data-only]');
+        if (open) {
+          const list = document.querySelector(`[data-list="${open.dataset.open}"]`);
+          list.classList.toggle('hidden');
+          open.setAttribute('aria-expanded', String(!list.classList.contains('hidden')));
+        }
+        if (only) { const codes = COUNTRY_REGIONS[only.dataset.only][1]; setCountries(c => codes.includes(c)); }
+      });
+      document.getElementById('country-grid').addEventListener('change', e => {
+        const i = e.target.dataset.region;
+        if (i === undefined) return;
+        const codes = COUNTRY_REGIONS[i][1], on = e.target.checked;
+        setCountries(c => codes.includes(c) ? on : enabledCountries[c]);
+      });
       const COUNTRY_CHECKBOX_MAP = COUNTRY_META.map(([c]) => ['country-' + c.toLowerCase(), c]);
 
       function syncPolandChoroplethVisibility() {
@@ -2383,7 +2427,7 @@
 
       // Przycisk All Europe i Reset view
       document.getElementById('europe-view-btn').addEventListener('click', () => {
-        map.fitBounds([[34, -23], [68, 34]], { animate: true });
+        map.fitBounds([[34, -23], [68, 44]], { animate: true });
       });
 
       document.getElementById('reset-view-btn').addEventListener('click', () => {
@@ -2425,14 +2469,8 @@
       // Deep links from the dashboard: ?country=PL (only that country) and ?focus=<object id>[&year=2030]
       (function applyDeepLink() {
         const q = new URLSearchParams(window.location.search);
-        const country = q.get('country');
-        if (country && COUNTRY_CHECKBOX_MAP.some(([, c]) => c === country)) {
-          COUNTRY_CHECKBOX_MAP.forEach(([id, code]) => {
-            enabledCountries[code] = code === country;
-            document.getElementById(id).checked = code === country;
-          });
-          syncPolandChoroplethVisibility();
-        }
+        const wanted = (q.get('country') || '').split(',').filter(x => COUNTRY_NAMES[x]);
+        if (wanted.length) setCountries(c => wanted.includes(c));
         const qMode = q.get('mode'), qYear = Number(q.get('year'));
         if (qMode === 'new' || qMode === 'cum') viewMode = qMode === 'new' ? 'new' : 'cumulative';
         if (qYear >= 2025) {
@@ -2476,7 +2514,7 @@
             break;
           }
         }
-        if (country || focusId) setYearIndex(currentYearIdx);
+        if (wanted.length || focusId) setYearIndex(currentYearIdx);
       })();
     })();
   </script>

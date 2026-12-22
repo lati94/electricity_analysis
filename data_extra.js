@@ -1811,6 +1811,158 @@ OFFSHORE_FARMS.push(...[
   "start": "2034 (planned; approximate)",
   "horizonYear": 2034,
   "desc": "Won the ORESS Tonn Nua auction off Co Waterford; site outline and landing point are approximate."
+ },
+ {
+  "id": "tr-saros",
+  "cluster": "tr-north-aegean",
+  "country": "TR",
+  "name": "Saros offshore wind area (TR)",
+  "power": "1.0 GW",
+  "powerGw": 1.0,
+  "powerMw": 1000,
+  "turbineCount": null,
+  "turbineBrand": "n/a",
+  "investor": "To be tendered (YEKA)",
+  "start": "2033 (planned YEKA area; approximate)",
+  "horizonYear": 2033,
+  "coords": [
+   [
+    40.58,
+    26.32
+   ],
+   [
+    40.58,
+    26.52
+   ],
+   [
+    40.48,
+    26.52
+   ],
+   [
+    40.48,
+    26.32
+   ]
+  ],
+  "cableTarget": [
+   40.65,
+   26.65
+  ],
+  "cableLabel": "Kesan / Gallipoli (TEIAS, TR)",
+  "desc": "Candidate YEKA area of about 173 km2 in the Gulf of Saros. Capacity per site, outline, grid point and year are estimates; the first 1 GW tender is due in early 2027 (national target 5 GW by 2035)."
+ },
+ {
+  "id": "tr-bozcaada",
+  "cluster": "tr-north-aegean",
+  "country": "TR",
+  "name": "Bozcaada offshore wind area (TR)",
+  "power": "0.7 GW",
+  "powerGw": 0.7,
+  "powerMw": 700,
+  "turbineCount": null,
+  "turbineBrand": "n/a",
+  "investor": "To be tendered (YEKA)",
+  "start": "2035 (planned YEKA area; approximate)",
+  "horizonYear": 2035,
+  "coords": [
+   [
+    39.895,
+    25.805
+   ],
+   [
+    39.895,
+    25.935
+   ],
+   [
+    39.785,
+    25.935
+   ],
+   [
+    39.785,
+    25.805
+   ]
+  ],
+  "cableTarget": [
+   39.8,
+   26.33
+  ],
+  "cableLabel": "Ezine (TEIAS, TR)",
+  "desc": "Candidate YEKA area of about 127 km2 off Bozcaada. Capacity per site, outline, grid point and year are estimates; the first 1 GW tender is due in early 2027 (national target 5 GW by 2035)."
+ },
+ {
+  "id": "tr-gokceada",
+  "cluster": "tr-north-aegean",
+  "country": "TR",
+  "name": "Gokceada offshore wind area (TR)",
+  "power": "0.4 GW",
+  "powerGw": 0.4,
+  "powerMw": 400,
+  "turbineCount": null,
+  "turbineBrand": "n/a",
+  "investor": "To be tendered (YEKA)",
+  "start": "2036 (planned YEKA area; approximate)",
+  "horizonYear": 2036,
+  "coords": [
+   [
+    40.325,
+    25.79
+   ],
+   [
+    40.325,
+    25.91
+   ],
+   [
+    40.255,
+    25.91
+   ],
+   [
+    40.255,
+    25.79
+   ]
+  ],
+  "cableTarget": [
+   40.2,
+   26.35
+  ],
+  "cableLabel": "Eceabat (TEIAS, TR)",
+  "desc": "Candidate YEKA area of about 75 km2 off Gokceada. Capacity per site, outline, grid point and year are estimates; the first 1 GW tender is due in early 2027 (national target 5 GW by 2035)."
+ },
+ {
+  "id": "tr-edremit",
+  "cluster": "tr-north-aegean",
+  "country": "TR",
+  "name": "Edremit offshore wind area (TR)",
+  "power": "0.8 GW",
+  "powerGw": 0.8,
+  "powerMw": 800,
+  "turbineCount": null,
+  "turbineBrand": "n/a",
+  "investor": "To be tendered (YEKA)",
+  "start": "2036 (planned YEKA area; approximate)",
+  "horizonYear": 2036,
+  "coords": [
+   [
+    39.515,
+    26.54
+   ],
+   [
+    39.515,
+    26.7
+   ],
+   [
+    39.425,
+    26.7
+   ],
+   [
+    39.425,
+    26.54
+   ]
+  ],
+  "cableTarget": [
+   39.59,
+   26.92
+  ],
+  "cableLabel": "Edremit (TEIAS, TR)",
+  "desc": "Candidate YEKA area in the Gulf of Edremit; its size was not found. Capacity per site, outline, grid point and year are estimates; the first 1 GW tender is due in early 2027 (national target 5 GW by 2035)."
  }
 ]);
 BESS_NUCLEAR_ITEMS.push(...[
@@ -3093,6 +3245,86 @@ BESS_NUCLEAR_ITEMS.push(...[
   "batteryNote": "Supplier not selected.",
   "batteryBuilder": null,
   "desc": "Planned battery reusing the Sostanj coal plant grid connection."
+ },
+ {
+  "id": "tr-bess-tekirdag-progresiva",
+  "country": "TR",
+  "name": "Progresiva Tekirdag wind-plus-storage (TR)",
+  "type": "bess",
+  "power": "250 MW",
+  "powerMw": 250,
+  "capacity": "1,000 MWh",
+  "investor": "Progresiva Enerji (Kontrolmatik)",
+  "start": "2028 (planned; status unconfirmed)",
+  "horizonYear": 2028,
+  "coords": [
+   41.15,
+   27.8
+  ],
+  "batteryBrand": "Pomega",
+  "batteryNote": "Pomega (Kontrolmatik) supplies the storage system; Harbin Electric International is EPC main contractor and arranges finance",
+  "batteryBuilder": "Harbin Electric International; Kontrolmatik (electrical and civil works)",
+  "desc": "1 GWh battery paired with a 250 MW wind farm, agreed with Harbin in 2024 (storage was first due in 2025). No 2026 construction update was found; location approximate."
+ },
+ {
+  "id": "tr-bess-karaman-ern",
+  "country": "TR",
+  "name": "Karaman DRES (ERN / Energen) (TR)",
+  "type": "bess",
+  "power": "221 MW",
+  "powerMw": 221,
+  "capacity": "221 MWh",
+  "investor": "Energen Enerji (ERN Holding)",
+  "start": "2028 (planned; approximate)",
+  "horizonYear": 2028,
+  "coords": [
+   37.18,
+   33.22
+  ],
+  "batteryBrand": "Aksa BESS",
+  "batteryNote": "Aksa BESS (joint venture with cell maker EVE) is EPC contractor; cell supply not separately confirmed",
+  "batteryBuilder": "Aksa BESS",
+  "desc": "One-hour battery planned with a 232 MW wind farm, reported July 2026 by a single source. Site marker at Karaman city (approximate)."
+ },
+ {
+  "id": "tr-bess-eskisehir-aksa",
+  "country": "TR",
+  "name": "Aksa Mihalgazi wind-plus-storage (TR)",
+  "type": "bess",
+  "power": "141 MW",
+  "powerMw": 141,
+  "capacity": "141 MWh",
+  "investor": "Aksa Yenilenebilir Enerji",
+  "start": "2027 (planned; approximate)",
+  "horizonYear": 2027,
+  "coords": [
+   40.03,
+   30.58
+  ],
+  "batteryBrand": null,
+  "batteryNote": "Battery supplier not confirmed for this site",
+  "batteryBuilder": null,
+  "desc": "Battery for a 141 MW wind park in the Tepebasi and Mihalgazi districts of Eskisehir. Source versions conflict on the province name; timing is an estimate."
+ },
+ {
+  "id": "tr-bess-goktepe-polat",
+  "country": "TR",
+  "name": "Goktepe wind battery (Polat Enerji) (TR)",
+  "type": "bess",
+  "power": "118 MW",
+  "powerMw": 118,
+  "capacity": "132 MWh",
+  "investor": "Polat Enerji",
+  "start": "2027 (contracted; approximate)",
+  "horizonYear": 2027,
+  "coords": [
+   40.55,
+   28.93
+  ],
+  "batteryBrand": "Rolls-Royce",
+  "batteryNote": "Rolls-Royce mtu EnergyPack (LFP), 132 MWh cumulative, ordered January 2025",
+  "batteryBuilder": null,
+  "desc": "Storage added to the 118 MW Goktepe wind farm in Yalova. The MW rating was not published; 118 MW is an estimate matching the wind plant."
  },
  {
   "id": "es-bess-grenergy-oviedo",
@@ -4416,6 +4648,81 @@ BESS_NUCLEAR_ITEMS.push(...[
   ],
   "desc": "Second Krsko unit; vendor and size not chosen (MW is a placeholder) and the referendum timetable is uncertain after the 2026 government change.",
   "onlineYear": 2040
+ },
+ {
+  "id": "tr-nuclear-akkuyu",
+  "country": "TR",
+  "name": "Akkuyu NPP (TR)",
+  "power": "4,800 MW (4x VVER-1200)",
+  "powerMw": 4800,
+  "investor": "Akkuyu Nuclear (Rosatom)",
+  "start": "2027 (Unit 1, under construction; Units 2-4 about one per year after)",
+  "horizonYear": 2027,
+  "coords": [
+   36.144,
+   33.541
+  ],
+  "desc": "Turkey's first nuclear plant. As of 21 December 2026 loading of real fuel at Unit 1 had not been confirmed; Rosatom projects first grid power in early 2027, after repeated delays.",
+  "type": "nuclear",
+  "capacity": "4 VVER-1200 reactors",
+  "reactors": 4,
+  "reactorType": "VVER-1200",
+  "vendor": "Rosatom",
+  "nucStatus": "construction",
+  "onlineYear": 2027,
+  "closureYear": null,
+  "closureNote": "New build; no closure",
+  "closures": []
+ },
+ {
+  "id": "tr-nuclear-sinop",
+  "country": "TR",
+  "name": "Sinop NPP (TR)",
+  "power": "about 4,800 MW",
+  "powerMw": 4800,
+  "investor": "TÜNAŞ (state); Korean partners sought",
+  "start": "About 2035 (planned; no construction contract)",
+  "horizonYear": 2035,
+  "coords": [
+   42.09,
+   34.96
+  ],
+  "desc": "Korea and Turkey signed a financing cooperation MOU for Sinop in November 2026. Size is not fixed (4,800 MW and 4x1,400 MW both reported); location approximate.",
+  "type": "nuclear",
+  "capacity": "about 4 reactors",
+  "reactors": 4,
+  "reactorType": "not selected (APR1400 discussed)",
+  "vendor": "not selected (KEPCO in talks)",
+  "nucStatus": "planned",
+  "onlineYear": 2035,
+  "closureYear": null,
+  "closureNote": "New build; no closure",
+  "closures": []
+ },
+ {
+  "id": "tr-nuclear-thrace",
+  "country": "TR",
+  "name": "Thrace NPP (TR)",
+  "power": "about 4,800 MW",
+  "powerMw": 4800,
+  "investor": "Not selected",
+  "start": "2036 or later (proposed)",
+  "horizonYear": 2036,
+  "coords": [
+   41.82,
+   27.9
+  ],
+  "desc": "Third plant proposed in Turkish Thrace (Kırklareli area), discussed mainly with Chinese companies; no agreement. Capacity and marker location are estimates.",
+  "type": "nuclear",
+  "capacity": "about 4 reactors",
+  "reactors": 4,
+  "reactorType": "not selected",
+  "vendor": "not selected (Chinese firms in talks)",
+  "nucStatus": "proposed",
+  "onlineYear": 2036,
+  "closureYear": null,
+  "closureNote": "New build; no closure",
+  "closures": []
  },
  {
   "id": "pl-nuclear-lubiatowo",
@@ -6018,6 +6325,278 @@ GAS_PLANTS.push(...[
   "desc": "Seven gas turbines used for balancing and strategic reserve; 406 MW from an older source."
  },
  {
+  "id": "tr-gas-gebze-enka",
+  "country": "TR",
+  "name": "Gebze CCGT (Enka) (TR)",
+  "power": "1,595 MW",
+  "powerMw": 1595,
+  "investor": "Enka",
+  "start": "2002 (operating)",
+  "horizonYear": 2025,
+  "coords": [
+   40.78,
+   29.54
+  ],
+  "desc": "Enka build-operate-era combined-cycle plant near Gebze; sources give 1,540-1,600 MW. Utilisation has been low at times since the build-operate contracts ended; location approximate.",
+  "fuel": "Natural gas (CCGT)"
+ },
+ {
+  "id": "tr-gas-izmir-enka",
+  "country": "TR",
+  "name": "İzmir Aliağa CCGT (Enka) (TR)",
+  "power": "1,520 MW",
+  "powerMw": 1520,
+  "investor": "Enka",
+  "start": "2003 (operating)",
+  "horizonYear": 2025,
+  "coords": [
+   38.77,
+   26.93
+  ],
+  "desc": "Enka combined-cycle plant at Aliağa; Enka quotes 1,580 MW, other lists 1,520 MW. Location approximate.",
+  "fuel": "Natural gas (CCGT)"
+ },
+ {
+  "id": "tr-gas-bursa",
+  "country": "TR",
+  "name": "Bursa (Ovaakça) CCGT (TR)",
+  "power": "1,432 MW",
+  "powerMw": 1432,
+  "investor": "EÜAŞ (state)",
+  "start": "1999 (operating)",
+  "horizonYear": 2025,
+  "coords": [
+   40.27,
+   29.06
+  ],
+  "desc": "State-owned combined-cycle plant north of Bursa city.",
+  "fuel": "Natural gas (CCGT)"
+ },
+ {
+  "id": "tr-gas-ambarli",
+  "country": "TR",
+  "name": "İstanbul Ambarlı A CCGT (TR)",
+  "power": "1,351 MW",
+  "powerMw": 1351,
+  "investor": "EÜAŞ (state)",
+  "start": "1990 (operating)",
+  "horizonYear": 2025,
+  "coords": [
+   40.98,
+   28.69
+  ],
+  "desc": "State-owned combined-cycle plant on the Ambarlı shore west of İstanbul.",
+  "fuel": "Natural gas (CCGT)"
+ },
+ {
+  "id": "tr-gas-hamitabat",
+  "country": "TR",
+  "name": "Hamitabat CCGT (TR)",
+  "power": "1,220 MW",
+  "powerMw": 1220,
+  "investor": "Limak",
+  "start": "1985 (operating; rebuilt in the 2010s)",
+  "horizonYear": 2025,
+  "coords": [
+   41.49,
+   27.32
+  ],
+  "desc": "Turkey's first combined-cycle plant, near Lüleburgaz, renewed by Limak after privatisation; sources give 1,156-1,220 MW.",
+  "fuel": "Natural gas (CCGT)"
+ },
+ {
+  "id": "tr-gas-habas",
+  "country": "TR",
+  "name": "Habaş Aliağa CCGT (TR)",
+  "power": "1,043 MW",
+  "powerMw": 1043,
+  "investor": "Habaş",
+  "start": "Operating",
+  "horizonYear": 2025,
+  "coords": [
+   38.79,
+   26.94
+  ],
+  "desc": "Combined-cycle plant of the Habaş industrial group at Aliağa; location approximate.",
+  "fuel": "Natural gas (CCGT)"
+ },
+ {
+  "id": "tr-gas-bandirma",
+  "country": "TR",
+  "name": "Bandırma CCGT (Enerjisa) (TR)",
+  "power": "936 MW",
+  "powerMw": 936,
+  "investor": "Enerjisa Üretim",
+  "start": "2010 (operating)",
+  "horizonYear": 2025,
+  "coords": [
+   40.35,
+   27.92
+  ],
+  "desc": "Enerjisa's combined-cycle plant at Bandırma, Balıkesir.",
+  "fuel": "Natural gas (CCGT)"
+ },
+ {
+  "id": "tr-gas-kirikkale-acwa",
+  "country": "TR",
+  "name": "Kırıkkale CCGT (ACWA Power) (TR)",
+  "power": "927 MW",
+  "powerMw": 927,
+  "investor": "ACWA Power",
+  "start": "2017 (operating)",
+  "horizonYear": 2025,
+  "coords": [
+   39.79,
+   33.47
+  ],
+  "desc": "Combined-cycle plant in Kırıkkale; 927 MW in recent lists (950 MW also quoted). Location approximate.",
+  "fuel": "Natural gas (CCGT)"
+ },
+ {
+  "id": "tr-gas-erzin",
+  "country": "TR",
+  "name": "Erzin CCGT (TR)",
+  "power": "904 MW",
+  "powerMw": 904,
+  "investor": "Akenerji",
+  "start": "2014 (operating)",
+  "horizonYear": 2025,
+  "coords": [
+   36.91,
+   36.05
+  ],
+  "desc": "Akenerji combined-cycle plant at Erzin, Hatay.",
+  "fuel": "Natural gas (CCGT)"
+ },
+ {
+  "id": "tr-gas-antalya",
+  "country": "TR",
+  "name": "Antalya CCGT (Ali Metin Kazancı) (TR)",
+  "power": "900 MW",
+  "powerMw": 900,
+  "investor": "Aksa Enerji",
+  "start": "2008-2010 (operating)",
+  "horizonYear": 2025,
+  "coords": [
+   37.07,
+   30.62
+  ],
+  "desc": "Aksa plant in Döşemealtı, reduced from 1,150 MW to 900 MW; location approximate.",
+  "fuel": "Natural gas (CCGT)"
+ },
+ {
+  "id": "tr-gas-samsun-bilgin",
+  "country": "TR",
+  "name": "Samsun CCGT (Bilgin) (TR)",
+  "power": "887 MW",
+  "powerMw": 887,
+  "investor": "Bilgin Enerji (ex-OMV)",
+  "start": "2013 (operating)",
+  "horizonYear": 2025,
+  "coords": [
+   41.21,
+   36.92
+  ],
+  "desc": "Plant near Terme built by OMV and sold to Bilgin Enerji; location approximate.",
+  "fuel": "Natural gas (CCGT)"
+ },
+ {
+  "id": "tr-gas-kirikkale-icanadolu",
+  "country": "TR",
+  "name": "İç Anadolu CCGT, Kırıkkale (TR)",
+  "power": "870 MW",
+  "powerMw": 870,
+  "investor": "SOCAR Türkiye",
+  "start": "Operating (SOCAR since February 2026)",
+  "horizonYear": 2025,
+  "coords": [
+   39.84,
+   33.55
+  ],
+  "desc": "Combined-cycle plant bought by SOCAR from GAMA Enerji (deal signed December 2025); location approximate.",
+  "fuel": "Natural gas (CCGT)"
+ },
+ {
+  "id": "tr-gas-gebze-yeni",
+  "country": "TR",
+  "name": "Gebze Dilovası CCGT (Yeni Elektrik) (TR)",
+  "power": "865 MW",
+  "powerMw": 865,
+  "investor": "Yeni Elektrik Üretim (sale to Aksa Enerji in progress)",
+  "start": "Operating",
+  "horizonYear": 2025,
+  "coords": [
+   40.79,
+   29.57
+  ],
+  "desc": "Combined-cycle plant at Dilovası/Gebze; a sale to Aksa was reported cleared by the competition authority, completion uncertain.",
+  "fuel": "Natural gas (CCGT)"
+ },
+ {
+  "id": "tr-gas-kirklareli-enka",
+  "country": "TR",
+  "name": "Kırklareli CCGT (Enka) (TR)",
+  "power": "852 MW",
+  "powerMw": 852,
+  "investor": "Enka",
+  "start": "2026 (operating, commercial May 2026)",
+  "horizonYear": 2026,
+  "coords": [
+   41.66,
+   27.3
+  ],
+  "desc": "Turkey's first GE 9HA combined-cycle unit, built by Enka with over 63% efficiency; some sources quote 890 MW. Location approximate.",
+  "fuel": "Natural gas (CCGT)"
+ },
+ {
+  "id": "tr-gas-adapazari-enka",
+  "country": "TR",
+  "name": "Adapazarı CCGT (Enka) (TR)",
+  "power": "820 MW",
+  "powerMw": 820,
+  "investor": "Enka",
+  "start": "2002 (operating)",
+  "horizonYear": 2025,
+  "coords": [
+   40.72,
+   30.33
+  ],
+  "desc": "Enka combined-cycle plant near Adapazarı; location approximate.",
+  "fuel": "Natural gas (CCGT)"
+ },
+ {
+  "id": "tr-gas-denizli",
+  "country": "TR",
+  "name": "Denizli CCGT (RWE & Turcas) (TR)",
+  "power": "797 MW",
+  "powerMw": 797,
+  "investor": "RWE and Turcas",
+  "start": "2013 (operating)",
+  "horizonYear": 2025,
+  "coords": [
+   37.93,
+   28.95
+  ],
+  "desc": "Combined-cycle plant in Denizli province; ownership not re-verified in 2026, location approximate.",
+  "fuel": "Natural gas (CCGT)"
+ },
+ {
+  "id": "tr-gas-samsun-cengiz",
+  "country": "TR",
+  "name": "Samsun Tekkeköy CCGT (Cengiz) (TR)",
+  "power": "610 MW",
+  "powerMw": 610,
+  "investor": "Cengiz Enerji",
+  "start": "Operating",
+  "horizonYear": 2025,
+  "coords": [
+   41.23,
+   36.47
+  ],
+  "desc": "Cengiz combined-cycle plant east of Samsun; location approximate.",
+  "fuel": "Natural gas (CCGT)"
+ },
+ {
   "id": "fr-gas-dk6",
   "name": "Dunkerque DK6 (FR)",
   "country": "FR",
@@ -6834,6 +7413,262 @@ COAL_PLANTS.push(...[
    15.053
   ],
   "desc": "Unit 6 (600 MW, 2015) plus older capacity (total approximate); heavy losses may force closure before 2033."
+ },
+ {
+  "id": "tr-coal-zetes",
+  "country": "TR",
+  "name": "ZETES 1-3 (Çatalağzı) (TR)",
+  "power": "2,790 MW",
+  "powerMw": 2790,
+  "investor": "Eren Holding",
+  "start": "Operating (2010-2016; no closure date)",
+  "horizonYear": 2025,
+  "coords": [
+   41.52,
+   31.9
+  ],
+  "desc": "Turkey's largest imported-coal complex, on the Black Sea coast in Zonguldak.",
+  "fuel": "Hard coal"
+ },
+ {
+  "id": "tr-coal-afsin-b",
+  "country": "TR",
+  "name": "Afşin-Elbistan B (TR)",
+  "power": "1,440 MW",
+  "powerMw": 1440,
+  "investor": "EÜAŞ (state)",
+  "start": "Operating (no closure date)",
+  "horizonYear": 2025,
+  "coords": [
+   38.35,
+   37.02
+  ],
+  "desc": "State-owned lignite plant in Kahramanmaraş, running well below capacity for years.",
+  "fuel": "Lignite"
+ },
+ {
+  "id": "tr-coal-afsin-a",
+  "country": "TR",
+  "name": "Afşin-Elbistan A (TR)",
+  "power": "1,355 MW",
+  "powerMw": 1355,
+  "investor": "Çelikler Holding",
+  "start": "Operating (no closure date)",
+  "horizonYear": 2025,
+  "coords": [
+   38.35,
+   36.98
+  ],
+  "desc": "Old lignite plant. A court cancelled the environmental approval for two new units (688 MW) in July 2026; the ruling was appealed.",
+  "fuel": "Lignite"
+ },
+ {
+  "id": "tr-coal-cenal",
+  "country": "TR",
+  "name": "Cenal Karabiga (TR)",
+  "power": "1,320 MW",
+  "powerMw": 1320,
+  "investor": "Cenal Elektrik (Cengiz and Alarko)",
+  "start": "Operating (2017; no closure date)",
+  "horizonYear": 2025,
+  "coords": [
+   40.42,
+   27.3
+  ],
+  "desc": "Imported-coal plant on the Marmara coast. A 1,050 MW extra unit entered environmental assessment in June 2026 (not counted here).",
+  "fuel": "Hard coal"
+ },
+ {
+  "id": "tr-coal-hunutlu",
+  "country": "TR",
+  "name": "Emba Hunutlu (TR)",
+  "power": "1,320 MW",
+  "powerMw": 1320,
+  "investor": "Shanghai Electric Power and local partners",
+  "start": "Operating (2022; no closure date)",
+  "horizonYear": 2025,
+  "coords": [
+   36.77,
+   35.79
+  ],
+  "desc": "Chinese-backed imported-coal plant in Yumurtalık, Adana; the last coal plant built in Turkey.",
+  "fuel": "Hard coal"
+ },
+ {
+  "id": "tr-coal-isken",
+  "country": "TR",
+  "name": "İsken Sugözü (TR)",
+  "power": "1,320 MW",
+  "powerMw": 1320,
+  "investor": "OYAK",
+  "start": "Operating (2003; no closure date)",
+  "horizonYear": 2025,
+  "coords": [
+   36.82,
+   35.87
+  ],
+  "desc": "Imported-coal plant at Sugözü, Adana.",
+  "fuel": "Hard coal"
+ },
+ {
+  "id": "tr-coal-atlas",
+  "country": "TR",
+  "name": "Atlas İskenderun (TR)",
+  "power": "1,200 MW",
+  "powerMw": 1200,
+  "investor": "Diler Holding",
+  "start": "Operating (2014; no closure date)",
+  "horizonYear": 2025,
+  "coords": [
+   36.79,
+   36.18
+  ],
+  "desc": "Supercritical imported-coal plant on İskenderun Bay; also quoted as 1,260 MW. Location approximate.",
+  "fuel": "Hard coal"
+ },
+ {
+  "id": "tr-coal-bekirli",
+  "country": "TR",
+  "name": "İÇDAŞ Bekirli (TR)",
+  "power": "1,200 MW",
+  "powerMw": 1200,
+  "investor": "İÇDAŞ",
+  "start": "Operating (2011-2015; no closure date)",
+  "horizonYear": 2025,
+  "coords": [
+   40.42,
+   27.1
+  ],
+  "desc": "Imported-coal units at Bekirli near Biga; location approximate.",
+  "fuel": "Hard coal"
+ },
+ {
+  "id": "tr-coal-soma-b",
+  "country": "TR",
+  "name": "Soma B (TR)",
+  "power": "990 MW",
+  "powerMw": 990,
+  "investor": "Anadolu Birlik Holding (Konya Şeker)",
+  "start": "Operating (no closure date)",
+  "horizonYear": 2025,
+  "coords": [
+   39.19,
+   27.64
+  ],
+  "desc": "Old lignite plant in Manisa; 990 MW nameplate, but some units are reported shut or on temporary permits (660 MW also quoted).",
+  "fuel": "Lignite"
+ },
+ {
+  "id": "tr-coal-kemerkoy",
+  "country": "TR",
+  "name": "Kemerköy (TR)",
+  "power": "630 MW",
+  "powerMw": 630,
+  "investor": "YK Enerji (Limak and IC İçtaş)",
+  "start": "Operating (no closure date)",
+  "horizonYear": 2025,
+  "coords": [
+   37.03,
+   27.9
+  ],
+  "desc": "Lignite plant on Gökova Bay; lists give 630-698 MW. Engineering chambers argued in 2026 that it could be closed.",
+  "fuel": "Lignite"
+ },
+ {
+  "id": "tr-coal-yatagan",
+  "country": "TR",
+  "name": "Yatağan (TR)",
+  "power": "630 MW",
+  "powerMw": 630,
+  "investor": "Aydem group",
+  "start": "Operating (no closure date)",
+  "horizonYear": 2025,
+  "coords": [
+   37.34,
+   28.1
+  ],
+  "desc": "Lignite plant in Muğla; lists give 630-666 MW. Owner not re-verified in 2026.",
+  "fuel": "Lignite"
+ },
+ {
+  "id": "tr-coal-cayirhan",
+  "country": "TR",
+  "name": "Çayırhan (TR)",
+  "power": "620 MW",
+  "powerMw": 620,
+  "investor": "Akçadağ İnşaat Enerji Madencilik (from 2025)",
+  "start": "Operating (privatised 2025; no closure date)",
+  "horizonYear": 2025,
+  "coords": [
+   40.1,
+   31.69
+  ],
+  "desc": "Lignite plant and mine west of Ankara; the planned Çayırhan B project stalled.",
+  "fuel": "Lignite"
+ },
+ {
+  "id": "tr-coal-seyitomer",
+  "country": "TR",
+  "name": "Seyitömer (TR)",
+  "power": "600 MW",
+  "powerMw": 600,
+  "investor": "Çelikler Holding",
+  "start": "Operating (no closure date)",
+  "horizonYear": 2025,
+  "coords": [
+   39.58,
+   29.87
+  ],
+  "desc": "Lignite plant near Kütahya.",
+  "fuel": "Lignite"
+ },
+ {
+  "id": "tr-coal-soma-kolin",
+  "country": "TR",
+  "name": "Soma Kolin (TR)",
+  "power": "510 MW",
+  "powerMw": 510,
+  "investor": "Kolin",
+  "start": "Operating (2019; no closure date)",
+  "horizonYear": 2025,
+  "coords": [
+   39.17,
+   27.56
+  ],
+  "desc": "Circulating fluidised bed lignite plant in the Soma basin; location approximate.",
+  "fuel": "Lignite"
+ },
+ {
+  "id": "tr-coal-kangal",
+  "country": "TR",
+  "name": "Kangal (TR)",
+  "power": "457 MW",
+  "powerMw": 457,
+  "investor": "Konya Şeker (put up for sale)",
+  "start": "Operating status uncertain (output paused for lack of coal; sale tender 23 December 2026)",
+  "horizonYear": 2025,
+  "coords": [
+   39.09,
+   37.29
+  ],
+  "desc": "Lignite plant in Sivas offered for sale with its mine at a USD 295 million base price; outcome not yet known.",
+  "fuel": "Lignite"
+ },
+ {
+  "id": "tr-coal-tufanbeyli",
+  "country": "TR",
+  "name": "Tufanbeyli (TR)",
+  "power": "450 MW",
+  "powerMw": 450,
+  "investor": "Enerjisa Üretim",
+  "start": "Operating (2016; no closure date)",
+  "horizonYear": 2025,
+  "coords": [
+   38.24,
+   36.22
+  ],
+  "desc": "Fluidised bed lignite plant in northern Adana.",
+  "fuel": "Lignite"
  }
 ]);
 HYDRO_PLANTS.push(...[
@@ -8132,6 +8967,262 @@ HYDRO_PLANTS.push(...[
    6.175
   ],
   "desc": "Large pumped-storage plant connected mainly to the German grid."
+ },
+ {
+  "id": "tr-hydro-ataturk",
+  "country": "TR",
+  "name": "Atatürk Dam (TR)",
+  "power": "2,405 MW",
+  "powerMw": 2405,
+  "investor": "EÜAŞ (state)",
+  "start": "1992 (operating)",
+  "horizonYear": 2025,
+  "coords": [
+   37.48,
+   38.32
+  ],
+  "desc": "Turkey's largest hydro plant, on the Euphrates.",
+  "fuel": "Hydropower plant (reservoir)"
+ },
+ {
+  "id": "tr-hydro-karakaya",
+  "country": "TR",
+  "name": "Karakaya Dam (TR)",
+  "power": "1,800 MW",
+  "powerMw": 1800,
+  "investor": "EÜAŞ (state)",
+  "start": "1987 (operating)",
+  "horizonYear": 2025,
+  "coords": [
+   38.23,
+   39.13
+  ],
+  "desc": "Euphrates plant upstream of Atatürk.",
+  "fuel": "Hydropower plant (reservoir)"
+ },
+ {
+  "id": "tr-hydro-keban",
+  "country": "TR",
+  "name": "Keban Dam (TR)",
+  "power": "1,330 MW",
+  "powerMw": 1330,
+  "investor": "EÜAŞ (state)",
+  "start": "1975 (operating)",
+  "horizonYear": 2025,
+  "coords": [
+   38.81,
+   38.75
+  ],
+  "desc": "First large dam on the Euphrates, in Elazığ.",
+  "fuel": "Hydropower plant (reservoir)"
+ },
+ {
+  "id": "tr-hydro-ilisu",
+  "country": "TR",
+  "name": "Ilısu Dam (TR)",
+  "power": "1,200 MW",
+  "powerMw": 1200,
+  "investor": "EÜAŞ / DSİ (state)",
+  "start": "2020 (operating)",
+  "horizonYear": 2025,
+  "coords": [
+   37.53,
+   41.85
+  ],
+  "desc": "Tigris dam in Mardin/Şırnak.",
+  "fuel": "Hydropower plant (reservoir)"
+ },
+ {
+  "id": "tr-hydro-altinkaya",
+  "country": "TR",
+  "name": "Altınkaya Dam (TR)",
+  "power": "703 MW",
+  "powerMw": 703,
+  "investor": "EÜAŞ (state)",
+  "start": "1988 (operating)",
+  "horizonYear": 2025,
+  "coords": [
+   41.34,
+   35.72
+  ],
+  "desc": "Kızılırmak reservoir plant in Samsun.",
+  "fuel": "Hydropower plant (reservoir)"
+ },
+ {
+  "id": "tr-hydro-birecik",
+  "country": "TR",
+  "name": "Birecik Dam (TR)",
+  "power": "672 MW",
+  "powerMw": 672,
+  "investor": "EÜAŞ (state; built as build-operate-transfer)",
+  "start": "2000 (operating)",
+  "horizonYear": 2025,
+  "coords": [
+   37.05,
+   37.89
+  ],
+  "desc": "Euphrates plant near Birecik.",
+  "fuel": "Run-of-river"
+ },
+ {
+  "id": "tr-hydro-deriner",
+  "country": "TR",
+  "name": "Deriner Dam (TR)",
+  "power": "670 MW",
+  "powerMw": 670,
+  "investor": "EÜAŞ (state)",
+  "start": "2013 (operating)",
+  "horizonYear": 2025,
+  "coords": [
+   41.18,
+   41.87
+  ],
+  "desc": "High arch dam on the Çoruh in Artvin.",
+  "fuel": "Hydropower plant (reservoir)"
+ },
+ {
+  "id": "tr-hydro-upper-kalekoy",
+  "country": "TR",
+  "name": "Upper Kaleköy Dam (TR)",
+  "power": "627 MW",
+  "powerMw": 627,
+  "investor": "Kalehan",
+  "start": "2018 (operating)",
+  "horizonYear": 2025,
+  "coords": [
+   39.13,
+   40.53
+  ],
+  "desc": "Murat river plant in Bingöl; location approximate.",
+  "fuel": "Hydropower plant (reservoir)"
+ },
+ {
+  "id": "tr-hydro-beyhan-1",
+  "country": "TR",
+  "name": "Beyhan 1 Dam (TR)",
+  "power": "582 MW",
+  "powerMw": 582,
+  "investor": "Kalehan",
+  "start": "2015 (operating)",
+  "horizonYear": 2025,
+  "coords": [
+   38.77,
+   40.2
+  ],
+  "desc": "Murat river plant; 582 MWe per the owner (550 MW also quoted). Location approximate.",
+  "fuel": "Hydropower plant (reservoir)"
+ },
+ {
+  "id": "tr-hydro-yusufeli",
+  "country": "TR",
+  "name": "Yusufeli Dam (TR)",
+  "power": "558 MW",
+  "powerMw": 558,
+  "investor": "DSİ / EÜAŞ (state)",
+  "start": "2024-2025 (operating)",
+  "horizonYear": 2025,
+  "coords": [
+   40.82,
+   41.72
+  ],
+  "desc": "Very high arch dam on the Çoruh in Artvin.",
+  "fuel": "Hydropower plant (reservoir)"
+ },
+ {
+  "id": "tr-hydro-oymapinar",
+  "country": "TR",
+  "name": "Oymapınar Dam (TR)",
+  "power": "540 MW",
+  "powerMw": 540,
+  "investor": "Cengiz (Eti Alüminyum)",
+  "start": "1984 (operating)",
+  "horizonYear": 2025,
+  "coords": [
+   36.91,
+   31.53
+  ],
+  "desc": "Manavgat river plant supplying the Seydişehir aluminium works.",
+  "fuel": "Hydropower plant (reservoir)"
+ },
+ {
+  "id": "tr-hydro-boyabat",
+  "country": "TR",
+  "name": "Boyabat Dam (TR)",
+  "power": "513 MW",
+  "powerMw": 513,
+  "investor": "Doğuş Enerji and partners",
+  "start": "2012 (operating)",
+  "horizonYear": 2025,
+  "coords": [
+   41.36,
+   34.78
+  ],
+  "desc": "Kızılırmak plant in Sinop province; owner not re-verified, location approximate.",
+  "fuel": "Hydropower plant (reservoir)"
+ },
+ {
+  "id": "tr-hydro-berke",
+  "country": "TR",
+  "name": "Berke Dam (TR)",
+  "power": "510 MW",
+  "powerMw": 510,
+  "investor": "EÜAŞ (state)",
+  "start": "2002 (operating)",
+  "horizonYear": 2025,
+  "coords": [
+   37.51,
+   36.45
+  ],
+  "desc": "Ceyhan river arch dam; location approximate.",
+  "fuel": "Hydropower plant (reservoir)"
+ },
+ {
+  "id": "tr-hydro-hasan-ugurlu",
+  "country": "TR",
+  "name": "Hasan Uğurlu Dam (TR)",
+  "power": "500 MW",
+  "powerMw": 500,
+  "investor": "EÜAŞ (state)",
+  "start": "1981 (operating)",
+  "horizonYear": 2025,
+  "coords": [
+   40.92,
+   36.64
+  ],
+  "desc": "Yeşilırmak plant in Samsun.",
+  "fuel": "Hydropower plant (reservoir)"
+ },
+ {
+  "id": "tr-hydro-lower-kalekoy",
+  "country": "TR",
+  "name": "Lower Kaleköy Dam (TR)",
+  "power": "500 MW",
+  "powerMw": 500,
+  "investor": "Kalehan",
+  "start": "2020-2021 (operating)",
+  "horizonYear": 2025,
+  "coords": [
+   38.95,
+   40.55
+  ],
+  "desc": "Murat river plant with GE turbines, combined with an 80 MW solar field; location approximate.",
+  "fuel": "Hydropower plant (reservoir)"
+ },
+ {
+  "id": "tr-hydro-gokcekaya-psh",
+  "country": "TR",
+  "name": "Gökçekaya pumped storage (TR)",
+  "power": "1,400 MW",
+  "powerMw": 1400,
+  "investor": "EÜAŞ (state)",
+  "start": "2032 or later (planned; uncertain)",
+  "horizonYear": 2035,
+  "coords": [
+   40.04,
+   31.02
+  ],
+  "desc": "4x350 MW pumped-storage scheme on the Sakarya, long studied with JICA and dropped from recent investment programmes. Separately, EÜAŞ put two pumped-storage plants totalling over 2,000 MW (sites not named) into its 2027 programme.",
+  "fuel": "Pumped-storage plant (PSH)"
  }
 ]);
 HVDC_CORRIDORS.push(...[
@@ -9146,6 +10237,90 @@ HVDC_CORRIDORS.push(...[
    }
   ],
   "desc": "EU PCI/PMI project in procurement (Sep 2026 tender notice); route and landing points approximate."
+ },
+ {
+  "id": "tr-hvdc-georgia-b2b",
+  "country": "TR",
+  "name": "Georgia-Turkey back-to-back link (Akhaltsikhe-Borçka) (TR)",
+  "power": "700 MW",
+  "length": "about 150 km (400 kV AC line with HVDC back-to-back)",
+  "investor": "Georgian State Electrosystem and TEİAŞ",
+  "start": "2013 (operating)",
+  "horizonYear": 2025,
+  "routeText": "Akhaltsikhe (Georgia) to Borçka (Turkey)",
+  "coords": [
+   [
+    41.64,
+    42.99
+   ],
+   [
+    41.55,
+    42.45
+   ],
+   [
+    41.36,
+    41.68
+   ]
+  ],
+  "stations": [
+   {
+    "name": "Akhaltsikhe back-to-back (GE)",
+    "coords": [
+     41.64,
+     42.99
+    ]
+   },
+   {
+    "name": "Borçka substation",
+    "coords": [
+     41.36,
+     41.68
+    ]
+   }
+  ],
+  "desc": "Asynchronous link through a back-to-back converter located on the Georgian side; rating from general knowledge of the Black Sea Transmission Network, route approximate."
+ },
+ {
+  "id": "tr-hvdc-iran-van-b2b",
+  "country": "TR",
+  "name": "Iran-Turkey Van back-to-back (TR)",
+  "power": "600 MW",
+  "length": "back-to-back station (400 kV Khoy-Van line)",
+  "investor": "TEİAŞ and Iran Grid Management Co.",
+  "start": "2022-2024 (operating; operation contract January 2024)",
+  "horizonYear": 2025,
+  "routeText": "Khoy (Iran) to Van (Turkey)",
+  "coords": [
+   [
+    38.55,
+    44.95
+   ],
+   [
+    38.55,
+    44.2
+   ],
+   [
+    38.5,
+    43.4
+   ]
+  ],
+  "stations": [
+   {
+    "name": "Van back-to-back",
+    "coords": [
+     38.5,
+     43.4
+    ]
+   },
+   {
+    "name": "Khoy",
+    "coords": [
+     38.55,
+     44.95
+    ]
+   }
+  ],
+  "desc": "Converter station at Van for power exchange with Iran; 600 MW is the contracted figure from Iranian sources."
  }
 ]);
 const SOLAR_PLANTS = [
@@ -11126,6 +12301,272 @@ const SOLAR_PLANTS = [
   "desc": "Sources give 120 or 140 MW; spatial plan and environmental assessment are still pending."
  },
  {
+  "id": "tr-solar-karapinar-kalyon",
+  "country": "TR",
+  "name": "Karapinar YEKA solar (Kalyon) (TR)",
+  "type": "solar",
+  "power": "1,350 MWp",
+  "powerMw": 1350,
+  "investor": "Kalyon Enerji",
+  "start": "2023 (operating)",
+  "horizonYear": 2025,
+  "coords": [
+   37.75,
+   33.58
+  ],
+  "moduleBrand": "Kalyon PV",
+  "moduleNote": "Modules from Kalyon PV's own factory; single-axis tracking",
+  "builder": "Kalyon",
+  "desc": "Turkey's largest solar plant, in Konya province, built under the first YEKA solar tender. A further 500 MW extension was reported by one outlet but not confirmed."
+ },
+ {
+  "id": "tr-solar-karapinar-kalyon-2024",
+  "country": "TR",
+  "name": "Karapinar YEKA 2024 solar (Kalyon) (TR)",
+  "type": "solar",
+  "power": "520 MWp",
+  "powerMw": 520,
+  "investor": "Kalyon Enerji",
+  "start": "2027 (planned; approximate)",
+  "horizonYear": 2027,
+  "coords": [
+   37.7,
+   33.5
+  ],
+  "moduleBrand": null,
+  "moduleNote": "Module supplier not confirmed for this phase",
+  "builder": null,
+  "desc": "385 MWe (about 520 MWp) awarded to Kalyon in the YEKA GES-2024 tender in early 2025. Commissioning year is an estimate."
+ },
+ {
+  "id": "tr-solar-sivas-acwa",
+  "country": "TR",
+  "name": "Sivas solar (ACWA Power) (TR)",
+  "type": "solar",
+  "power": "1,000 MW",
+  "powerMw": 1000,
+  "investor": "ACWA Power",
+  "start": "2029 (planned; financing being arranged)",
+  "horizonYear": 2029,
+  "coords": [
+   39.75,
+   37.0
+  ],
+  "moduleBrand": null,
+  "moduleNote": "Module supplier and EPC not yet reported; at least 50% local content",
+  "builder": null,
+  "desc": "One of two 1 GW plants under the Turkiye-Saudi agreement, with power sold to EUAS. Sources give 2028 or 2029; AC or DC basis not stated and location approximate."
+ },
+ {
+  "id": "tr-solar-taseli-acwa",
+  "country": "TR",
+  "name": "Taseli solar, Karaman (ACWA Power) (TR)",
+  "type": "solar",
+  "power": "1,000 MW",
+  "powerMw": 1000,
+  "investor": "ACWA Power",
+  "start": "2029 (planned; financing being arranged)",
+  "horizonYear": 2029,
+  "coords": [
+   36.85,
+   33.05
+  ],
+  "moduleBrand": null,
+  "moduleNote": "Module supplier and EPC not yet reported; at least 50% local content",
+  "builder": null,
+  "desc": "Second 1 GW ACWA plant, on the Taseli plateau in Karaman province. Sources give 2028 or 2029; AC or DC basis not stated and location approximate."
+ },
+ {
+  "id": "tr-solar-eskisehir-efor",
+  "country": "TR",
+  "name": "Eskisehir YEKA 2025 solar (Efor) (TR)",
+  "type": "solar",
+  "power": "260 MW",
+  "powerMw": 260,
+  "investor": "Efor Holding",
+  "start": "2028 (planned; approximate)",
+  "horizonYear": 2028,
+  "coords": [
+   39.5,
+   31.55
+  ],
+  "moduleBrand": null,
+  "moduleNote": "Module supplier not found",
+  "builder": null,
+  "desc": "260 MWe lot for which Efor Holding made the best offer in the YEKA GES-2025 tender. DC size, site and timing not published; marker approximate."
+ },
+ {
+  "id": "tr-solar-karaman-temmuz",
+  "country": "TR",
+  "name": "Karaman YEKA 2024 solar (Temmuz) (TR)",
+  "type": "solar",
+  "power": "200 MW",
+  "powerMw": 200,
+  "investor": "Temmuz Gunes Enerji",
+  "start": "2027 (planned; approximate)",
+  "horizonYear": 2027,
+  "coords": [
+   37.25,
+   33.35
+  ],
+  "moduleBrand": null,
+  "moduleNote": "Module supplier not found",
+  "builder": null,
+  "desc": "200 MWe awarded in the YEKA GES-2024 tender. AC figure; timing and exact site are estimates."
+ },
+ {
+  "id": "tr-solar-diyarbakir-egesa",
+  "country": "TR",
+  "name": "Diyarbakir YEKA 2026 solar (Egesa) (TR)",
+  "type": "solar",
+  "power": "200 MW",
+  "powerMw": 200,
+  "investor": "Egesa Elektrik",
+  "start": "2029 (planned; approximate)",
+  "horizonYear": 2029,
+  "coords": [
+   37.9,
+   40.15
+  ],
+  "moduleBrand": null,
+  "moduleNote": "Module supplier not yet chosen or reported",
+  "builder": null,
+  "desc": "200 MW lot reported as won by Egesa in the YEKA GES-2026 tender (November 2026), based on a single winner list. Site and timing approximate."
+ },
+ {
+  "id": "tr-solar-viransehir-kalyon",
+  "country": "TR",
+  "name": "Viransehir solar (Kalyon) (TR)",
+  "type": "solar",
+  "power": "195 MWp",
+  "powerMw": 195,
+  "investor": "Kalyon Enerji",
+  "start": "2026 (financed; completion not confirmed)",
+  "horizonYear": 2026,
+  "coords": [
+   37.23,
+   39.76
+  ],
+  "moduleBrand": null,
+  "moduleNote": "GE Vernova inverter stations; PV Hardware trackers; module supplier not confirmed",
+  "builder": "Inogen (with GE Vernova)",
+  "desc": "Sites in Sanliurfa (150 MWe) within Kalyon's UK Export Finance-backed 390 MWp portfolio, partly meant to power Kalyon's panel factory. Commissioning could not be confirmed."
+ },
+ {
+  "id": "tr-solar-erzin1-limak",
+  "country": "TR",
+  "name": "Erzin-1 solar (Limak) (TR)",
+  "type": "solar",
+  "power": "140 MWp",
+  "powerMw": 140,
+  "investor": "Limak Yenilenebilir Enerji",
+  "start": "2024 (operating)",
+  "horizonYear": 2025,
+  "coords": [
+   36.95,
+   36.19
+  ],
+  "moduleBrand": null,
+  "moduleNote": "Bifacial modules (maker not found); GE Vernova FLEXINVERTER",
+  "builder": "Inogen (with GE Vernova)",
+  "desc": "YEKA plant of 100 MWac in Hatay province."
+ },
+ {
+  "id": "tr-solar-erzin2-icenterra",
+  "country": "TR",
+  "name": "Erzin-2 solar (IC Enterra) (TR)",
+  "type": "solar",
+  "power": "135.6 MWp",
+  "powerMw": 136,
+  "investor": "IC Enterra Yenilenebilir",
+  "start": "2025 (operating)",
+  "horizonYear": 2025,
+  "coords": [
+   36.92,
+   36.17
+  ],
+  "moduleBrand": null,
+  "moduleNote": "Module supplier and EPC not found",
+  "builder": null,
+  "desc": "100 MWe YEKA plant in Hatay, completed in stages in 2024-2025 with AIIB and TSKB finance."
+ },
+ {
+  "id": "tr-solar-bor-nigde",
+  "country": "TR",
+  "name": "Bor solar (Nigde) (TR)",
+  "type": "solar",
+  "power": "130 MWp",
+  "powerMw": 130,
+  "investor": "Ecogreen Enerji (also listed in Kalyon's portfolio)",
+  "start": "2023 (operating)",
+  "horizonYear": 2025,
+  "coords": [
+   37.89,
+   34.56
+  ],
+  "moduleBrand": null,
+  "moduleNote": "GE Vernova inverter stations; PV Hardware trackers; module maker not confirmed",
+  "builder": "Inogen (with GE Vernova)",
+  "desc": "100 MWac YEKA plant. Sources conflict on the owner: GE and trade press name Ecogreen, while UK Export Finance lists Bor under Kalyon."
+ },
+ {
+  "id": "tr-solar-beypazari-oyak",
+  "country": "TR",
+  "name": "Beypazari solar (OYAK Cimento) (TR)",
+  "type": "solar",
+  "power": "115.5 MWp",
+  "powerMw": 116,
+  "investor": "OYAK Cimento",
+  "start": "2026 (operating)",
+  "horizonYear": 2026,
+  "coords": [
+   40.17,
+   31.92
+  ],
+  "moduleBrand": null,
+  "moduleNote": "Module supplier and EPC not found",
+  "builder": null,
+  "desc": "Self-consumption plant in Ankara province (97.8 MWe), commissioned April 2026; expected yield about 182 GWh a year."
+ },
+ {
+  "id": "tr-solar-konya-is",
+  "country": "TR",
+  "name": "Konya YEKA 2026 solar (Is Enerji) (TR)",
+  "type": "solar",
+  "power": "110 MW",
+  "powerMw": 110,
+  "investor": "Is Enerji",
+  "start": "2029 (planned; approximate)",
+  "horizonYear": 2029,
+  "coords": [
+   37.95,
+   32.9
+  ],
+  "moduleBrand": null,
+  "moduleNote": "Module supplier not yet chosen or reported",
+  "builder": null,
+  "desc": "110 MW lot reported as won by Is Enerji in the YEKA GES-2026 tender. Site and timing approximate."
+ },
+ {
+  "id": "tr-solar-erzurum-stone",
+  "country": "TR",
+  "name": "Erzurum-1 YEKA 2025 solar (Stone Enerji) (TR)",
+  "type": "solar",
+  "power": "100 MW",
+  "powerMw": 100,
+  "investor": "Stone Enerji",
+  "start": "2028 (planned; approximate)",
+  "horizonYear": 2028,
+  "coords": [
+   39.95,
+   41.35
+  ],
+  "moduleBrand": null,
+  "moduleNote": "Module supplier not found",
+  "builder": null,
+  "desc": "100 MWe lot won by Stone Enerji in the YEKA GES-2025 tender. Site and timing approximate."
+ },
+ {
   "id": "es-solar-mula",
   "type": "solar",
   "name": "Mula Photovoltaic (ES)",
@@ -11808,6 +13249,7 @@ COUNTRY_STATS.data.MD = {"coal": {"gen": 0, "avg": 0.0, "cap": 1.4}, "gas": {"ge
 COUNTRY_STATS.data.IS = {"coal": {"gen": 0, "avg": 0.0, "cap": 0}, "gas": {"gen": 0, "avg": 0.0, "cap": 0}, "otherFossil": {"gen": 0, "avg": 0.0, "cap": 0}, "nuclear": {"gen": 0, "avg": 0.0, "cap": 0}, "hydro": {"gen": 13.01, "avg": 13.62, "cap": 2.11}, "wind": {"gen": 0.01, "avg": 0.01, "cap": 0.004}, "solar": {"gen": 0.01, "avg": 0.0, "cap": 0}, "bio": {"gen": 0, "avg": 0.0, "cap": 0}, "otherRen": {"gen": 5.24, "avg": 5.65, "cap": 0.808}, "imports": {"gen": 0, "avg": 0.0, "cap": null}, "total": {"gen": 18.27, "avg": 19.28, "cap": 2.92}};
 COUNTRY_STATS.data.CY = {"coal": {"gen": 0, "avg": 0.0, "cap": 0}, "gas": {"gen": 0, "avg": 0.0, "cap": 0}, "otherFossil": {"gen": 4.33, "avg": 4.34, "cap": 1.85}, "nuclear": {"gen": 0, "avg": 0.0, "cap": 0}, "hydro": {"gen": 0, "avg": 0.0, "cap": 0}, "wind": {"gen": 0.21, "avg": 0.22, "cap": 0.17}, "solar": {"gen": 1.19, "avg": 0.84, "cap": 0.86}, "bio": {"gen": 0.05, "avg": 0.06, "cap": 0.01}, "otherRen": {"gen": 0, "avg": 0.0, "cap": 0}, "imports": {"gen": 0, "avg": 0.0, "cap": null}, "total": {"gen": 5.77, "avg": 5.45, "cap": 2.89}};
 COUNTRY_STATS.data.MT = {"coal": {"gen": 0, "avg": 0.0, "cap": 0}, "gas": {"gen": 1.84, "avg": 1.91, "cap": 0.36}, "otherFossil": {"gen": 0.02, "avg": 0.03, "cap": 0.19}, "nuclear": {"gen": 0, "avg": 0.0, "cap": 0}, "hydro": {"gen": 0, "avg": 0.0, "cap": 0}, "wind": {"gen": 0, "avg": 0.0, "cap": 0}, "solar": {"gen": 0.35, "avg": 0.31, "cap": 0.25}, "bio": {"gen": 0.01, "avg": 0.01, "cap": 0}, "otherRen": {"gen": 0, "avg": 0.0, "cap": 0}, "imports": {"gen": 1.03, "avg": 0.75, "cap": null}, "total": {"gen": 2.23, "avg": 2.26, "cap": 0.8}};
+COUNTRY_STATS.data.TR = {"coal": {"gen": 121.4, "avg": 115.7, "cap": 21.02}, "gas": {"gen": 78.36, "avg": 77.46, "cap": 26.94}, "otherFossil": {"gen": 1.03, "avg": 0.81, "cap": 0.57}, "nuclear": {"gen": 0, "avg": 0.0, "cap": 0}, "hydro": {"gen": 57.27, "avg": 63.55, "cap": 32.29}, "wind": {"gen": 39.42, "avg": 35.11, "cap": 14.78}, "solar": {"gen": 37.25, "avg": 21.95, "cap": 25.47}, "bio": {"gen": 8.48, "avg": 7.83, "cap": 1.99}, "otherRen": {"gen": 10.65, "avg": 10.26, "cap": 0.01}, "imports": {"gen": -2.06, "avg": 0.37, "cap": null}, "total": {"gen": 353.86, "avg": 332.66, "cap": 123.07}};
 Object.values(COUNTRY_STATS.data).forEach(d => {
   if (d.nuclear && d.nuclear.cap == null && !d.nuclear.gen) d.nuclear.cap = 0;
   if (d.total && d.total.cap == null) d.total.cap = +Object.entries(d).filter(([k]) => k !== 'total' && k !== 'imports').reduce((a, [, v]) => a + (v.cap || 0), 0).toFixed(2);
@@ -12306,6 +13748,23 @@ const COUNTRY_PARAMS = {
   "coalClosuresGW": {},
   "nuclearClosuresGW": {},
   "notes": "Heavy net importer; solar growth (about 0.83 GW connected by Nov 2026) is the main change."
+ },
+ "TR": {
+  "bessBaseGW2026": 0.5,
+  "bessNote": "Rough estimate for end 2026. Reported operating capacity was about 0.21 GW in early 2026 (Ember/Euronews; 208 MW of storage-integrated projects); no end-2026 official figure found.",
+  "pvAddGW": [
+   4.5,
+   5.0
+  ],
+  "onshoreAddGW": [
+   1.6,
+   2.2
+  ],
+  "cfOffshore": 0.35,
+  "cfOnshore": 0.32,
+  "coalClosuresGW": {},
+  "nuclearClosuresGW": {},
+  "notes": "Turkey targets 120 GW of wind and solar and 5 GW offshore by 2035 and has no coal phase-out date. Storage-linked licences are very large (over 30 GW) but little is built, and grid limits make build rates uncertain."
  }
 };
 const BESS_NATIONAL_EXTRA = {
@@ -12334,7 +13793,8 @@ const BESS_NATIONAL_EXTRA = {
  "CH": "~0.8 GW (Rough estimate: mostly home batteries plus Gurtnellen 58 MW and EWS 28 MW; no official fleet figure found.)",
  "IE": "~1.0 GW (Estimate: grid-scale batteries about 0.75-0.8 GW (ESB Networks 731.5 MW; other source >800 MW) plus home batteries.)",
  "SI": "~0.3 GW (Rough estimate from NGEN (about 200 MWh+ operating) and small systems.)",
- "LU": "~0.1 GW (Guess for home/commercial batteries; no grid battery of 20 MW or more found.)"
+ "LU": "~0.1 GW (Guess for home/commercial batteries; no grid battery of 20 MW or more found.)",
+ "TR": "~0.5 GW (Rough estimate for end 2026. Reported operating capacity was about 0.21 GW in early 2026 (Ember/Euronews; 208 MW of storage-integrated projects); no end-2026 official figure found.)"
 };
 // supplier names: keep the company only; caveats move to the note, "not announced" becomes empty
 [...BESS_NUCLEAR_ITEMS, ...SOLAR_PLANTS].forEach(x => {
