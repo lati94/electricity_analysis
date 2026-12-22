@@ -54,3 +54,22 @@ const sum = (list, f) => list.reduce((a, x) => a + (f(x) || 0), 0);
 const fmt = (v, d = 0) => v == null || isNaN(v) ? '–' : v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
 const short = v => v == null ? '–' : v >= 1e6 ? fmt(v / 1e6, v >= 1e7 ? 1 : 2) + ' M' : v >= 1e3 ? fmt(v / 1e3) + ' k' : fmt(v);
 const isEst = (c, key) => (EV[c].est || []).some(x => x === key || x.startsWith(key));
+
+// ---------- Fuel replaced by electric cars. Passenger cars only; an electric car is assumed to replace a petrol or diesel one.
+const FUEL = { km: 12500, l100: 7.5, price: 80 }; // km a year, litres per 100 km of the car replaced, US$ per barrel
+const BBL_L = 159, BOE_MWH = 1.7, PHEV_E = MWH.phev / MWH.bev; // a plug-in hybrid drives this part of its distance on electricity
+const EFF = { gas: .48, coal: .37, oil: .37 };   // power station efficiency (assumption)
+// OWID has no oil figure for these; rough values in TWh (assumption)
+const OIL_USE_EST = { MN: 22, KH: 43, NP: 28, JO: 62 };
+const oilUse = c => STATS[c].oilUse || OIL_USE_EST[c] || null;
+function fuelSaved(c, y, pace, f = FUEL) {
+  const r = EVModel(pace)[c][y];
+  if (r.bev == null) return null;
+  const litres = f.km * f.l100 / 100 * (r.bev + (r.phev || 0) * PHEV_E);   // a year
+  const bpd = litres / BBL_L / 365, use = oilUse(c), s = STATS[c];
+  const twh = r.twh * f.km / 12500;                                        // charging scales with distance
+  const burnt = k => twh * s[k] / s.total / EFF[k];                        // TWh of fuel, at the average generation mix
+  const oilBurnt = burnt('oil') / BOE_MWH / 365 * 1e6;
+  return { litres, bpd, share: use ? bpd * 365 * BOE_MWH / 1e6 / use * 100 : null, usd: bpd * 365 * f.price, twh, oilBurnt, net: bpd - oilBurnt,
+    gasBcm: burnt('gas') / 10, coalMt: burnt('coal') / 6.5 };
+}

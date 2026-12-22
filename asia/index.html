@@ -121,11 +121,11 @@
 <div id="legend" class="panel"></div>
 <aside id="details" class="panel" hidden></aside>
 
-<script src="data.js?v=2"></script>
+<script src="data.js?v=3"></script>
 <script src="plants.js?v=2"></script>
-<script src="stats.js?v=1"></script>
+<script src="stats.js?v=3"></script>
 <script src="geo.js?v=1"></script>
-<script src="model.js?v=1"></script>
+<script src="model.js?v=3"></script>
 <script>
 (function () {
   const $ = id => document.getElementById(id);
@@ -155,6 +155,8 @@
     bev: { label: 'Battery-electric cars on the road', ramp: BLUE, bins: [3e4, 1e5, 3e5, 1e6, 1e7], count: true, v: c => rows(c).bev },
     phev: { label: 'Plug-in hybrids on the road', ramp: BLUE, bins: [1e4, 5e4, 1e5, 5e5, 5e6], count: true, v: c => rows(c).phev || (rows(c).bev != null && EV[c].phShare ? 0 : null) },
     fleet: { label: 'Battery-electric share of the car fleet', ramp: BLUE, bins: [.5, 2, 5, 10, 25], unit: ' %', d: 1, v: c => rows(c).bev != null && EV[c].cars ? rows(c).bev / EV[c].cars * 100 : null },
+    oil: { label: 'Oil replaced by electric cars (barrels a day)', ramp: AQUA, bins: [500, 2000, 1e4, 5e4, 2e5], count: true, v: c => { const f = fuelSaved(c, state.year, state.pace); return f && f.bpd; } },
+    oilpct: { label: 'Oil replaced as % of oil consumption', ramp: AQUA, bins: [.1, .5, 2, 5, 10], unit: ' %', d: 1, v: c => { const f = fuelSaved(c, state.year, state.pace); return f && f.share; } },
     chargers: { label: 'Public chargers (latest count)', ramp: BLUE, bins: [5e3, 2e4, 5e4, 2e5, 1e6], count: true, v: c => EV[c].chargers },
     demand: { label: 'Electric car charging as % of today\'s generation', ramp: BLUE, bins: [.2, 1, 3, 6, 12], unit: ' %', d: 1, v: c => rows(c).twh == null ? null : rows(c).twh / STATS[c].total * 100 },
     bess: { label: 'National battery storage today (GWh)', ramp: AQUA, bins: [.5, 2, 5, 15, 100], unit: ' GWh', d: 1, v: c => BESS_NATIONAL[c] ? BESS_NATIONAL[c].gwh : null },
@@ -228,6 +230,8 @@
     $('kpis').innerHTML = [
       [`Battery-electric cars ${y}`, short(bev)], [`Plug-in hybrids ${y}`, short(phev)],
       ['BEV share of car fleet', have.length ? fmt(sum(have, c => m[c][y].bev) / sum(have, c => EV[c].cars) * 100, 1) + ' %' : '–'],
+      [`Oil replaced ${y}`, short(sum(cs, c => (fuelSaved(c, y, state.pace) || {}).bpd)) + ' bbl/day'],
+      [`Value of that oil a year`, '$' + fmt(sum(cs, c => (fuelSaved(c, y, state.pace) || {}).usd) / 1e9, 1) + ' bn'],
       [`Charging need ${y}`, fmt(sum(cs, c => m[c][y].twh)) + ' TWh'],
       ['Storage installed today', fmt(sum(nat, n => n.gwh)) + ' GWh'],
       [state.mode === 'new' ? `Sites new in ${y}` : `Mapped sites by ${y}`, fmt(sum(list, s => s.mwh) / 1000, 1) + ' GWh']
@@ -245,6 +249,7 @@
       <tr><td>Latest (${d.asOf26 || '2026'})</td><td>${d.share26 == null ? '–' : fmt(d.share26, 1) + ' %' + star('share26')}</td></tr>
       <tr><td>Passenger cars in total</td><td>${short(d.cars)}${star('cars')}</td></tr><tr><td>Public chargers</td><td>${short(d.chargers)}</td></tr>
       <tr><td>Battery storage today</td><td>${n ? [n.gw != null ? fmt(n.gw, 2) + ' GW' : '', n.gwh != null ? fmt(n.gwh, 1) + ' GWh' : ''].filter(Boolean).join(' · ') + (n.est ? '*' : '') : '–'}</td></tr></table>
+      <table style="margin-top:8px"><tr><th>Fuel replaced</th><th>bbl/day</th><th>% of oil use</th></tr>${years.map(y => { const f = fuelSaved(c, y, state.pace); return `<tr><td>${y}${y > Y0 ? ' (scenario)' : ''}</td><td>${f ? short(f.bpd) : '–'}</td><td>${f && f.share != null ? fmt(f.share, 1) : '–'}</td></tr>`; }).join('')}</table>
       <table style="margin-top:8px"><tr><th>Generation ${s.year}</th><th>TWh</th><th>%</th></tr>${mix.map(([l, k]) => `<tr><td>${l}</td><td>${fmt(s[k], s[k] < 10 ? 1 : 0)}</td><td>${fmt(s[k] / s.total * 100, 1)}</td></tr>`).join('')}<tr><td><b>Total</b></td><td><b>${fmt(s.total)}</b></td><td></td></tr></table>
       <p class="tiny">${d.note}${d.target ? '<br><b>Target:</b> ' + d.target : ''}${n && n.target ? '<br><b>Storage target:</b> ' + n.target : ''}${d.src ? '<br>Sources: ' + d.src : ''}<br>* estimate</p>`;
   }
@@ -265,6 +270,8 @@
     const d = EV[c], r = rows(c), n = BESS_NATIONAL[c], list = BESS_SITES.filter(s => s.c === c).sort((a, b) => b.mwh - a.mwh), tw = TWO_WHEELERS[c];
     panel(`<div class="eyebrow">${regionOf(c)}</div><h3>${cname(c)}</h3>` +
       spec([[`BEV ${state.year}`, short(r.bev)], [`PHEV ${state.year}`, short(r.phev)], ['BEV share of new cars 2025', d.share25 == null ? '–' : fmt(d.share25, 1) + ' %'], ['Public chargers', short(d.chargers)],
+        [`Oil replaced ${state.year}`, fuelSaved(c, state.year, state.pace) ? short(fuelSaved(c, state.year, state.pace).bpd) + ' bbl/day' : '–'],
+        ['Share of oil use', (fuelSaved(c, state.year, state.pace) || {}).share != null ? fmt(fuelSaved(c, state.year, state.pace).share, 1) + ' %' : '–'],
         ['Storage today', n && n.gwh != null ? fmt(n.gwh, 1) + ' GWh' : '–'], ['Electric two-wheelers', tw ? (tw.sold ? short(tw.sold) + ' sold, ' : '') + tw.share + ' % share' : null]]) +
       `<p class="muted">${d.note}</p>${d.target ? `<p class="muted"><b>Target:</b> ${d.target}</p>` : ''}${d.chargerNote ? `<p class="tiny">Chargers: ${d.chargerNote}</p>` : ''}${n ? `<p class="tiny">Storage (${n.asOf || 'n/a'}): ${n.note}</p>` : ''}` +
       (list.length ? `<table><tr><th>Battery site</th><th>MWh</th><th>Year</th></tr>${list.map(s => `<tr data-id="${s.id}" style="cursor:pointer"><td><span class="dot" style="background:${SCOL[s.status]}"></span> ${s.name}</td><td>${fmt(s.mwh)}</td><td>${s.year}</td></tr>`).join('')}</table>` : '<p class="tiny">No large battery sites mapped.</p>'));

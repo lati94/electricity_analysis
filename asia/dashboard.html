@@ -92,10 +92,10 @@
 </main>
 <aside id="drawer" hidden aria-label="Details"></aside>
 
-<script src="data.js?v=2"></script>
+<script src="data.js?v=3"></script>
 <script src="makers.js?v=2"></script>
-<script src="stats.js?v=1"></script>
-<script src="model.js?v=1"></script>
+<script src="stats.js?v=3"></script>
+<script src="model.js?v=3"></script>
 <script>
 (function () {
   const $ = id => document.getElementById(id);
@@ -158,6 +158,13 @@
     if (sn.length) { el.style.height = sn.length * 25 + 40 + 'px'; draw(id, { tooltip: axTip(v => fmt(v, 1) + ' GWh'), grid: { left: 215, right: 46, top: 6, bottom: 24 }, xAxis: valAx(), yAxis: catAx(sn, { inverse: true }), series: [bar('Supplier', sn.map(n => +sup[n].toFixed(2)), C.op, Object.assign({ barMaxWidth: 14 }, endLabel(p => fmt(p.value, 1))))] }); }
     else el.innerHTML = '<p class="sub">No supplier named for this selection.</p>';
   }
+
+  // fuel figures follow the BEV / PHEV filter
+  const fs = (c, y) => { const r = fuelSaved(c, y == null ? state.year : y, state.pace); if (!r || state.pt === 'both') return r;
+    const all = EVModel(state.pace)[c][y == null ? state.year : y], e = (all.phev || 0) * PHEV_E, k = state.pt === 'bev' ? all.bev / (all.bev + e || 1) : e / (all.bev + e || 1);
+    const o = {}; Object.keys(r).forEach(n => { o[n] = n === 'share' && r[n] == null ? null : r[n] * k; }); return o; };
+  const fsum = (l, k, y) => sum(l, c => (fs(c, y) || {})[k]);
+  const bn = v => v < 1e8 ? '$' + fmt(v / 1e6) + ' m' : '$' + fmt(v / 1e9, v < 1e10 ? 1 : 0) + ' bn';
 
   // ---------------------------------------------------------------- pages
   const TABS = {
@@ -262,6 +269,40 @@
       $('st-sup').innerHTML = named.length ? `<thead><tr><th>Supplier</th>${cols.map(c => `<th class="num">${c}</th>`).join('')}<th class="num">Total</th></tr></thead><tbody>${sup.map(a => `<tr><td>${a}</td>${cols.map(c => `<td class="num">${gwh(a, c) ? fmt(gwh(a, c), 1) : ''}</td>`).join('')}<td class="num">${fmt(gwh(a), 1)}</td></tr>`).join('')}</tbody>` : '<tbody><tr><td>No supplier named for this selection.</td></tr></tbody>';
     } },
 
+    fuel: { name: 'Oil & gas', take() {
+      const l = cs().filter(c => fs(c)), bpd = fsum(l, 'bpd'), withUse = l.filter(c => oilUse(c));
+      if (!bpd) return ['No fuel figures for this selection.'];
+      const top = l.slice().sort((a, b) => fs(b).bpd - fs(a).bpd)[0], rel = withUse.slice().sort((a, b) => fs(b).share - fs(a).share)[0];
+      const gas = fsum(l, 'gasBcm'), coal = fsum(l, 'coalMt');
+      return [`In ${state.year}${state.year > Y0 ? ' (' + state.pace + ' scenario)' : ''}, ${ptLabel()} in ${names()} replace about <b>${short(bpd)} barrels of oil a day</b>, <b>${fmt(sum(withUse, c => fs(c).bpd) * 365 * BOE_MWH / 1e6 / sum(withUse, c => oilUse(c)) * 100, 1)} %</b> of their oil use, worth about <b>${bn(fsum(l, 'usd'))}</b> a year at $${FUEL.price} a barrel.`,
+        `<b>${cname(top)}</b> replaces the most barrels; <b>${cname(rel)}</b> the largest part of its own oil use (${fmt(fs(rel).share, 1)} %).`,
+        `Electric cars hardly replace gas directly. Charging them adds demand at power stations: about <b>${fmt(gas, 1)} bcm of gas</b> and <b>${fmt(coal)} million tonnes of coal</b> a year at today's generation mix.`];
+    }, render() {
+      const l = cs().filter(c => fs(c)), litres = fsum(l, 'litres');
+      const field = (k, label, min, max, step) => `<label style="display:inline-flex;gap:8px;align-items:center;margin-right:22px">${label}<input type="number" data-f="${k}" value="${FUEL[k]}" min="${min}" max="${max}" step="${step}" style="width:90px;font:inherit;color:inherit;background:var(--raise);border:1px solid var(--hair);border-radius:8px;padding:5px 8px" /></label>`;
+      $('content').innerHTML = `<div class="card"><h3>Assumptions you can change</h3><div class="sub">What each electric car replaces. A plug-in hybrid counts for ${fmt(PHEV_E * 100)} % of a battery-electric car.</div>${field('km', 'Km driven a year', 3000, 40000, 500)}${field('l100', 'Fuel car, litres per 100 km', 3, 20, 0.5)}${field('price', 'Oil price, $ a barrel', 20, 250, 5)}</div>` +
+        kpiRow([
+          [`Oil replaced, ${state.year}`, short(fsum(l, 'bpd')), 'barrels a day'],
+          ['Petrol and diesel not burned', fmt(litres / 1e9, 1) + ' bn', 'litres a year'],
+          ['Value of that oil', bn(fsum(l, 'usd')), 'a year, crude price'],
+          ['Net of oil burned to charge', short(fsum(l, 'net')), 'barrels a day'],
+          ['Extra gas in power stations', fmt(fsum(l, 'gasBcm'), 1) + ' bcm', 'a year'],
+          ['Extra coal in power stations', fmt(fsum(l, 'coalMt')) + ' Mt', 'a year'],
+          ['Electricity used', fmt(fsum(l, 'twh')) + ' TWh', 'a year'],
+          ['Cars counted', short(sum(l, c => plug(c))), ptLabel()]
+        ]) + card('Oil replaced, 2021 to 2036', 'Thousand barrels a day. Solid: recorded fleet. Faded: scenario.', 'c-ot', 360) +
+        `<div class="grid">${card(`Barrels a day replaced, ${state.year}`, 'By economy.', 'c-ob')}${card(`Share of oil consumption, ${state.year}`, 'Against total oil use of all sectors in the latest year.', 'c-os')}</div>` +
+        `<div class="card"><h3>Fuel table</h3><div class="sub">* rough oil consumption figure. Gas and coal are what power stations burn extra to charge the cars.</div><div class="tablewrap"><table id="t"></table></div></div>`;
+      $('content').querySelectorAll('[data-f]').forEach(el => el.onchange = () => { const v = +el.value; if (v >= +el.min && v <= +el.max) FUEL[el.dataset.f] = v; render(); });
+      draw('c-ot', { tooltip: axTip(v => v == null ? '–' : fmt(v) + ' thousand b/d'), grid: { left: 52, right: 12, top: 16, bottom: 26 }, xAxis: catAx(YEARS.map(String)), yAxis: valAx(),
+        series: [bar('Oil replaced', YEARS.map(y => { const k = cs().filter(c => fs(c, y)); return { value: k.length ? +(fsum(k, 'bpd', y) / 1e3).toFixed(1) : null, itemStyle: { color: C.op, opacity: y <= Y0 ? 1 : .5 } }; }), C.op)] });
+      const by = l.slice().sort((a, b) => fs(b).bpd - fs(a).bpd);
+      hbar('c-ob', by, [bar('Barrels a day', by.map(c => Math.round(fs(c).bpd)), C.op, Object.assign({ barMaxWidth: 14 }, endLabel(p => short(p.value))))], v => fmt(v) + ' b/d');
+      const sh = l.filter(c => oilUse(c)).sort((a, b) => fs(b).share - fs(a).share);
+      hbar('c-os', sh, [bar('Of oil use', sh.map(c => +fs(c).share.toFixed(2)), C.bev, Object.assign({ barMaxWidth: 14 }, endLabel(p => fmt(p.value, 1) + ' %')))], v => fmt(v, 2) + ' %');
+      table('t', ['Economy', 'Barrels/day', 'Litres a year (m)', '% of oil use', 'Value a year', 'Net barrels/day', 'Extra gas (bcm)', 'Extra coal (Mt)'], by, c => { const f = fs(c); return [cname(c), fmt(f.bpd), fmt(f.litres / 1e6), f.share == null ? '–' : fmt(f.share, 1) + ' %' + (OIL_USE_EST[c] ? '*' : ''), bn(f.usd), fmt(f.net), fmt(f.gasBcm, 2), fmt(f.coalMt, 2)]; }, 'c');
+    } },
+
     charging: { name: 'Charging & targets', take() {
       const l = cs().filter(c => EV[c].chargers && row(c, Y0).bev != null), r = c => (row(c, Y0).bev + (row(c, Y0).phev || 0)) / EV[c].chargers;
       if (!l.length) return ['No charger counts for this selection.'];
@@ -332,6 +373,7 @@
 
     sources: { name: 'Data & method', take() { return ['Treat this as a research first pass: good for comparing orders of magnitude, not for quoting a single figure without checking it.']; }, render() {
       $('content').innerHTML = `<div class="card"><h3>How the scenario works</h3><div class="sub">After 2025, new car sales stay at their 2025 level. The battery-electric share starts at its latest 2026 value and moves along an S-curve to an assumed 2035 end point per economy (slower: ×${PACE.slow}, faster: ×${PACE.fast}, capped at 97 %). Plug-in hybrid sales fade out over ten years. ${RETIRE * 100} % of the electric fleet retires each year. Charging: ${MWH.bev} MWh a year per battery-electric car, ${MWH.phev} MWh per plug-in hybrid. Economies without sales data are held flat. Vans, trucks, buses and two-wheelers are not counted.</div></div>` +
+        `<div class="card"><h3>How the oil and gas figures work</h3><div class="sub">Each battery-electric car replaces a petrol or diesel car driving ${fmt(FUEL.km)} km a year at ${FUEL.l100} litres per 100 km; a plug-in hybrid replaces ${fmt(PHEV_E * 100)} % of that. One barrel is ${BBL_L} litres of fuel; refinery losses are ignored. The extra fuel burned to charge assumes the average generation mix and power station efficiencies of ${EFF.gas * 100} % (gas) and ${EFF.coal * 100} % (coal and oil). Oil consumption is from Our World in Data; Mongolia, Cambodia, Nepal and Jordan are rough assumptions. Singapore's figure includes a large refining and shipping-fuel hub, so its percentage is low. Cars running on gas are not modelled. For comparison, IEA and Ember put world oil displacement by all electric vehicles at about 1.7 million barrels a day in 2025; the figures here cover only passenger cars in Asia, so they are lower.</div></div>` +
         `<div class="card"><h3>What is behind each economy</h3><div class="sub">"Estimated" lists the fields that are not published figures.</div><div class="tablewrap" style="max-height:none"><table id="t"></table></div></div>`;
       table('t', ['Economy', 'Sources', 'Estimated fields', 'Note'], cs(), c => [cname(c), EV[c].src || '–', EV[c].est.join(', ') || '–', EV[c].note], 'c', []);
     } }
@@ -352,7 +394,7 @@
   }
   function openCountry(c) {
     const d = EV[c], n = BESS_NATIONAL[c], r = row(c);
-    drawer(`<div class="flabel">${regionOf(c)}</div><h2>${cname(c)}</h2>` + spec([[`BEV ${state.year}`, short(r.bev)], [`PHEV ${state.year}`, short(r.phev)], ['BEV share of new cars 2025', d.share25 == null ? '–' : fmt(d.share25, 1) + ' %' + star(c, 'share25')], ['Passenger cars', short(d.cars) + star(c, 'cars')], ['Public chargers', short(d.chargers)], ['Storage today', n && n.gwh != null ? fmt(n.gwh, 1) + ' GWh' + (n.est ? '*' : '') : '–'], ['Generation ' + STATS[c].year, fmt(STATS[c].total) + ' TWh']]) +
+    drawer(`<div class="flabel">${regionOf(c)}</div><h2>${cname(c)}</h2>` + spec([[`BEV ${state.year}`, short(r.bev)], [`PHEV ${state.year}`, short(r.phev)], ['BEV share of new cars 2025', d.share25 == null ? '–' : fmt(d.share25, 1) + ' %' + star(c, 'share25')], ['Passenger cars', short(d.cars) + star(c, 'cars')], ['Public chargers', short(d.chargers)], ['Storage today', n && n.gwh != null ? fmt(n.gwh, 1) + ' GWh' + (n.est ? '*' : '') : '–'], [`Oil replaced ${state.year}`, fs(c) ? short(fs(c).bpd) + ' bbl/day' : '–'], ['Share of oil use', (fs(c) || {}).share != null ? fmt(fs(c).share, 1) + ' %' : '–'], ['Generation ' + STATS[c].year, fmt(STATS[c].total) + ' TWh']]) +
       `<p>${d.note}</p>${d.target ? `<p><b>Target:</b> ${d.target}</p>` : ''}${n ? `<p><b>Storage:</b> ${n.note}</p>` : ''}${d.src ? `<p class="flabel">Sources: ${d.src}</p>` : ''}<p><button class="btn" id="only">Show only ${cname(c)}</button> <a class="btn" href="index.html?country=${c}&year=${state.year}">Open on map →</a></p>`);
     $('only').onclick = () => { state.on = new Set([c]); $('drawer').hidden = true; render(); };
   }
