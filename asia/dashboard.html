@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Asia Electric Mobility and Storage Dashboard | BEV, PHEV, BESS</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
+<style>
+  [hidden] { display: none !important; }
+  :root[data-theme="dark"] { color-scheme: dark; --page: #0b0b0b; --surface: #191919; --raise: #232323; --ink: #efefef; --ink2: #9c9c9c; --grid: #303030; --axis: #474747; --hair: rgba(255,255,255,.10); --hair2: rgba(255,255,255,.18); }
+  :root[data-theme="light"] { color-scheme: light; --page: #f4f4f4; --surface: #fff; --raise: #f1f1f1; --ink: #191919; --ink2: #666; --grid: #e7e7e7; --axis: #c2c2c2; --hair: rgba(11,11,11,.10); --hair2: rgba(11,11,11,.20); }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
+  button, select, input { font: inherit; color: inherit; }
+  header { position: sticky; top: 0; z-index: 30; background: color-mix(in srgb, var(--page) 92%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--hair); }
+  .wrap { max-width: 1360px; margin: 0 auto; padding: 0 28px; }
+  .bar1 { display: flex; align-items: center; gap: 16px; padding: 10px 0 6px; flex-wrap: wrap; }
+  h1 { margin: 0; font-size: 17px; font-weight: 650; }
+  .bar1 small { display: block; color: var(--ink2); font-size: 12px; }
+  .spacer { flex: 1; }
+  .btn { border: 1px solid var(--hair2); background: transparent; padding: 6px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 550; cursor: pointer; text-decoration: none; color: var(--ink); }
+  .btn:hover { background: var(--raise); }
+  nav { display: flex; overflow-x: auto; border-bottom: 1px solid var(--hair); }
+  nav button { background: none; border: 0; border-bottom: 2px solid transparent; color: var(--ink2); padding: 8px 13px; font-size: 13px; font-weight: 550; cursor: pointer; white-space: nowrap; }
+  nav button.on { color: var(--ink); border-bottom-color: var(--ink); }
+  .bar2 { display: flex; flex-wrap: wrap; gap: 8px 22px; padding: 10px 0 12px; align-items: center; }
+  .flabel { font-size: 11px; color: var(--ink2); margin-right: 6px; }
+  .seg { display: inline-flex; border: 1px solid var(--hair2); border-radius: 8px; overflow: hidden; }
+  .seg button { background: transparent; border: 0; color: var(--ink2); padding: 4px 11px; font-size: 12px; cursor: pointer; }
+  .seg button + button { border-left: 1px solid var(--hair); }
+  .seg button.on { background: var(--raise); color: var(--ink); font-weight: 600; }
+  .yearbox { display: flex; align-items: center; gap: 10px; }
+  details.cp summary { cursor: pointer; font-size: 12.5px; }
+  details.cp { flex-basis: 100%; }
+  .region { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 6px; align-items: center; }
+  .region .flabel { min-width: 108px; }
+  .chip { border: 1px solid var(--hair); background: transparent; color: var(--ink2); border-radius: 999px; padding: 2px 11px; font-size: 12px; cursor: pointer; }
+  .chip.on { color: var(--ink); background: var(--raise); border-color: var(--hair2); }
+  main { padding-top: 22px; padding-bottom: 70px; }
+  .take { border-left: 3px solid var(--ink); padding: 2px 0 2px 16px; margin-bottom: 22px; }
+  .take .k { font-size: 12px; color: var(--ink2); margin-bottom: 4px; }
+  .take p { margin: 3px 0; font-size: 15px; max-width: 100ch; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 12px; }
+  .kpi { background: var(--surface); border: 1px solid var(--hair); border-radius: 12px; padding: 14px 16px; }
+  .kpi .l, .kpi .s { font-size: 12px; color: var(--ink2); }
+  .kpi .v { font-size: 27px; font-weight: 650; letter-spacing: -.02em; margin-top: 4px; }
+  .grid { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 12px; }
+  .card { background: var(--surface); border: 1px solid var(--hair); border-radius: 12px; padding: 16px 18px 12px; min-width: 0; margin-bottom: 12px; }
+  .grid .card { margin: 0; }
+  .card h3 { margin: 0; font-size: 14px; }
+  .card .sub { color: var(--ink2); font-size: 12px; margin: 2px 0 8px; max-width: 100ch; }
+  .chart { width: 100%; height: 340px; }
+  .tablewrap { overflow: auto; max-height: 560px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; font-size: 12px; font-weight: 550; color: var(--ink2); padding: 8px 10px; border-bottom: 1px solid var(--hair2); position: sticky; top: 0; background: var(--surface); white-space: nowrap; cursor: pointer; }
+  td { padding: 7px 10px; border-bottom: 1px solid var(--hair); vertical-align: top; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  tbody tr[data-id], tbody tr[data-c] { cursor: pointer; }
+  tbody tr:hover { background: var(--raise); }
+  input[type=search] { background: var(--raise); border: 1px solid var(--hair); border-radius: 8px; padding: 7px 11px; width: 280px; max-width: 100%; margin-bottom: 8px; }
+  .note { color: var(--ink2); font-size: 12px; margin-top: 36px; padding-top: 14px; border-top: 1px solid var(--hair); max-width: 110ch; }
+  #drawer { position: fixed; top: 0; right: 0; height: 100%; width: min(430px, 100%); background: var(--surface); border-left: 1px solid var(--hair2); z-index: 50; padding: 20px; overflow: auto; box-shadow: -16px 0 48px rgba(0,0,0,.35); }
+  .spec { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; }
+  .spec div { background: var(--raise); border-radius: 9px; padding: 8px 11px; font-weight: 550; font-size: 13px; }
+  .spec b { display: block; font-size: 11px; color: var(--ink2); font-weight: 450; }
+  @media (max-width: 1000px) { .kpis { grid-template-columns: repeat(2, 1fr); } .grid { grid-template-columns: 1fr; } }
+  @media (max-width: 600px) { .wrap { padding-left: 14px; padding-right: 14px; } .kpi .v { font-size: 21px; } header { position: static; } }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="bar1">
+    <a class="btn" id="map-link" href="index.html">← Map</a>
+    <div><h1>Asia: electric cars and battery storage</h1><small>26 economies · recorded 2021–2025, scenario to 2036</small></div>
+    <span class="spacer"></span>
+    <button class="btn" id="reset">Reset</button>
+    <button class="btn" id="theme" aria-label="Switch light / dark theme">◐</button>
+  </div>
+  <nav id="tabs" role="tablist"></nav>
+  <div class="bar2">
+    <div class="yearbox"><span class="flabel">Year</span><input type="range" id="year" min="2021" max="2036" value="2030" aria-label="Year" /><b id="year-val"></b></div>
+    <div><span class="flabel">Cars</span><span class="seg" id="s-pt"><button data-v="both" class="on">BEV + PHEV</button><button data-v="bev">BEV</button><button data-v="phev">PHEV</button></span></div>
+    <div><span class="flabel">EV uptake</span><span class="seg" id="s-pace"><button data-v="slow">Slower</button><button data-v="trend" class="on">Trend</button><button data-v="fast">Faster</button></span></div>
+    <div><button class="btn" id="all">All countries</button> <button class="btn" id="no-cn">Without China</button></div>
+    <details class="cp"><summary id="cp-sum"></summary><div id="chips"></div></details>
+  </div>
+</div></header>
+<main class="wrap">
+  <div class="take"><div class="k" id="take-k"></div><div id="take"></div></div>
+  <div id="content"></div>
+  <p class="note">Sources: web search summaries (December 2026) of national statistics, IEA Global EV Outlook 2026, industry bodies, trade press and company releases; electricity generation from Our World in Data (CC BY 4.0). The figures were not checked against the original tables, many are estimates (marked *), and the battery site list covers large and notable projects only.</p>
+</main>
+<aside id="drawer" hidden aria-label="Details"></aside>
+
+<script src="data.js?v=1"></script>
+<script src="stats.js?v=1"></script>
+<script src="model.js?v=1"></script>
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  const PAL = {
+    dark:  { bev: '#338ced', phev: '#e76624', op: '#00a888', con: '#d28e05', plan: '#9887ef', coal: '#8c8c8c', gas: '#e76624', oil: '#5c5c5c', nuclear: '#9887ef', hydro: '#00a888', wind: '#338ced', solar: '#d28e05', other: '#e24d8b' },
+    light: { bev: '#257de0', phev: '#f47230', op: '#00b894', con: '#f2a600', plan: '#6a4ce2', coal: '#7a7a7a', gas: '#f47230', oil: '#bdbdbd', nuclear: '#6a4ce2', hydro: '#00b894', wind: '#257de0', solar: '#f2a600', other: '#ee7fac' }
+  };
+  let theme = 'dark'; try { theme = localStorage.getItem('asia-theme') || 'dark'; } catch (e) {}
+  let C, ink, ink2, grid, axis, surface;
+  const state = { tab: 'overview', year: 2030, pt: 'both', pace: 'trend', on: new Set(CODES), q: '', sort: ['mwh', -1] };
+  const charts = [];
+
+  const cs = () => CODES.filter(c => state.on.has(c));
+  const row = (c, y) => EVModel(state.pace)[c][y == null ? state.year : y];
+  const plug = (c, y) => { const r = row(c, y); if (r.bev == null) return null; return state.pt === 'bev' ? r.bev : state.pt === 'phev' ? (r.phev || 0) : r.bev + (r.phev || 0); };
+  const ptLabel = () => ({ both: 'plug-in cars (BEV + PHEV)', bev: 'battery-electric cars', phev: 'plug-in hybrids' })[state.pt];
+  const sites = () => BESS_SITES.filter(s => state.on.has(s.c));
+  const YEARS = []; for (let y = FIRST; y <= LAST; y++) YEARS.push(y);
+  const names = () => state.on.size === CODES.length ? 'these 26 economies' : state.on.size <= 3 ? cs().map(cname).join(', ') : state.on.size + ' selected economies';
+  const star = (c, k) => isEst(c, k) ? '*' : '';
+
+  // ---------------------------------------------------------------- chart helpers
+  function card(title, sub, id, h) { return `<div class="card"><h3>${title}</h3><div class="sub">${sub}</div><div class="chart" id="${id}" style="height:${h || 340}px"></div></div>`; }
+  const kpiRow = list => `<div class="kpis">${list.map(([l, v, s]) => `<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s || '&nbsp;'}</div></div>`).join('')}</div>`;
+  const tipBase = () => ({ backgroundColor: surface, borderColor: axis, textStyle: { color: ink, fontSize: 12 }, confine: true });
+  const axTip = f => Object.assign(tipBase(), { trigger: 'axis', axisPointer: { type: 'shadow', shadowStyle: { color: grid, opacity: .35 } }, valueFormatter: f });
+  const valAx = extra => Object.assign({ type: 'value', axisLabel: { color: ink2 }, splitLine: { lineStyle: { color: grid } } }, extra || {});
+  const catAx = (data, extra) => Object.assign({ type: 'category', data, axisLine: { lineStyle: { color: axis } }, axisTick: { show: false }, axisLabel: { color: ink2, interval: 0 } }, extra || {});
+  const legend = () => ({ top: 0, left: 0, type: 'scroll', icon: 'roundRect', itemWidth: 10, itemHeight: 10, textStyle: { color: ink2 } });
+  const bar = (name, data, color, extra) => Object.assign({ name, type: 'bar', stack: 's', barMaxWidth: 30, data, itemStyle: { color, borderColor: surface, borderWidth: 1 } }, extra || {});
+  function draw(id, opt) { const el = $(id); const c = echarts.init(el); c.setOption(Object.assign({ animationDuration: 300 }, opt)); charts.push(c); return c; }
+  /* horizontal bars, one row per country, clickable */
+  function hbar(id, order, series, f, extra) {
+    const el = $(id);
+    if (!order.length) { el.style.height = '60px'; el.innerHTML = '<p class="sub">No data for this selection.</p>'; return; }
+    el.style.height = Math.max(180, order.length * 25 + 64) + 'px';
+    const c = draw(id, Object.assign({ tooltip: axTip(f), legend: series.length > 1 ? legend() : undefined, grid: { left: 96, right: 62, top: series.length > 1 ? 34 : 6, bottom: 24 }, xAxis: valAx({ axisLabel: { color: ink2, formatter: v => v >= 1e6 ? v / 1e6 + ' M' : v >= 1e3 ? v / 1e3 + ' k' : v } }), yAxis: catAx(order.map(cname), { inverse: true }), series }, extra || {}));
+    c.on('click', p => openCountry(order[p.dataIndex]));
+  }
+  const endLabel = f => ({ label: { show: true, position: 'right', color: ink2, fontSize: 11, formatter: f } });
+
+  function fleetChart(id) {
+    const list = cs();
+    const make = (name, key, color) => bar(name, YEARS.map(y => { const l = list.filter(c => row(c, y)[key] != null); return { value: l.length ? +(sum(l, c => row(c, y)[key]) / 1e6).toFixed(3) : null, itemStyle: { color, opacity: y <= Y0 ? 1 : .5 } }; }), color);
+    const series = [];
+    if (state.pt !== 'phev') series.push(make('Battery-electric', 'bev', C.bev));
+    if (state.pt !== 'bev') series.push(make('Plug-in hybrid', 'phev', C.phev));
+    series[series.length - 1].markLine = { silent: true, symbol: 'none', lineStyle: { color: ink, type: 'dashed', width: 1 }, label: { color: ink, formatter: String(state.year) }, data: [{ xAxis: String(state.year) }] };
+    draw(id, { tooltip: axTip(v => v == null ? '–' : fmt(v, 2) + ' million'), legend: legend(), grid: { left: 44, right: 12, top: 40, bottom: 26 }, xAxis: catAx(YEARS.map(String)), yAxis: valAx(), series });
+  }
+  function siteYearChart(id) {
+    const list = sites(), years = []; for (let y = 2023; y <= 2029; y++) years.push(y);
+    draw(id, { tooltip: axTip(v => fmt(v, 1) + ' GWh'), legend: legend(), grid: { left: 44, right: 12, top: 40, bottom: 26 }, xAxis: catAx(years.map(String)), yAxis: valAx(),
+      series: Object.keys(STATUS).map(k => bar(STATUS[k], years.map(y => +(sum(list.filter(s => s.status === k && s.year === y), s => s.mwh) / 1000).toFixed(2)), C[k])) });
+  }
+
+  // ---------------------------------------------------------------- pages
+  const TABS = {
+    overview: { name: 'Overview', take() {
+      const list = cs(), have = list.filter(c => plug(c) != null), tot = sum(have, c => plug(c)), top = have.slice().sort((a, b) => plug(b) - plug(a));
+      const L = [];
+      if (tot) L.push(`In ${state.year}${state.year > Y0 ? ' (' + state.pace + ' scenario)' : ''}, ${names()} have <b>${short(tot)}</b> ${ptLabel()}${top.length > 1 ? `; <b>${cname(top[0])}</b> holds ${fmt(plug(top[0]) / tot * 100)} %, ${cname(top[1])} is next with ${short(plug(top[1]))}` : ''}.`);
+      const nat = list.map(c => BESS_NATIONAL[c]).filter(Boolean), gwh = sum(nat, n => n.gwh), con = sum(sites().filter(s => s.status !== 'op'), s => s.mwh) / 1000;
+      L.push(`Battery storage installed today is about <b>${fmt(gwh)} GWh</b>; the mapped projects still being built or planned add at least <b>${fmt(con)} GWh</b>.`);
+      return L;
+    }, render() {
+      const list = cs(), y = state.year, nat = list.map(c => BESS_NATIONAL[c]).filter(Boolean), m = (k, yr) => sum(list, c => row(c, yr)[k]);
+      const wl = list.filter(c => EV[c].share25 != null && EV[c].reg), w = sum(wl, c => EV[c].share25 * EV[c].reg) / sum(wl, c => EV[c].reg);
+      const chg = list.filter(c => EV[c].chargers);
+      $('content').innerHTML = kpiRow([
+        ['Battery-electric cars, end 2025', short(m('bev', Y0)), 'recorded, partly estimated'],
+        ['Plug-in hybrids, end 2025', short(m('phev', Y0)), 'China includes extended-range'],
+        ['BEV share of new cars, 2025', wl.length ? fmt(w, 1) + ' %' : '–', 'weighted by car sales'],
+        ['Public chargers', short(sum(chg, c => EV[c].chargers)), chg.length + ' economies with a count'],
+        [`Electric fleet in ${y}`, short(sum(list, c => plug(c))), ptLabel()],
+        [`Charging need in ${y}`, fmt(sum(list, c => row(c).twh)) + ' TWh', fmt(sum(list, c => row(c).twh) / sum(list, c => STATS[c].total) * 100, 1) + ' % of today\'s generation'],
+        ['Battery storage today', fmt(sum(nat, n => n.gwh)) + ' GWh', fmt(sum(nat, n => n.gw)) + ' GW'],
+        ['Mapped storage pipeline', fmt(sum(sites().filter(s => s.status !== 'op'), s => s.mwh) / 1000) + ' GWh', 'building or planned']
+      ]) + `<div class="grid">${card('Electric car fleet, 2021 to 2036', 'Million cars. Solid: recorded (2021–2025). Faded: scenario.', 'c-fleet')}${card('Large battery sites by commissioning year', 'GWh of the mapped projects, not the whole market.', 'c-sy')}</div>` +
+        card('Where the electric cars and the batteries are', `Each economy's share of the selection: ${ptLabel()} in ${y} against battery storage installed today.`, 'c-share', 300);
+      fleetChart('c-fleet'); siteYearChart('c-sy');
+      const tEv = sum(list, c => plug(c)), tB = sum(nat, n => n.gwh);
+      const val = (c, i) => i === 0 ? (plug(c) || 0) / tEv * 100 : ((BESS_NATIONAL[c] || {}).gwh || 0) / tB * 100;
+      const top = list.slice().sort((a, b) => val(b, 0) + val(b, 1) - val(a, 0) - val(a, 1)).slice(0, 8);
+      $('c-share').style.height = Math.max(220, (Math.min(top.length, 8)) * 36 + 60) + 'px';
+      const s = draw('c-share', { tooltip: axTip(v => fmt(v, 1) + ' %'), legend: legend(), grid: { left: 96, right: 20, top: 34, bottom: 24 }, xAxis: valAx({ axisLabel: { color: ink2, formatter: '{value} %' } }), yAxis: catAx(top.map(cname), { inverse: true }),
+        series: [['Electric cars', 0, C.bev], ['Battery storage', 1, C.op]].map(([n, i, col]) => ({ name: n, type: 'bar', barMaxWidth: 12, barGap: '15%', data: top.map(c => +val(c, i).toFixed(2)), itemStyle: { color: col, borderRadius: [0, 4, 4, 0] } })) });
+      s.on('click', p => openCountry(top[p.dataIndex]));
+    } },
+
+    cars: { name: 'Electric cars', take() {
+      const have = cs().filter(c => plug(c) != null && EV[c].cars);
+      if (!have.length) return ['No fleet data for this selection.'];
+      const by = have.slice().sort((a, b) => plug(b) / EV[b].cars - plug(a) / EV[a].cars);
+      const t = sum(have, c => plug(c)), p = sum(have, c => row(c).phev), b = sum(have, c => row(c).bev);
+      return [`<b>${cname(by[0])}</b> has the most electrified fleet in ${state.year}: ${ptLabel()} equal ${fmt(plug(by[0]) / EV[by[0]].cars * 100, 1)} % of its cars. Across the selection the figure is ${fmt(t / sum(have, c => EV[c].cars) * 100, 1)} %.`, `Plug-in hybrids are <b>${fmt(p / (p + b) * 100)} %</b> of the plug-in fleet.`];
+    }, render() {
+      $('content').innerHTML = card('Electric car fleet, 2021 to 2036', 'Million cars. Solid: recorded. Faded: scenario. Economies with no figure for a year are left out of it.', 'c-fleet', 400) +
+        `<div class="grid">${card(`Fleet by economy, ${state.year}`, 'Cars on the road. Click a bar for details.', 'c-by')}${card(`Share of the car fleet, ${state.year}`, 'Electric cars as % of all passenger cars.', 'c-pen')}</div>` +
+        `<div class="card"><h3>Fleet table</h3><div class="sub">* estimate. Scenario years are not official forecasts.</div><div class="tablewrap"><table id="t"></table></div></div>`;
+      fleetChart('c-fleet');
+      const order = cs().filter(c => plug(c) != null).sort((a, b) => plug(b) - plug(a));
+      const series = [];
+      if (state.pt !== 'phev') series.push(bar('Battery-electric', order.map(c => row(c).bev), C.bev, { barMaxWidth: 14 }));
+      if (state.pt !== 'bev') series.push(bar('Plug-in hybrid', order.map(c => row(c).phev), C.phev, { barMaxWidth: 14 }));
+      series[series.length - 1] = Object.assign(series[series.length - 1], endLabel(p => short(plug(order[p.dataIndex]))));
+      hbar('c-by', order, series, v => short(v));
+      const pen = order.filter(c => EV[c].cars).sort((a, b) => plug(b) / EV[b].cars - plug(a) / EV[a].cars);
+      hbar('c-pen', pen, [bar('Share of fleet', pen.map(c => +(plug(c) / EV[c].cars * 100).toFixed(2)), C.bev, Object.assign({ barMaxWidth: 14 }, endLabel(p => fmt(p.value, 1) + ' %')))], v => fmt(v, 2) + ' %');
+      table('t', ['Economy', 'BEV 2025', 'PHEV 2025', 'BEV 2030', 'PHEV 2030', 'BEV 2036', 'All cars'], order, c => [cname(c), short(row(c, Y0).bev) + star(c, 'bev'), short(row(c, Y0).phev) + star(c, 'phev'), short(row(c, 2030).bev), short(row(c, 2030).phev), short(row(c, 2036).bev), short(EV[c].cars) + star(c, 'cars')], 'c');
+    } },
+
+    market: { name: 'New-car market', take() {
+      const l = cs().filter(c => EV[c].share25 != null).sort((a, b) => EV[b].share25 - EV[a].share25);
+      if (!l.length) return ['No sales share for this selection.'];
+      const L = [`<b>${cname(l[0])}</b> led 2025 with ${fmt(EV[l[0]].share25, 1)} % of new cars battery-electric${l.length > 1 ? `; <b>${cname(l[l.length - 1])}</b> trailed at ${fmt(EV[l[l.length - 1]].share25, 1)} %` : ''}.`];
+      if (state.on.has('CN') || state.on.has('IN') || state.on.has('VN')) L.push('Cars are only part of the story: China sold about 7.2 million electric two-wheelers in 2025 and India about 1.3 million.');
+      return L;
+    }, render() {
+      $('content').innerHTML = `<div class="grid">${card('Battery-electric share of new cars', '2025 and the latest 2026 reading. Periods differ by economy; see the table.', 'c-sh')}${card(`Scenario share of new cars, ${Math.max(2027, state.year)}`, 'This project\'s assumption, moving along an S-curve from today to a 2035 end point.', 'c-sc')}</div>` +
+        card('Electric two-wheelers, 2025', 'Share of new two-wheeler sales that are electric (ICCT).', 'c-tw', 190) +
+        `<div class="card"><h3>Sales table</h3><div class="sub">* estimate</div><div class="tablewrap"><table id="t"></table></div></div>`;
+      const l = cs().filter(c => EV[c].share25 != null).sort((a, b) => EV[b].share25 - EV[a].share25);
+      hbar('c-sh', l, [['2025', 'share25', .45], ['2026', 'share26', 1]].map(([n, k, op]) => ({ name: n, type: 'bar', barMaxWidth: 8, data: l.map(c => EV[c][k]), itemStyle: { color: C.bev, opacity: op } })), v => v == null ? '–' : fmt(v, 1) + ' %');
+      const y = Math.max(2027, state.year), sc = cs().filter(c => row(c, y).share != null).sort((a, b) => row(b, y).share - row(a, y).share);
+      hbar('c-sc', sc, [bar(String(y), sc.map(c => +row(c, y).share.toFixed(1)), C.bev, Object.assign({ barMaxWidth: 14 }, endLabel(p => fmt(p.value) + ' %')))], v => fmt(v, 1) + ' %');
+      const tw = cs().filter(c => TWO_WHEELERS[c]);
+      hbar('c-tw', tw, [bar('Electric share', tw.map(c => TWO_WHEELERS[c].share), C.op, Object.assign({ barMaxWidth: 14 }, endLabel(p => fmt(p.value, 1) + ' %')))], v => fmt(v, 1) + ' %');
+      table('t', ['Economy', 'New cars a year', 'BEV 2025', 'PHEV 2025', 'BEV latest', 'Latest period', '2035 assumption'], l, c => [cname(c), short(EV[c].reg) + star(c, 'reg'), fmt(EV[c].share25, 1) + ' %' + star(c, 'share25'), EV[c].phShare == null ? '–' : fmt(EV[c].phShare, 1) + ' %' + star(c, 'phShare'), EV[c].share26 == null ? '–' : fmt(EV[c].share26, 1) + ' %' + star(c, 'share26'), EV[c].asOf26 || '–', EV[c].s35 == null ? '–' : EV[c].s35 + ' %'], 'c', [1, 2, 3, 4, 6]);
+    } },
+
+    charging: { name: 'Charging & targets', take() {
+      const l = cs().filter(c => EV[c].chargers && row(c, Y0).bev != null), r = c => (row(c, Y0).bev + (row(c, Y0).phev || 0)) / EV[c].chargers;
+      if (!l.length) return ['No charger counts for this selection.'];
+      l.sort((a, b) => r(a) - r(b));
+      return [`Charger counts exist for ${l.length} economies. <b>${cname(l[0])}</b> has the densest network (${fmt(r(l[0]), 1)} electric cars per charger), <b>${cname(l[l.length - 1])}</b> the most stretched (${fmt(r(l[l.length - 1]))}).`, 'Counts are not like for like: some include slow or restricted-access points. Read them as an order of magnitude.'];
+    }, render() {
+      $('content').innerHTML = `<div class="grid">${card('Public chargers', 'Latest count found. Definitions differ.', 'c-ch')}${card('Electric cars per charger', 'End-2025 plug-in fleet divided by the latest charger count. Lower is better served.', 'c-pc')}</div>` +
+        `<div class="card"><h3>Targets and policy</h3><div class="sub">Targets count different things. The scenario column is this project's figure for 2030.</div><div class="tablewrap"><table id="t"></table></div></div>`;
+      const l = cs().filter(c => EV[c].chargers).sort((a, b) => EV[b].chargers - EV[a].chargers);
+      hbar('c-ch', l, [bar('Chargers', l.map(c => EV[c].chargers), C.op, Object.assign({ barMaxWidth: 14 }, endLabel(p => short(p.value))))], v => fmt(v));
+      const r = c => (row(c, Y0).bev + (row(c, Y0).phev || 0)) / EV[c].chargers, pc = l.filter(c => row(c, Y0).bev != null).sort((a, b) => r(b) - r(a));
+      hbar('c-pc', pc, [bar('Cars per charger', pc.map(c => +r(c).toFixed(1)), C.bev, Object.assign({ barMaxWidth: 14 }, endLabel(p => fmt(p.value, 1))))], v => fmt(v, 1));
+      table('t', ['Economy', 'Target', 'Scenario BEV + PHEV 2030', 'Charger note'], cs().filter(c => EV[c].target), c => [cname(c), EV[c].target, row(c, 2030).bev == null ? '–' : short(row(c, 2030).bev + (row(c, 2030).phev || 0)), EV[c].chargerNote || '–'], 'c', [2]);
+    } },
+
+    storage: { name: 'Battery storage', take() {
+      const l = sites(), op = l.filter(s => s.status === 'op'), wd = op.filter(s => s.mw);
+      const nat = cs().filter(c => (BESS_NATIONAL[c] || {}).gwh).sort((a, b) => BESS_NATIONAL[b].gwh - BESS_NATIONAL[a].gwh);
+      const L = [];
+      if (nat.length) L.push(`<b>${cname(nat[0])}</b> has the largest installed base, about ${fmt(BESS_NATIONAL[nat[0]].gwh)} GWh${nat[1] ? `, followed by ${cname(nat[1])} with ${fmt(BESS_NATIONAL[nat[1]].gwh, 1)} GWh` : ''}.`);
+      if (wd.length) L.push(`The ${wd.length} operating sites with both power and energy figures can discharge for <b>${fmt(sum(wd, s => s.mwh) / sum(wd, s => s.mw), 1)} hours</b> on average.`);
+      return L.length ? L : ['No storage data for this selection.'];
+    }, render() {
+      $('content').innerHTML = `<div class="grid">${card('Installed battery storage today', 'GWh, national figures as of 2025–2026; * estimate. Dates and definitions differ.', 'c-nat')}${card('Mapped large sites by economy', 'GWh by status. Not a complete list, especially for China and India.', 'c-st')}</div>` +
+        `<div class="grid">${card('Large sites by commissioning year', 'GWh of mapped projects.', 'c-sy')}${card('Suppliers named for mapped sites', 'GWh by supplier or integrator, where published. Shared contracts are shown as listed.', 'c-sup')}</div>` +
+        `<div class="card"><h3>National storage and targets</h3><div class="sub">The notes say what each figure covers.</div><div class="tablewrap"><table id="t"></table></div></div>`;
+      const nat = cs().filter(c => (BESS_NATIONAL[c] || {}).gwh).sort((a, b) => BESS_NATIONAL[b].gwh - BESS_NATIONAL[a].gwh);
+      hbar('c-nat', nat, [bar('Installed', nat.map(c => BESS_NATIONAL[c].gwh), C.op, Object.assign({ barMaxWidth: 14 }, endLabel(p => fmt(p.value, p.value < 10 ? 1 : 0) + (BESS_NATIONAL[nat[p.dataIndex]].est ? '*' : ''))))], v => fmt(v, 1) + ' GWh');
+      const by = (c, k) => sum(BESS_SITES.filter(s => s.c === c && (!k || s.status === k)), s => s.mwh) / 1000;
+      const order = cs().filter(c => by(c) > 0).sort((a, b) => by(b) - by(a));
+      hbar('c-st', order, Object.keys(STATUS).map(k => bar(STATUS[k], order.map(c => +by(c, k).toFixed(2)), C[k], { barMaxWidth: 14 })), v => fmt(v, 1) + ' GWh');
+      siteYearChart('c-sy');
+      const sup = {}; sites().filter(s => s.sup).forEach(s => { sup[s.sup] = (sup[s.sup] || 0) + s.mwh / 1000; });
+      const sn = Object.keys(sup).sort((a, b) => sup[b] - sup[a]), el = $('c-sup');
+      if (sn.length) { el.style.height = sn.length * 25 + 40 + 'px'; draw('c-sup', { tooltip: axTip(v => fmt(v, 1) + ' GWh'), grid: { left: 215, right: 46, top: 6, bottom: 24 }, xAxis: valAx(), yAxis: catAx(sn, { inverse: true }), series: [bar('Supplier', sn.map(n => +sup[n].toFixed(2)), C.op, Object.assign({ barMaxWidth: 14 }, endLabel(p => fmt(p.value, 1))))] }); }
+      else el.innerHTML = '<p class="sub">No supplier named for this selection.</p>';
+      table('t', ['Economy', 'GW', 'GWh', 'As of', 'Target', 'What it covers'], cs().filter(c => BESS_NATIONAL[c]), c => { const n = BESS_NATIONAL[c], e = n.est ? '*' : ''; return [cname(c), n.gw == null ? '–' : fmt(n.gw, 2) + e, n.gwh == null ? '–' : fmt(n.gwh, 1) + e, n.asOf || '–', n.target || '–', n.note]; }, 'c', [1, 2]);
+    } },
+
+    power: { name: 'Power system', take() {
+      const l = cs(), tw = sum(l, c => row(c).twh), gen = sum(l, c => STATS[c].total), solar = sum(l, c => STATS[c].solar), gwh = sum(l, c => (BESS_NATIONAL[c] || {}).gwh);
+      return [`Charging the electric cars of ${state.year} takes about <b>${fmt(tw)} TWh</b> a year, <b>${fmt(tw / gen * 100, 1)} %</b> of what ${names()} generate today.`,
+        `Batteries installed today could hold <b>${fmt(gwh / (solar * 1000 / 365) * 100, 1)} %</b> of an average day's solar output (one full charge).`];
+    }, render() {
+      $('content').innerHTML = card('Electricity generation mix', 'Share of generation, latest year. The low-carbon share sets how clean an electric car is.', 'c-mix') +
+        `<div class="grid">${card(`Electric car charging vs. generation, ${state.year}`, 'Charging demand of the whole plug-in fleet as % of today\'s generation. Demand growth is not modelled.', 'c-dem')}${card('Storage against solar', 'Installed battery GWh as % of an average day of solar generation.', 'c-sol')}</div>` +
+        `<div class="card"><h3>Generation table</h3><div class="sub">TWh. Our World in Data, latest year per economy.</div><div class="tablewrap"><table id="t"></table></div></div>`;
+      const keys = [['Coal', 'coal'], ['Gas', 'gas'], ['Oil', 'oil'], ['Nuclear', 'nuclear'], ['Hydro', 'hydro'], ['Wind', 'wind'], ['Solar', 'solar'], ['Other', 'other']];
+      const order = cs().slice().sort((a, b) => STATS[b].total - STATS[a].total);
+      hbar('c-mix', order, keys.map(([n, k]) => bar(n, order.map(c => +(STATS[c][k] / STATS[c].total * 100).toFixed(1)), C[k], { barMaxWidth: 16 })), v => fmt(v, 1) + ' %', { xAxis: valAx({ max: 100, axisLabel: { color: ink2, formatter: '{value} %' } }) });
+      const d = c => row(c).twh / STATS[c].total * 100, dl = cs().filter(c => row(c).twh != null).sort((a, b) => d(b) - d(a));
+      hbar('c-dem', dl, [bar('Charging demand', dl.map(c => +d(c).toFixed(2)), C.bev, Object.assign({ barMaxWidth: 14 }, endLabel(p => fmt(p.value, 1) + ' %')))], v => fmt(v, 2) + ' %');
+      const s = c => BESS_NATIONAL[c].gwh / (STATS[c].solar * 1000 / 365) * 100, sl = cs().filter(c => (BESS_NATIONAL[c] || {}).gwh && STATS[c].solar > .1).sort((a, b) => s(b) - s(a));
+      hbar('c-sol', sl, [bar('Of a solar day', sl.map(c => +s(c).toFixed(1)), C.op, Object.assign({ barMaxWidth: 14 }, endLabel(p => fmt(p.value, p.value < 10 ? 1 : 0) + ' %')))], v => fmt(v, 1) + ' %');
+      table('t', ['Economy', 'Year', 'Total', ...keys.map(k => k[0])], order, c => [cname(c), STATS[c].year, fmt(STATS[c].total), ...keys.map(k => fmt(STATS[c][k[1]], 1))], 'c', [2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    } },
+
+    sites: { name: 'All sites', take() { return [`<b>${sites().length}</b> large battery sites match the selection. Click a row for details and a link to the map; click a column header to sort.`]; }, render() {
+      $('content').innerHTML = `<div class="card"><input type="search" id="q" placeholder="Search name, developer, supplier, country…" aria-label="Search sites" /><div class="tablewrap" style="max-height:none"><table id="t"></table></div></div>`;
+      const cols = [['name', 'Site'], ['country', 'Economy'], ['mw', 'MW'], ['mwh', 'MWh'], ['year', 'Year'], ['st', 'Status'], ['dev', 'Developer'], ['sup', 'Supplier']];
+      const fill = () => {
+        const [k, dir] = state.sort, val = s => k === 'country' ? cname(s.c) : k === 'st' ? STATUS[s.status] : s[k];
+        const l = sites().filter(s => !state.q || (s.name + s.dev + s.sup + cname(s.c)).toLowerCase().includes(state.q.toLowerCase()))
+          .sort((a, b) => { const x = val(a), y = val(b); return (typeof x === 'number' || typeof y === 'number' ? (x || 0) - (y || 0) : String(x).localeCompare(String(y))) * dir; });
+        $('t').innerHTML = `<thead><tr>${cols.map(([key, n]) => `<th data-k="${key}">${n}${key === k ? (dir > 0 ? ' ↑' : ' ↓') : ''}</th>`).join('')}</tr></thead><tbody>${l.map(s => `<tr data-id="${s.id}"><td>${s.name}</td><td>${cname(s.c)}</td><td class="num">${fmt(s.mw)}</td><td class="num">${fmt(s.mwh)}</td><td>${s.year}</td><td>${STATUS[s.status]}</td><td>${s.dev || '–'}</td><td>${s.sup || '–'}</td></tr>`).join('') || '<tr><td colspan="8">Nothing matches.</td></tr>'}</tbody>`;
+      };
+      $('q').value = state.q; $('q').oninput = e => { state.q = e.target.value; fill(); };
+      $('t').onclick = e => { const th = e.target.closest('th'), tr = e.target.closest('tr[data-id]'); if (th) { state.sort = [th.dataset.k, state.sort[0] === th.dataset.k ? -state.sort[1] : 1]; fill(); } else if (tr) openSite(tr.dataset.id); };
+      fill();
+    } },
+
+    sources: { name: 'Data & method', take() { return ['Treat this as a research first pass: good for comparing orders of magnitude, not for quoting a single figure without checking it.']; }, render() {
+      $('content').innerHTML = `<div class="card"><h3>How the scenario works</h3><div class="sub">After 2025, new car sales stay at their 2025 level. The battery-electric share starts at its latest 2026 value and moves along an S-curve to an assumed 2035 end point per economy (slower: ×${PACE.slow}, faster: ×${PACE.fast}, capped at 97 %). Plug-in hybrid sales fade out over ten years. ${RETIRE * 100} % of the electric fleet retires each year. Charging: ${MWH.bev} MWh a year per battery-electric car, ${MWH.phev} MWh per plug-in hybrid. Economies without sales data are held flat. Vans, trucks, buses and two-wheelers are not counted.</div></div>` +
+        `<div class="card"><h3>What is behind each economy</h3><div class="sub">"Estimated" lists the fields that are not published figures.</div><div class="tablewrap" style="max-height:none"><table id="t"></table></div></div>`;
+      table('t', ['Economy', 'Sources', 'Estimated fields', 'Note'], cs(), c => [cname(c), EV[c].src || '–', EV[c].est.join(', ') || '–', EV[c].note], 'c', []);
+    } }
+  };
+
+  function table(id, head, list, f, attr, numCols) {
+    const num = i => numCols ? numCols.includes(i) : i > 0;
+    $(id).innerHTML = `<thead><tr>${head.map((h, i) => `<th class="${num(i) ? 'num' : ''}" style="cursor:default">${h}</th>`).join('')}</tr></thead><tbody>${list.map(c => `<tr data-${attr}="${c}">${f(c).map((v, i) => `<td class="${num(i) ? 'num' : ''}">${v}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${head.length}">No data for this selection.</td></tr>`}</tbody>`;
+    $(id).onclick = e => { const tr = e.target.closest('tr[data-c]'); if (tr) openCountry(tr.dataset.c); };
+  }
+
+  // ---------------------------------------------------------------- drawer
+  const spec = l => `<div class="spec">${l.filter(x => x[1] != null && x[1] !== '').map(([n, v]) => `<div><b>${n}</b>${v}</div>`).join('')}</div>`;
+  function drawer(html) { const d = $('drawer'); d.innerHTML = `<button class="btn" style="float:right" aria-label="Close">✕</button>${html}`; d.hidden = false; d.querySelector('button').onclick = () => { d.hidden = true; }; }
+  function openSite(id) {
+    const s = BESS_SITES.find(x => x.id === id);
+    drawer(`<div class="flabel">Battery storage · ${cname(s.c)}</div><h2>${s.name}</h2>` + spec([['Power', s.mw ? fmt(s.mw) + ' MW' : 'not published'], ['Energy', fmt(s.mwh) + ' MWh'], ['Status', STATUS[s.status]], [s.status === 'op' ? 'Commissioned' : 'Expected', s.year], ['Developer / owner', s.dev], ['Supplier', s.sup]]) + `<p>${s.note}</p><a class="btn" href="index.html?site=${s.id}&year=${Math.max(s.year, 2026)}">Show on map →</a>`);
+  }
+  function openCountry(c) {
+    const d = EV[c], n = BESS_NATIONAL[c], r = row(c);
+    drawer(`<div class="flabel">${regionOf(c)}</div><h2>${cname(c)}</h2>` + spec([[`BEV ${state.year}`, short(r.bev)], [`PHEV ${state.year}`, short(r.phev)], ['BEV share of new cars 2025', d.share25 == null ? '–' : fmt(d.share25, 1) + ' %' + star(c, 'share25')], ['Passenger cars', short(d.cars) + star(c, 'cars')], ['Public chargers', short(d.chargers)], ['Storage today', n && n.gwh != null ? fmt(n.gwh, 1) + ' GWh' + (n.est ? '*' : '') : '–'], ['Generation ' + STATS[c].year, fmt(STATS[c].total) + ' TWh']]) +
+      `<p>${d.note}</p>${d.target ? `<p><b>Target:</b> ${d.target}</p>` : ''}${n ? `<p><b>Storage:</b> ${n.note}</p>` : ''}${d.src ? `<p class="flabel">Sources: ${d.src}</p>` : ''}<p><button class="btn" id="only">Show only ${cname(c)}</button> <a class="btn" href="index.html?country=${c}&year=${state.year}">Open on map →</a></p>`);
+    $('only').onclick = () => { state.on = new Set([c]); $('drawer').hidden = true; render(); };
+  }
+
+  // ---------------------------------------------------------------- orchestration
+  function render() {
+    document.documentElement.dataset.theme = theme;
+    C = PAL[theme];
+    const css = getComputedStyle(document.documentElement), v = n => css.getPropertyValue(n).trim();
+    ink = v('--ink'); ink2 = v('--ink2'); grid = v('--grid'); axis = v('--axis'); surface = v('--surface');
+    charts.splice(0).forEach(c => c.dispose());
+    const t = TABS[state.tab];
+    $('year-val').textContent = state.year + (state.year > Y0 ? ' (scenario)' : '');
+    $('cp-sum').textContent = `Countries: ${state.on.size === CODES.length ? 'all 26' : state.on.size + ' selected'} — click to choose`;
+    $('chips').innerHTML = REGIONS.map(([name, list]) => `<div class="region"><button class="chip flabel" data-region="${name}">${name}</button>${list.map(c => `<button class="chip ${state.on.has(c) ? 'on' : ''}" data-c="${c}">${cname(c)}</button>`).join('')}</div>`).join('');
+    document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === state.tab));
+    ['pt', 'pace'].forEach(k => document.querySelectorAll(`#s-${k} button`).forEach(b => b.classList.toggle('on', b.dataset.v === state[k])));
+    $('take-k').textContent = t.name + ': key takeaways';
+    $('take').innerHTML = t.take().map(x => `<p>${x}</p>`).join('');
+    t.render();
+    $('map-link').href = `index.html?year=${state.year}` + (state.on.size < CODES.length ? '&country=' + [...state.on].join(',') : '');
+  }
+  $('tabs').innerHTML = Object.entries(TABS).map(([k, t]) => `<button role="tab" data-t="${k}">${t.name}</button>`).join('');
+  $('tabs').onclick = e => { const t = e.target.dataset.t; if (!t) return; state.tab = t; history.replaceState(null, '', location.search + '#' + t); render(); window.scrollTo(0, 0); };
+  $('year').oninput = e => { state.year = +e.target.value; render(); };
+  ['pt', 'pace'].forEach(k => { $('s-' + k).onclick = e => { const v = e.target.dataset.v; if (v) { state[k] = v; render(); } }; });
+  $('chips').onclick = e => {
+    const c = e.target.dataset.c, r = e.target.dataset.region;
+    if (c) { state.on.has(c) && state.on.size > 1 ? state.on.delete(c) : state.on.add(c); render(); }
+    if (r) { state.on = new Set(REGIONS.find(x => x[0] === r)[1]); render(); }
+  };
+  $('all').onclick = () => { state.on = new Set(CODES); render(); };
+  $('no-cn').onclick = () => { state.on = new Set(CODES.filter(c => c !== 'CN')); render(); };
+  $('reset').onclick = () => { Object.assign(state, { year: 2030, pt: 'both', pace: 'trend', on: new Set(CODES), q: '' }); $('year').value = 2030; render(); };
+  $('theme').onclick = () => { theme = theme === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('asia-theme', theme); } catch (e) {} render(); };
+  addEventListener('resize', () => charts.forEach(c => c.resize()));
+  addEventListener('keydown', e => { if (e.key === 'Escape') $('drawer').hidden = true; });
+
+  const q = new URLSearchParams(location.search);
+  const y = +q.get('year'); if (y >= FIRST && y <= LAST) { state.year = y; $('year').value = y; }
+  if (PACE[q.get('pace')]) state.pace = q.get('pace');
+  const cc = (q.get('country') || '').split(',').filter(x => COUNTRIES[x]); if (cc.length) state.on = new Set(cc);
+  if (TABS[location.hash.slice(1)]) state.tab = location.hash.slice(1);
+  render();
+})();
+</script>
+</body>
+</html>
